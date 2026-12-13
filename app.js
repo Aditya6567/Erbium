@@ -81,8 +81,10 @@ let tab = "balances";
 let unsubGroups = null;
 let unsubExp = null;
 let unsubPersonal = null;
+let unsubMessages = null;
+let messages = [];
 let personal = [];           // my private expenses
-let homeTab = "groups";      // "groups" or "personal"
+let homeTab = "dashboard";      // "groups" or "personal"
 let month = thisMonth();     // month shown in Personal, "YYYY-MM"
 
 /* ================= MONEY MATH (amounts are whole paise) ================= */
@@ -226,18 +228,102 @@ function personalView() {
     <button class="fab" data-act="openAddPersonal">＋ Add expense</button>`;
 }
 
+
+
+function dashboardView() {
+  const currentMonth = thisMonth();
+
+  const monthlyExpenses = personal.filter(
+    p => p.date && p.date.startsWith(currentMonth)
+  );
+
+  const monthlyTotal = monthlyExpenses.reduce(
+    (sum, p) => sum + p.paise, 0
+  );
+
+  return `
+    <section class="ticket">
+      <small>Personal spending this month</small>
+      <strong>${money(monthlyTotal)}</strong>
+      <div class="dash">
+        ${monthlyExpenses.length} personal expenses recorded
+      </div>
+    </section>
+
+    <h2 class="section">Your overview</h2>
+
+    <div class="actions">
+      <div class="panel">
+        <small>Total groups</small>
+        <h2>${groups.length}</h2>
+      </div>
+      <div class="panel">
+        <small>Personal expenses</small>
+        <h2>${monthlyExpenses.length}</h2>
+      </div>
+    </div>
+
+    <h2 class="section">Quick actions</h2>
+
+    <div class="actions">
+      <button class="btn primary" data-act="openCreate">
+        ＋ Create group
+      </button>
+      <button class="btn ghost" data-act="openJoin">
+        Join group
+      </button>
+      <button class="btn ghost" data-act="openAddPersonal">
+        ＋ Add personal expense
+      </button>
+    </div>
+
+    <h2 class="section">Recent groups</h2>
+
+    <div class="list">
+      ${groups.length
+        ? groups.slice(0, 3).map(groupRow).join("")
+        : empty("👥", "No groups yet",
+          "Create a group or join one with an invite code.")}
+    </div>
+
+    <button class="btn ghost" data-act="homeTab" data-tab="groups">
+      View all groups →
+    </button>
+  `;
+}
 function renderHome() {
   $app.innerHTML = `
     <header class="top">
-      <div class="who">${avatar(me.username)}<div><small>Logged in as</small><b>${esc(me.username)}</b></div></div>
+      <div class="who">
+        ${avatar(me.username)}
+        <div>
+          <small>Welcome back</small>
+          <b>${esc(me.username)}</b>
+        </div>
+      </div>
       <button class="link-btn" data-act="logout">Log out</button>
     </header>
+
     <nav class="tabs">
-      <button class="${homeTab === "groups" ? "on" : ""}" data-act="homeTab" data-tab="groups">Groups</button>
-      <button class="${homeTab === "personal" ? "on" : ""}" data-act="homeTab" data-tab="personal">Personal</button>
+      <button class="${homeTab === "dashboard" ? "on" : ""}"
+        data-act="homeTab" data-tab="dashboard">Home</button>
+
+      <button class="${homeTab === "groups" ? "on" : ""}"
+        data-act="homeTab" data-tab="groups">Groups</button>
+
+      <button class="${homeTab === "personal" ? "on" : ""}"
+        data-act="homeTab" data-tab="personal">Personal</button>
     </nav>
-    ${homeTab === "personal" ? personalView() : groupsView()}`;
+
+    ${homeTab === "dashboard"
+      ? dashboardView()
+      : homeTab === "personal"
+        ? personalView()
+        : groupsView()}
+  `;
 }
+
+
 
 function amtHtml(v) {
   if (v > 0) return `<span class="amt pos">gets ${money(v)}</span>`;
@@ -301,25 +387,83 @@ function membersTab(g) {
         <span class="l">${avatar(nameOf(g, u))}<span class="txt"><b>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</b></span></span>
       </div>`).join("")}</div>`;
 }
+function chatTab(g) {
+  const rows = messages.map(m => {
+    const mine = m.senderId === me.uid;
+    const sender = mine
+      ? "You"
+      : (m.senderName || nameOf(g, m.senderId));
 
+    const time = new Date(m.createdAt || Date.now())
+      .toLocaleTimeString("en-IN", {
+        hour: "numeric",
+        minute: "2-digit"
+      });
+
+    return `
+      <div class="item" style="align-items:flex-start;">
+        <div class="txt" style="min-width:0;width:100%;">
+          <b>${esc(sender)}</b>
+          <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px;">
+            ${esc(m.text)}
+          </div>
+          <small>${time}</small>
+        </div>
+      </div>`;
+  }).join("");
+
+  return `
+    <section class="panel" style="margin-top:14px;">
+      <h3>Group Chat</h3>
+      <div style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+        ${rows || empty("💬", "No messages yet", "Start the conversation!")}
+      </div>
+      <form id="messageForm" style="display:flex;gap:8px;margin-top:14px;">
+        <input name="text" maxlength="1000" placeholder="Write a message..." autocomplete="off" required style="flex:1;min-width:0;">
+        <button class="btn primary" type="submit">Send</button>
+      </form>
+      <p class="note">Messages are visible to everyone in this group.</p>
+    </section>`;
+}
 function renderGroup(g) {
   const bal = calcBalances(g);
   const mine = bal[me.uid] || 0;
-  const tabs = [["balances", "Balances"], ["expenses", "Expenses"], ["members", "Members"]];
-  const body = tab === "expenses" ? expensesTab(g) : tab === "members" ? membersTab(g) : balancesTab(g, bal);
+  const tabs = [
+  ["balances", "Balances"],
+  ["expenses", "Expenses"],
+  ["members", "Members"],
+  ["chat", "Chat"]
+];
+
+const body =
+  tab === "expenses" ? expensesTab(g) :
+  tab === "members" ? membersTab(g) :
+  tab === "chat" ? chatTab(g) :
+  balancesTab(g, bal);
   $app.innerHTML = `
     <header class="top">
       <button class="link-btn" data-act="back">‹ Groups</button>
-      <div class="title"><b>${esc(g.name)}</b><small>${g.members.length} ${g.members.length === 1 ? "member" : "members"}</small></div>
+      <div class="title">
+        <b>${esc(g.name)}</b>
+        <small>${g.members.length} ${g.members.length === 1 ? "member" : "members"}</small>
+      </div>
       <span class="spacer"></span>
     </header>
+
     <section class="ticket ${mine > 0 ? "pos" : mine < 0 ? "neg" : ""}">
       <small>${mine > 0 ? "You are owed" : mine < 0 ? "You owe" : "You are all settled up"}</small>
       <strong>${money(mine)}</strong>
       <div class="dash">${expenses.length} ${expenses.length === 1 ? "expense" : "expenses"} in this group</div>
     </section>
-    <nav class="tabs">${tabs.map(([k, label]) =>
-      `<button class="${tab === k ? "on" : ""}" data-act="tab" data-tab="${k}">${label}${k === "expenses" && expenses.length ? `<i>${expenses.length}</i>` : ""}</button>`).join("")}</nav>
+
+    <nav class="tabs">
+      ${tabs.map(([k, label]) =>
+        `<button class="${tab === k ? "on" : ""}" data-act="tab" data-tab="${k}">
+          ${label}${k === "expenses" && expenses.length ? `<i>${expenses.length}</i>` : ""}
+        </button>`
+      ).join("")}
+    </nav>
+
     ${body}
     <button class="fab" data-act="openAdd">＋ Add expense</button>`;
 }
@@ -343,13 +487,15 @@ function openCreate() {
     <p class="help">You get a private code to share with friends.</p>
     <form id="createForm">
       <label for="gn">Group name</label>
-      <input id="gn" name="name" maxlength="40" placeholder="Goa trip, Flat 302, Office lunch" required>
+      <input id="gn" name="name" maxlength="40"
+        placeholder="Goa trip, Flat 302, Office lunch" required>
       <div class="err"></div>
       <div class="row-btns">
         <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
         <button type="submit" class="btn primary">Create group</button>
       </div>
-    </form>`);
+    </form>
+  `);
 }
 
 function openJoin() {
@@ -449,28 +595,64 @@ function updatePreview() {
 /* ================= actions ================= */
 function openGroup(id) {
   if (unsubExp) unsubExp();
+  if (unsubMessages) unsubMessages();
+
   currentGroupId = id;
   tab = "balances";
   expenses = [];
+  messages = [];
+
   unsubExp = onSnapshot(
     collection(db, "groups", id, "expenses"),
     snap => {
-      expenses = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
-      render();
+      expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      if (tab !== "chat") render();
     },
-    err => { console.error(err); toast("Could not load expenses.", "bad"); }
+    err => {
+      console.error(err);
+      toast("Could not load expenses.", "bad");
+    }
   );
+
+  unsubMessages = onSnapshot(
+    collection(db, "groups", id, "messages"),
+    snap => {
+      messages = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => a.createdAt - b.createdAt);
+
+            if (tab === "chat") {
+        const chatInput = document.querySelector(
+          '#messageForm input[name="text"]'
+        );
+
+        if (document.activeElement !== chatInput) {
+          render();
+        }
+      }
+    },
+    err => {
+      console.error(err);
+      toast("Could not load messages.", "bad");
+    }
+  );
+
   render();
 }
-
 function closeGroup() {
   if (unsubExp) unsubExp();
+  if (unsubMessages) unsubMessages();
+
   unsubExp = null;
+  unsubMessages = null;
+
   currentGroupId = null;
   expenses = [];
+  messages = [];
+
   render();
 }
-
 async function doAuth(form, fail) {
   const username = form.elements.username.value.trim().toLowerCase();
   const pass = form.elements.password.value;
@@ -543,7 +725,30 @@ async function doAddExpense(form, fail) {
     fail("Could not save. Check your internet and Firestore rules.");
   }
 }
+async function doSendMessage(form, fail) {
+  const text = form.elements.text.value.trim();
 
+  if (!text) return fail("Write a message first.");
+  if (text.length > 1000) return fail("Message is too long.");
+  if (!currentGroupId) return fail("No group is open.");
+
+  try {
+    await addDoc(
+      collection(db, "groups", currentGroupId, "messages"),
+      {
+        senderId: me.uid,
+        senderName: me.username,
+        text,
+        createdAt: Date.now()
+      }
+    );
+
+    form.reset();
+  } catch (err) {
+    console.error(err);
+    fail("Could not send message. Check your Firestore rules.");
+  }
+}
 /* ================= events ================= */
 document.addEventListener("submit", async e => {
   e.preventDefault();
@@ -556,6 +761,10 @@ document.addEventListener("submit", async e => {
     else if (form.id === "createForm") await doCreate(form, fail);
     else if (form.id === "joinForm") await doJoin(form, fail);
     else if (form.id === "expForm") await doAddExpense(form, fail);
+    else if (form.id === "messageForm") {
+  console.log("MESSAGE FORM SUBMITTED");
+  await doSendMessage(form, fail);
+}
     else if (form.id === "personalForm") await doAddPersonal(form, fail);
   } finally {
     btn.disabled = false;
