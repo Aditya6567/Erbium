@@ -1304,3 +1304,81 @@ html.has-bg-photo .tabs { background: color-mix(in srgb, var(--card) 78%, transp
     transition-duration: 0.01ms !important;
   }
 }
+/* ---------- friends & user profile modal ---------- */
+.uid-search-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.uid-search-form input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+}
+.uid-search-form .btn {
+  width: auto;
+  flex: none;
+  padding: 13px 18px;
+}
+
+.friend-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.friend-acts .mini {
+  margin-top: 0;
+}
+
+.avatar.lg {
+  width: 68px;
+  height: 68px;
+  font-size: 1.5rem;
+  margin: 0 auto 12px;
+}
+.avatar.lg.has-emoji {
+  font-size: 2.1rem;
+}
+
+.profile-modal-head {
+  text-align: center;
+  padding-top: 4px;
+}
+.profile-bio {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 74%, var(--card));
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+.profile-bio.muted {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.mutual-box {
+  margin: 16px 0 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 92%, var(--paper));
+}
+.mutual-box small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.mutual-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
