@@ -1,9 +1,10 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+  EmailAuthProvider, reauthenticateWithCredential, updatePassword
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, doc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, onSnapshot, arrayUnion
+  getFirestore, doc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, onSnapshot, arrayUnion, arrayRemove
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -25,14 +26,24 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const money = p => "₹" + (Math.abs(p) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const toEmail = username => username + "@billsplitter.app";
 const COLORS = ["#14213d", "#0b8a5f", "#cf3f2e", "#6a4c93", "#1982c4", "#b36b00", "#8a5a44", "#2a9d8f"];
-const colorFor = s => COLORS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
-const avatar = (name, cls = "") => `<span class="avatar ${cls}" style="background:${colorFor(name)}">${esc(name.slice(0, 2).toUpperCase())}</span>`;
-const nameOf = (g, uid) => (g.memberNames && g.memberNames[uid]) || "Someone";
+const colorFor = s => COLORS[[...String(s || "A")].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const AVATAR_EMOJIS = ["", "😎", "🚀", "🦊", "🐼", "☕", "⚡", "🎸", "🌸", "👑", "🔥", "🍕", "🐱", "🎧", "🌙", "✨"];
+
+const avatar = (name, cls = "", emoji = "") => {
+  const safeName = String(name || "?");
+  const content = emoji ? esc(emoji) : esc(safeName.slice(0, 2).toUpperCase());
+  return `<span class="avatar ${cls} ${emoji ? "has-emoji" : ""}" style="background:${colorFor(safeName)}">${content}</span>`;
+};
+
+const myName = () => (profile.displayName && profile.displayName.trim()) || (me ? me.username : "");
+const myEmoji = () => profile.avatarEmoji || "";
+const nameOf = (g, uid) => (g.memberNames && g.memberNames[uid]) || (me && uid === me.uid ? myName() : "Someone");
+const emojiOf = (g, uid) => (g.memberAvatars && g.memberAvatars[uid]) || (me && uid === me.uid ? myEmoji() : "");
 const adminsOf = g => g.admins || [g.createdBy];
 const isAdmin = (g, uid = me.uid) => adminsOf(g).includes(uid);
 const empty = (icon, title, text) => `<div class="empty"><div class="big">${icon}</div><b>${title}</b>${text}</div>`;
 
-// personal expense categories: [key, icon, label, colour]
+// expense categories: [key, icon, label, colour]
 const CATS = [
   ["food", "🍽️", "Food", "#f5a524"],
   ["travel", "🚌", "Travel", "#1982c4"],
@@ -70,9 +81,10 @@ function authError(code) {
     "auth/email-already-in-use": "That username is taken. Try another one.",
     "auth/invalid-credential": "Wrong username or password.",
     "auth/invalid-login-credentials": "Wrong username or password.",
-    "auth/wrong-password": "Wrong username or password.",
+    "auth/wrong-password": "Wrong current password.",
     "auth/user-not-found": "Wrong username or password.",
     "auth/weak-password": "Password must be at least 6 characters.",
+    "auth/requires-recent-login": "Please log out and log back in, then try again.",
     "auth/too-many-requests": "Too many attempts. Wait a minute and try again.",
     "auth/network-request-failed": "No internet connection.",
     "auth/operation-not-allowed": "Turn on Email/Password sign-in in the Firebase console (Authentication)."
@@ -82,21 +94,25 @@ function authError(code) {
 /* ================= state ================= */
 let ready = false;
 let me = null;               // { uid, username }
+let profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0 };
 let groups = [];             // groups I belong to
 let expenses = [];           // expenses of the open group
 let currentGroupId = null;
 let authMode = "login";
 let tab = "balances";
+let unsubProfile = null;
 let unsubGroups = null;
 let unsubExp = null;
 let unsubPersonal = null;
 let unsubMessages = null;
 let messages = [];
 let personal = [];           // my private expenses
-let chatDraft = "";          // message typed but not sent yet
-let chatShown = -1;          // number of messages on screen at the last scroll
+let chatDraft = "";
+let chatShown = -1;
 let homeTab = "dashboard";   // "dashboard", "groups", or "personal"
-let month = thisMonth();     // month shown in Personal, "YYYY-MM"
+let month = thisMonth();
+let expSearch = "";          // search filter for group expenses
+let expCat = "all";          // category filter for group expenses
 
 /* ================= MONEY MATH (amounts are whole paise) ================= */
 function calcBalances(g) {
@@ -163,19 +179,27 @@ const currentGroup = () => groups.find(g => g.id === currentGroupId);
 function render() {
   if (!ready) return;
   const ae = document.activeElement;
-  const typing = !!(ae && ae.closest && ae.closest("#messageForm"));
+  const typingChat = !!(ae && ae.closest && ae.closest("#messageForm"));
+  const typingSearch = !!(ae && ae.id === "expSearchInput");
   const oldScroll = $("chatScroll");
   const oldTop = oldScroll ? oldScroll.scrollTop : null;
+
   if (!me) renderAuth();
   else {
     const g = currentGroup();
     if (currentGroupId && g) renderGroup(g);
     else renderHome();
   }
-  const input = document.querySelector('#messageForm input[name="text"]');
-  if (input) {
-    input.value = chatDraft;
-    if (typing) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+
+  const chatInput = document.querySelector('#messageForm input[name="text"]');
+  if (chatInput) {
+    chatInput.value = chatDraft;
+    if (typingChat) { chatInput.focus(); chatInput.setSelectionRange(chatInput.value.length, chatInput.value.length); }
+  }
+  const searchInput = $("expSearchInput");
+  if (searchInput) {
+    searchInput.value = expSearch;
+    if (typingSearch) { searchInput.focus(); searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length); }
   }
   const sc = $("chatScroll");
   if (sc) {
@@ -215,7 +239,7 @@ function groupRow(g) {
   return `
     <button class="item" data-act="openGroup" data-id="${esc(g.id)}">
       <span class="l">
-        <span class="stack">${g.members.slice(0, 3).map(u => avatar(nameOf(g, u), "sm")).join("")}</span>
+        <span class="stack">${g.members.slice(0, 3).map(u => avatar(nameOf(g, u), "sm", emojiOf(g, u))).join("")}</span>
         <span class="txt"><b>${esc(g.name)}</b><small>${n} ${n === 1 ? "member" : "members"}</small></span>
       </span>
       <span class="chev">›</span>
@@ -232,6 +256,46 @@ function groupsView() {
     ${groups.length
       ? `<div class="list">${groups.map(groupRow).join("")}</div>`
       : `<div class="list">${empty("👥", "No groups yet", "Create a group, or join one with the code your friend shares.")}</div>`}`;
+}
+
+function budgetBlock(spentPaise, compact = false) {
+  const budget = profile.monthlyBudget || 0;
+  if (!(budget > 0)) {
+    if (compact) return "";
+    return `
+      <div class="panel budget-empty">
+        <div>
+          <b>Monthly budget</b>
+          <small>Set a limit to track your monthly spending progress.</small>
+        </div>
+        <button class="mini neutral" data-act="openBudget">Set budget</button>
+      </div>`;
+  }
+  const rawPct = Math.round((spentPaise / budget) * 100);
+  const fillPct = Math.min(100, rawPct);
+  const statusCls = rawPct > 100 ? "over" : rawPct >= 80 ? "warn" : "ok";
+  const statusTxt =
+    rawPct > 100 ? `Over budget by ${money(spentPaise - budget)}` :
+    rawPct >= 80 ? `Heads up — ${money(budget - spentPaise)} left` :
+    `${money(budget - spentPaise)} left`;
+
+  return `
+    <div class="panel budget-card">
+      <div class="budget-head">
+        <div>
+          <small>Monthly budget</small>
+          <b>${money(spentPaise)} <span class="budget-of">/ ${money(budget)}</span></b>
+        </div>
+        <button class="mini neutral" data-act="openBudget">Edit</button>
+      </div>
+      <div class="budget-bar">
+        <span class="budget-fill ${statusCls}" style="width:${fillPct}%"></span>
+      </div>
+      <div class="budget-sub ${statusCls}">
+        <span>${statusTxt}</span>
+        <span>${rawPct}%</span>
+      </div>
+    </div>`;
 }
 
 function personalView() {
@@ -271,6 +335,7 @@ function personalView() {
       <strong>${money(total)}</strong>
       <div class="dash">Private. Only you can see these. ${list.length} ${list.length === 1 ? "entry" : "entries"} this month.</div>
     </section>
+    ${budgetBlock(total, false)}
     ${total ? `<h3 class="sub">By category</h3><div class="panel cats">${catRows}</div>` : ""}
     <h3 class="sub">Your expenses</h3>
     <div class="list">${rows || empty("👛", "Nothing logged this month", "Tap Add expense to record what you spend.")}</div>
@@ -290,6 +355,8 @@ function dashboardView() {
         ${monthlyExpenses.length} personal ${monthlyExpenses.length === 1 ? "expense" : "expenses"} recorded
       </div>
     </section>
+
+    ${budgetBlock(monthlyTotal, true)}
 
     <h2 class="section">Your overview</h2>
 
@@ -328,14 +395,17 @@ function dashboardView() {
 function renderHome() {
   $app.innerHTML = `
     <header class="top">
-      <div class="who">
-        ${avatar(me.username)}
+      <button type="button" class="who who-btn" data-act="openProfile" title="Profile settings">
+        ${avatar(myName(), "", myEmoji())}
         <div>
           <small>Welcome back</small>
-          <b>${esc(me.username)}</b>
+          <b>${esc(myName())}</b>
         </div>
+      </button>
+      <div class="top-actions">
+        <button class="link-btn" data-act="openProfile">Profile</button>
+        <button class="link-btn" data-act="logout">Log out</button>
       </div>
-      <button class="link-btn" data-act="logout">Log out</button>
     </header>
 
     <nav class="tabs">
@@ -363,17 +433,32 @@ function balancesTab(g, bal) {
     const iPay = s.from === me.uid, iGet = s.to === me.uid;
     const from = iPay ? "You" : nameOf(g, s.from);
     const to = iGet ? "you" : nameOf(g, s.to);
+    const canSettle = iPay || iGet || isAdmin(g);
     return `
       <div class="item ${iPay ? "pay" : iGet ? "recv" : ""}">
-        <span class="l">${avatar(nameOf(g, s.from), "sm")}<span class="txt"><b>${esc(from)} ${iPay ? "pay" : "pays"} ${esc(to)}</b></span></span>
-        <span class="amt">${money(s.paise)}</span>
+        <span class="l">
+          ${avatar(nameOf(g, s.from), "sm", emojiOf(g, s.from))}
+          <span class="txt"><b>${esc(from)} ${iPay ? "pay" : "pays"} ${esc(to)}</b></span>
+        </span>
+        <span class="right">
+          <span class="amt">${money(s.paise)}</span>
+          ${canSettle ? `<br><button class="settle-btn" data-act="settleUp" data-from="${esc(s.from)}" data-to="${esc(s.to)}" data-paise="${s.paise}">✓ Mark paid</button>` : ""}
+        </span>
       </div>`;
   }).join("");
-  const memberRows = Object.entries(bal).sort((a, b) => b[1] - a[1]).map(([u, v]) => `
+
+  const memberRows = Object.entries(bal)
+    .filter(([u, v]) => g.members.includes(u) || v !== 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([u, v]) => `
       <div class="item">
-        <span class="l">${avatar(nameOf(g, u), "sm")}<span class="txt"><b>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</b></span></span>
+        <span class="l">
+          ${avatar(nameOf(g, u), "sm", emojiOf(g, u))}
+          <span class="txt"><b>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}${!g.members.includes(u) ? ` <span class="badge">Left</span>` : ""}</b></span>
+        </span>
         ${amtHtml(v)}
       </div>`).join("");
+
   return `
     <h3 class="sub">Who pays whom</h3>
     <div class="list">${setRows || empty("✅", "All settled up", expenses.length ? "Nobody owes anyone." : "Add the first expense to start splitting.")}</div>
@@ -381,40 +466,138 @@ function balancesTab(g, bal) {
     <div class="list">${memberRows}</div>`;
 }
 
-function expensesTab(g) {
-  if (!expenses.length) {
-    return `<div class="list">${empty("🧾", "No expenses yet", "Tap Add expense to record the first one.")}</div>`;
+function filterGroupExpenses(g) {
+  const q = expSearch.trim().toLowerCase();
+  return expenses.filter(e => {
+    const isSettle = !!e.isSettlement || e.category === "settlement";
+    if (expCat === "settlement") {
+      if (!isSettle) return false;
+    } else if (expCat !== "all") {
+      if (isSettle) return false;
+      const key = e.category || "other";
+      if (key !== expCat) return false;
+    }
+    if (q) {
+      const payerName = nameOf(g, e.payer).toLowerCase();
+      const catLabel = isSettle ? "settlement paid" : catOf(e.category)[2].toLowerCase();
+      const desc = String(e.desc || "").toLowerCase();
+      return desc.includes(q) || payerName.includes(q) || catLabel.includes(q);
+    }
+    return true;
+  });
+}
+
+function expenseItemsHtml(g) {
+  const filtered = filterGroupExpenses(g);
+  if (!filtered.length) {
+    const hasFilters = expSearch.trim() || expCat !== "all";
+    return `<div class="list">${empty(
+      hasFilters ? "🔍" : "🧾",
+      hasFilters ? "No matching expenses" : "No expenses yet",
+      hasFilters ? "Try clearing your search or choosing another category." : "Tap Add expense to record the first one."
+    )}</div>`;
   }
-  return `<div class="list">${expenses.map(e => {
+
+  return `<div class="list">${filtered.map(e => {
     const date = new Date(e.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    const isSettle = !!e.isSettlement || e.category === "settlement";
+
+    if (isSettle) {
+      const toUid = e.participants && e.participants[0];
+      const title = `${nameOf(g, e.payer)} paid ${nameOf(g, toUid)}`;
+      return `
+        <div class="item settlement">
+          <span class="l">
+            <span class="ico" style="background:var(--pos-bg)">💸</span>
+            <span class="txt">
+              <b>${esc(title)} <span class="badge settled-badge">Settled</span></b>
+              <small>${date}</small>
+            </span>
+          </span>
+          <span class="right">
+            <span class="amt pos">${money(e.paise)}</span>
+            ${(e.createdBy === me.uid || isAdmin(g)) ? `<br><button class="mini" data-act="delExp" data-id="${esc(e.id)}">Undo</button>` : ""}
+          </span>
+        </div>`;
+    }
+
+    const c = catOf(e.category);
     const n = e.participants.length;
     const splitLabel =
       e.splitType === "percent" ? `by % (${n} ${n === 1 ? "person" : "people"})` :
       e.splitType === "exact" ? `custom split (${n} ${n === 1 ? "person" : "people"})` :
       `split ${n} ${n === 1 ? "way" : "ways"}`;
+
     return `
       <div class="item">
-        <span class="txt"><b>${esc(e.desc)}</b><small>${esc(nameOf(g, e.payer))} paid, ${splitLabel}</small><small>${date}</small></span>
-        <span class="right"><span class="amt">${money(e.paise)}</span>
+        <span class="l">
+          <span class="ico" style="background:${c[3]}22">${c[1]}</span>
+          <span class="txt">
+            <b>${esc(e.desc)}</b>
+            <small>${esc(nameOf(g, e.payer))} paid · ${c[2]} · ${splitLabel}</small>
+            <small>${date}</small>
+          </span>
+        </span>
+        <span class="right">
+          <span class="amt">${money(e.paise)}</span>
           ${(e.createdBy === me.uid || isAdmin(g)) ? `<br><button class="mini" data-act="delExp" data-id="${esc(e.id)}">Delete</button>` : ""}
         </span>
       </div>`;
   }).join("")}</div>`;
 }
 
+function expensesTab(g) {
+  const realTotal = expenses.filter(e => !e.isSettlement && e.category !== "settlement").reduce((s, e) => s + e.paise, 0);
+  const pills = [
+    ["all", "All"],
+    ...CATS.map(c => [c[0], `${c[1]} ${c[2]}`]),
+    ["settlement", "💸 Settled"]
+  ];
+
+  return `
+    ${expenses.length ? `
+      <div class="exp-tools">
+        <div class="search-wrap">
+          <input id="expSearchInput" type="search" placeholder="Search expenses, payer, category..." value="${esc(expSearch)}" autocomplete="off">
+          ${expSearch ? `<button type="button" class="search-clear" data-act="clearSearch" aria-label="Clear search">✕</button>` : ""}
+        </div>
+        <div class="cat-pills">
+          ${pills.map(([k, label]) =>
+            `<button type="button" class="cat-pill ${expCat === k ? "on" : ""}" data-act="expCat" data-cat="${k}">${label}</button>`
+          ).join("")}
+        </div>
+        <div class="group-spend-strip">
+          <span>Total group spend</span>
+          <b>${money(realTotal)}</b>
+        </div>
+      </div>` : ""}
+    <div id="expListWrap">${expenseItemsHtml(g)}</div>`;
+}
+
 function membersTab(g) {
+  const amOwner = g.createdBy === me.uid;
   const amAdmin = isAdmin(g);
+
   const rows = g.members.map(u => {
     const owner = u === g.createdBy, admin = isAdmin(g, u);
     const badge = owner ? `<span class="badge">Owner</span>` : admin ? `<span class="badge">Admin</span>` : "";
-    const btn = amAdmin && !owner && u !== me.uid
-      ? `<button class="mini neutral" data-act="toggleAdmin" data-uid="${esc(u)}">${admin ? "Remove admin" : "Make admin"}</button>` : "";
+    const canToggleAdmin = amAdmin && !owner && u !== me.uid;
+    const canRemove = u !== me.uid && !owner && (amOwner || (amAdmin && !admin));
+
     return `
       <div class="item">
-        <span class="l">${avatar(nameOf(g, u))}<span class="txt"><b>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}${badge}</b></span></span>
-        ${btn}
+        <span class="l">
+          ${avatar(nameOf(g, u), "", emojiOf(g, u))}
+          <span class="txt"><b>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}${badge}</b></span>
+        </span>
+        ${(canToggleAdmin || canRemove) ? `
+          <div class="member-acts">
+            ${canToggleAdmin ? `<button class="mini neutral" data-act="toggleAdmin" data-uid="${esc(u)}">${admin ? "Remove admin" : "Make admin"}</button>` : ""}
+            ${canRemove ? `<button class="mini" data-act="removeMember" data-uid="${esc(u)}">Remove</button>` : ""}
+          </div>` : ""}
       </div>`;
   }).join("");
+
   return `
     <div class="invite">
       <small>Group code. Only people who have it can join.</small>
@@ -424,10 +607,17 @@ function membersTab(g) {
         <button class="btn wa" data-act="shareWA">Send on WhatsApp</button>
       </div>
     </div>
-    <p class="note" style="margin:0 0 12px">${amAdmin
-      ? "You are an admin of this group. You can delete anyone's expenses and messages, and make other members admins."
-      : "Admins can delete any expense or message in this group. You can delete the ones you added."}</p>
-    <div class="list">${rows}</div>`;
+    <p class="note" style="margin:0 0 12px">${amOwner
+      ? "You are the owner of this group. You can manage admins, remove members, or delete this group."
+      : amAdmin
+        ? "You are an admin of this group. You can manage expenses, messages, and non-admin members."
+        : "Admins can delete any expense or message in this group. You can delete the ones you added."}</p>
+    <div class="list">${rows}</div>
+    <div class="danger-zone">
+      ${amOwner
+        ? `<button class="btn danger" data-act="deleteGroup">Delete group permanently</button>`
+        : `<button class="btn danger" data-act="leaveGroup">Leave group</button>`}
+    </div>`;
 }
 
 function chatTab(g) {
@@ -453,7 +643,7 @@ function chatTab(g) {
   return `
     <section class="panel" style="margin-top:14px;">
       <h3 style="margin-top:0;">Group Chat</h3>
-      <div id="chatScroll" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+      <div id="chatScroll">
         ${rows || empty("💬", "No messages yet", "Start the conversation!")}
       </div>
       <form id="messageForm" style="display:flex;gap:8px;margin-top:14px;">
@@ -467,6 +657,7 @@ function chatTab(g) {
 function renderGroup(g) {
   const bal = calcBalances(g);
   const mine = bal[me.uid] || 0;
+  const realCount = expenses.filter(e => !e.isSettlement && e.category !== "settlement").length;
   const tabs = [
     ["balances", "Balances"],
     ["expenses", "Expenses"],
@@ -493,7 +684,7 @@ function renderGroup(g) {
     <section class="ticket ${mine > 0 ? "pos" : mine < 0 ? "neg" : ""}">
       <small>${mine > 0 ? "You are owed" : mine < 0 ? "You owe" : "You are all settled up"}</small>
       <strong>${money(mine)}</strong>
-      <div class="dash">${expenses.length} ${expenses.length === 1 ? "expense" : "expenses"} in this group</div>
+      <div class="dash">${realCount} ${realCount === 1 ? "expense" : "expenses"} in this group</div>
     </section>
 
     <nav class="tabs">
@@ -513,7 +704,7 @@ function openModal(html) {
   const m = $("modal");
   m.innerHTML = `<div class="sheet">${html}</div>`;
   m.classList.remove("hidden");
-  setTimeout(() => { const f = m.querySelector("input:not([type=hidden])"); if (f) f.focus(); }, 60);
+  setTimeout(() => { const f = m.querySelector("input:not([type=hidden]):not([type=radio]):not([type=checkbox])"); if (f) f.focus(); }, 60);
 }
 function closeModal() {
   const m = $("modal");
@@ -551,12 +742,85 @@ function openJoin() {
     </form>`);
 }
 
+function openBudget() {
+  const cur = profile.monthlyBudget ? (profile.monthlyBudget / 100).toFixed(2).replace(/\.00$/, "") : "";
+  openModal(`
+    <h3>Monthly budget</h3>
+    <p class="help">Set a monthly spending limit for your personal expenses. Enter 0 to remove it.</p>
+    <form id="budgetForm">
+      <label for="bm">Budget amount in ₹</label>
+      <input id="bm" name="budget" type="number" inputmode="decimal" min="0" step="1" placeholder="10000" value="${esc(cur)}">
+      <div class="err"></div>
+      <div class="row-btns">
+        <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
+        <button type="submit" class="btn primary">Save budget</button>
+      </div>
+    </form>`);
+}
+
+function openProfile(activeTab = "profile") {
+  const curName = myName();
+  const curEmoji = myEmoji();
+  const isProf = activeTab !== "password";
+
+  openModal(`
+    <h3>Profile settings</h3>
+    <p class="help">@${esc(me.username)} · Customise your profile or update your password.</p>
+    <div class="seg" style="margin-top:14px;">
+      <button type="button" class="${isProf ? "on" : ""}" data-act="profileTab" data-tab="profile">Profile</button>
+      <button type="button" class="${isProf ? "" : "on"}" data-act="profileTab" data-tab="password">Password</button>
+    </div>
+
+    <div id="prof-pane-profile" class="${isProf ? "" : "hidden"}">
+      <form id="profileForm">
+        <input type="hidden" name="avatarEmoji" value="${esc(curEmoji)}">
+        <div class="profile-preview">
+          <div id="profPreviewAvatar">${avatar(curName, "", curEmoji)}</div>
+          <div>
+            <b id="profPreviewName">${esc(curName)}</b>
+            <small>Visible in all your groups</small>
+          </div>
+        </div>
+        <label for="dn">Display name</label>
+        <input id="dn" name="displayName" maxlength="24" value="${esc(curName)}" placeholder="Your name" required>
+        <span class="lbl">Avatar emoji</span>
+        <div class="emoji-grid">
+          ${AVATAR_EMOJIS.map(em => `
+            <button type="button" class="emoji-opt ${curEmoji === em ? "on" : ""}" data-act="pickEmoji" data-emoji="${esc(em)}">
+              ${em || "Aa"}
+            </button>`).join("")}
+        </div>
+        <div class="err"></div>
+        <div class="row-btns">
+          <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
+          <button type="submit" class="btn primary">Save profile</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="prof-pane-password" class="${isProf ? "hidden" : ""}">
+      <form id="passwordForm">
+        <label for="curpw">Current password</label>
+        <input id="curpw" name="currentPassword" type="password" autocomplete="current-password" placeholder="Enter current password" required>
+        <label for="newpw">New password</label>
+        <input id="newpw" name="newPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" required>
+        <label for="confpw">Confirm new password</label>
+        <input id="confpw" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password" required>
+        <div class="err"></div>
+        <div class="row-btns">
+          <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
+          <button type="submit" class="btn primary">Update password</button>
+        </div>
+      </form>
+    </div>`);
+}
+
 function openAdd() {
   const g = currentGroup();
   if (!g) return;
   const exactRows = g.members.map(u => `
     <div class="split-row">
-      <span class="l">${avatar(nameOf(g, u), "sm")}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span>
+      <span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span>
       <span class="split-inp">
         <span class="unit">₹</span>
         <input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" data-uid="${esc(u)}">
@@ -565,7 +829,7 @@ function openAdd() {
 
   const pctRows = g.members.map(u => `
     <div class="split-row">
-      <span class="l">${avatar(nameOf(g, u), "sm")}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span>
+      <span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span>
       <span class="split-inp">
         <span class="split-sub" data-pct-amt="${esc(u)}">₹0.00</span>
         <input type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0" data-uid="${esc(u)}">
@@ -581,6 +845,11 @@ function openAdd() {
       <input id="ed" name="desc" maxlength="60" placeholder="Dinner, cab, groceries" required>
       <label for="ea">Amount in ₹</label>
       <input id="ea" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required>
+
+      <span class="lbl">Category</span>
+      <div class="chips">${CATS.map((c, i) =>
+        `<label class="chip plain"><input type="radio" name="category" value="${c[0]}" ${i === 0 ? "checked" : ""}><span>${c[1]} ${c[2]}</span></label>`).join("")}</div>
+
       <label for="ep">Paid by</label>
       <select id="ep" name="payer">${g.members.map(u =>
         `<option value="${esc(u)}" ${u === me.uid ? "selected" : ""}>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</option>`).join("")}</select>
@@ -598,7 +867,7 @@ function openAdd() {
           <button type="button" class="link-btn" data-act="toggleAll">Clear all</button>
         </div>
         <div class="chips" style="margin-top:8px">${g.members.map(u =>
-          `<label class="chip"><input type="checkbox" value="${esc(u)}" checked><span>${avatar(nameOf(g, u), "sm")}${esc(nameOf(g, u))}</span></label>`).join("")}</div>
+          `<label class="chip"><input type="checkbox" value="${esc(u)}" checked><span>${avatar(nameOf(g, u), "sm", emojiOf(g, u))}${esc(nameOf(g, u))}</span></label>`).join("")}</div>
       </div>
 
       <div id="split-exact" class="split-pane hidden">
@@ -646,27 +915,6 @@ function openAddPersonal() {
         <button type="submit" class="btn primary">Save expense</button>
       </div>
     </form>`);
-}
-
-async function doAddPersonal(form, fail) {
-  const desc = form.elements.desc.value.trim();
-  const paise = Math.round(parseFloat(form.elements.amount.value) * 100);
-  const category = form.elements.category.value;
-  const date = form.elements.date.value;
-  if (!desc) return fail("Write what the expense was for.");
-  if (!(paise > 0)) return fail("Enter an amount above ₹0.");
-  if (paise > 1e9) return fail("That amount is too large.");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Pick a date.");
-  try {
-    await addDoc(collection(db, "users", me.uid, "personal"), { desc, paise, category, date, createdAt: Date.now() });
-    month = date.slice(0, 7);
-    closeModal();
-    toast("Expense saved.");
-    render();
-  } catch (err) {
-    console.error(err);
-    fail("Could not save. Check your internet and Firestore rules.");
-  }
 }
 
 function updatePreview() {
@@ -735,6 +983,8 @@ function openGroup(id) {
   messages = [];
   chatDraft = "";
   chatShown = -1;
+  expSearch = "";
+  expCat = "all";
 
   unsubExp = onSnapshot(
     collection(db, "groups", id, "expenses"),
@@ -773,6 +1023,8 @@ function closeGroup() {
   currentGroupId = null;
   expenses = [];
   messages = [];
+  expSearch = "";
+  expCat = "all";
   render();
 }
 
@@ -796,7 +1048,13 @@ async function doCreate(form, fail) {
   const code = makeCode();
   try {
     await setDoc(doc(db, "groups", code), {
-      name, members: [me.uid], memberNames: { [me.uid]: me.username }, createdBy: me.uid, admins: [me.uid], createdAt: Date.now()
+      name,
+      members: [me.uid],
+      memberNames: { [me.uid]: myName() },
+      memberAvatars: { [me.uid]: myEmoji() },
+      createdBy: me.uid,
+      admins: [me.uid],
+      createdAt: Date.now()
     });
     closeModal();
     openGroup(code);
@@ -816,7 +1074,8 @@ async function doJoin(form, fail) {
   try {
     await updateDoc(doc(db, "groups", code), {
       members: arrayUnion(me.uid),
-      ["memberNames." + me.uid]: me.username
+      ["memberNames." + me.uid]: myName(),
+      ["memberAvatars." + me.uid]: myEmoji()
     });
     closeModal();
     openGroup(code);
@@ -827,11 +1086,94 @@ async function doJoin(form, fail) {
   }
 }
 
+async function doAddPersonal(form, fail) {
+  const desc = form.elements.desc.value.trim();
+  const paise = Math.round(parseFloat(form.elements.amount.value) * 100);
+  const category = form.elements.category.value;
+  const date = form.elements.date.value;
+  if (!desc) return fail("Write what the expense was for.");
+  if (!(paise > 0)) return fail("Enter an amount above ₹0.");
+  if (paise > 1e9) return fail("That amount is too large.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Pick a date.");
+  try {
+    await addDoc(collection(db, "users", me.uid, "personal"), { desc, paise, category, date, createdAt: Date.now() });
+    month = date.slice(0, 7);
+    closeModal();
+    toast("Expense saved.");
+    render();
+  } catch (err) {
+    console.error(err);
+    fail("Could not save. Check your internet and Firestore rules.");
+  }
+}
+
+async function doSaveBudget(form, fail) {
+  const raw = form.elements.budget.value.trim();
+  const num = raw === "" ? 0 : parseFloat(raw);
+  if (isNaN(num) || num < 0) return fail("Enter a valid amount (0 or more).");
+  if (num > 1e7) return fail("That budget amount is too large.");
+  const monthlyBudget = Math.round(num * 100);
+  try {
+    await setDoc(doc(db, "users", me.uid), { monthlyBudget }, { merge: true });
+    profile.monthlyBudget = monthlyBudget;
+    closeModal();
+    toast(monthlyBudget > 0 ? "Monthly budget updated." : "Monthly budget cleared.");
+    render();
+  } catch (err) {
+    console.error(err);
+    fail("Could not save budget. Check your Firestore rules.");
+  }
+}
+
+async function doSaveProfile(form, fail) {
+  const displayName = form.elements.displayName.value.trim();
+  const avatarEmoji = form.elements.avatarEmoji.value || "";
+  if (displayName.length < 2) return fail("Display name needs at least 2 characters.");
+  try {
+    await setDoc(doc(db, "users", me.uid), { displayName, avatarEmoji }, { merge: true });
+    profile.displayName = displayName;
+    profile.avatarEmoji = avatarEmoji;
+    await Promise.allSettled(
+      groups.map(g => updateDoc(doc(db, "groups", g.id), {
+        ["memberNames." + me.uid]: displayName,
+        ["memberAvatars." + me.uid]: avatarEmoji
+      }))
+    );
+    closeModal();
+    toast("Profile updated.");
+    render();
+  } catch (err) {
+    console.error(err);
+    fail("Could not update profile. Check your Firestore rules.");
+  }
+}
+
+async function doChangePassword(form, fail) {
+  const cur = form.elements.currentPassword.value;
+  const next = form.elements.newPassword.value;
+  const conf = form.elements.confirmPassword.value;
+  if (!cur) return fail("Enter your current password.");
+  if (next.length < 6) return fail("New password must be at least 6 characters.");
+  if (next !== conf) return fail("New passwords do not match.");
+  if (next === cur) return fail("New password must be different from the current one.");
+  try {
+    const cred = EmailAuthProvider.credential(auth.currentUser.email, cur);
+    await reauthenticateWithCredential(auth.currentUser, cred);
+    await updatePassword(auth.currentUser, next);
+    closeModal();
+    toast("Password updated.");
+  } catch (err) {
+    console.error(err);
+    fail(authError(err.code));
+  }
+}
+
 async function doAddExpense(form, fail) {
   const desc = form.elements.desc.value.trim();
   const amount = parseFloat(form.elements.amount.value);
   const paise = Math.round(amount * 100);
   const payer = form.elements.payer.value;
+  const category = form.elements.category ? form.elements.category.value : "other";
   const splitType = form.elements.splitType.value || "equal";
 
   if (!desc) return fail("Write what the expense was for.");
@@ -883,7 +1225,7 @@ async function doAddExpense(form, fail) {
   }
 
   try {
-    const payload = { desc, paise, payer, participants, splitType, createdBy: me.uid, createdAt: Date.now() };
+    const payload = { desc, paise, payer, category, participants, splitType, createdBy: me.uid, createdAt: Date.now() };
     if (shares) payload.shares = shares;
     await addDoc(collection(db, "groups", currentGroupId, "expenses"), payload);
     closeModal();
@@ -903,20 +1245,93 @@ async function doSendMessage(form) {
   chatDraft = "";
   form.reset();
   try {
-    await addDoc(
-      collection(db, "groups", currentGroupId, "messages"),
-      {
-        senderId: me.uid,
-        senderName: me.username,
-        text,
-        createdAt: Date.now()
-      }
-    );
+    await addDoc(collection(db, "groups", currentGroupId, "messages"), {
+      senderId: me.uid,
+      senderName: myName(),
+      text,
+      createdAt: Date.now()
+    });
   } catch (err) {
     console.error(err);
     chatDraft = text;
     toast("Could not send the message.", "bad");
     render();
+  }
+}
+
+async function doSettleUp(g, from, to, paise) {
+  const fromName = from === me.uid ? "You" : nameOf(g, from);
+  const toName = to === me.uid ? "you" : nameOf(g, to);
+  if (!confirm(`Mark ${money(paise)} paid by ${fromName} to ${toName}?`)) return;
+  try {
+    await addDoc(collection(db, "groups", g.id, "expenses"), {
+      desc: `Settlement: ${nameOf(g, from)} → ${nameOf(g, to)}`,
+      paise,
+      payer: from,
+      participants: [to],
+      shares: { [to]: paise },
+      splitType: "exact",
+      category: "settlement",
+      isSettlement: true,
+      createdBy: me.uid,
+      createdAt: Date.now()
+    });
+    toast("Marked as paid! ✨");
+  } catch (err) {
+    console.error(err);
+    toast("Could not settle up. Check your Firestore rules.", "bad");
+  }
+}
+
+async function doRemoveMember(g, uid) {
+  const bal = calcBalances(g)[uid] || 0;
+  const label = nameOf(g, uid);
+  const msg = bal !== 0
+    ? `${label} still has an unsettled balance (${money(bal)}). Remove them anyway?`
+    : `Remove ${label} from "${g.name}"?`;
+  if (!confirm(msg)) return;
+  try {
+    const patch = { members: arrayRemove(uid) };
+    if (g.admins && g.admins.includes(uid)) patch.admins = arrayRemove(uid);
+    await updateDoc(doc(db, "groups", g.id), patch);
+    toast(`${label} removed.`);
+  } catch (err) {
+    console.error(err);
+    toast("Could not remove member. Check your Firestore rules.", "bad");
+  }
+}
+
+async function doLeaveGroup(g) {
+  const mine = calcBalances(g)[me.uid] || 0;
+  const msg = mine !== 0
+    ? `You still have an unsettled balance (${money(mine)}). Leave "${g.name}" anyway?`
+    : `Leave "${g.name}"? You will need the invite code to rejoin.`;
+  if (!confirm(msg)) return;
+  try {
+    const patch = { members: arrayRemove(me.uid) };
+    if (g.admins && g.admins.includes(me.uid)) patch.admins = arrayRemove(me.uid);
+    await updateDoc(doc(db, "groups", g.id), patch);
+    closeGroup();
+    toast("You left the group.");
+  } catch (err) {
+    console.error(err);
+    toast("Could not leave group. Check your Firestore rules.", "bad");
+  }
+}
+
+async function doDeleteGroup(g) {
+  if (!confirm(`Delete "${g.name}" permanently? All expenses and chat messages in this group will be removed.`)) return;
+  try {
+    await Promise.allSettled([
+      ...expenses.map(e => deleteDoc(doc(db, "groups", g.id, "expenses", e.id))),
+      ...messages.map(m => deleteDoc(doc(db, "groups", g.id, "messages", m.id)))
+    ]);
+    await deleteDoc(doc(db, "groups", g.id));
+    closeGroup();
+    toast("Group deleted.");
+  } catch (err) {
+    console.error(err);
+    toast("Could not delete group. Check your Firestore rules.", "bad");
   }
 }
 
@@ -934,6 +1349,9 @@ document.addEventListener("submit", async e => {
     else if (form.id === "expForm") await doAddExpense(form, fail);
     else if (form.id === "messageForm") await doSendMessage(form);
     else if (form.id === "personalForm") await doAddPersonal(form, fail);
+    else if (form.id === "budgetForm") await doSaveBudget(form, fail);
+    else if (form.id === "profileForm") await doSaveProfile(form, fail);
+    else if (form.id === "passwordForm") await doChangePassword(form, fail);
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -942,6 +1360,23 @@ document.addEventListener("submit", async e => {
 document.addEventListener("input", e => {
   if (e.target.closest && e.target.closest("#expForm")) updatePreview();
   if (e.target.matches && e.target.matches('#messageForm input[name="text"]')) chatDraft = e.target.value;
+  if (e.target.id === "expSearchInput") {
+    expSearch = e.target.value;
+    const g = currentGroup();
+    const wrap = $("expListWrap");
+    if (g && wrap) wrap.innerHTML = expenseItemsHtml(g);
+  }
+  if (e.target.id === "dn") {
+    const f = $("profileForm");
+    if (f) {
+      const nm = e.target.value.trim() || me.username;
+      const em = f.elements.avatarEmoji.value || "";
+      const avWrap = $("profPreviewAvatar");
+      const nmEl = $("profPreviewName");
+      if (avWrap) avWrap.innerHTML = avatar(nm, "", em);
+      if (nmEl) nmEl.textContent = nm;
+    }
+  }
 });
 
 document.addEventListener("click", async e => {
@@ -954,6 +1389,27 @@ document.addEventListener("click", async e => {
     case "logout": await signOut(auth); break;
     case "openCreate": openCreate(); break;
     case "openJoin": openJoin(); break;
+    case "openBudget": openBudget(); break;
+    case "openProfile": openProfile("profile"); break;
+    case "profileTab": {
+      const isProf = el.dataset.tab !== "password";
+      document.querySelectorAll('[data-act="profileTab"]').forEach(b => b.classList.toggle("on", b.dataset.tab === el.dataset.tab));
+      const p1 = $("prof-pane-profile"), p2 = $("prof-pane-password");
+      if (p1) p1.classList.toggle("hidden", !isProf);
+      if (p2) p2.classList.toggle("hidden", isProf);
+      break;
+    }
+    case "pickEmoji": {
+      const f = $("profileForm");
+      if (!f) break;
+      const em = el.dataset.emoji || "";
+      f.elements.avatarEmoji.value = em;
+      f.querySelectorAll(".emoji-opt").forEach(b => b.classList.toggle("on", (b.dataset.emoji || "") === em));
+      const nm = f.elements.displayName.value.trim() || me.username;
+      const avWrap = $("profPreviewAvatar");
+      if (avWrap) avWrap.innerHTML = avatar(nm, "", em);
+      break;
+    }
     case "closeModal": closeModal(); break;
     case "openGroup": openGroup(el.dataset.id); break;
     case "back": closeGroup(); break;
@@ -963,6 +1419,26 @@ document.addEventListener("click", async e => {
     case "monthPrev": month = shiftMonth(month, -1); render(); break;
     case "monthNext": if (month < thisMonth()) { month = shiftMonth(month, 1); render(); } break;
     case "openAddPersonal": openAddPersonal(); break;
+    case "expCat":
+      expCat = el.dataset.cat;
+      render();
+      break;
+    case "clearSearch":
+      expSearch = "";
+      render();
+      break;
+    case "settleUp":
+      if (g) await doSettleUp(g, el.dataset.from, el.dataset.to, Number(el.dataset.paise));
+      break;
+    case "removeMember":
+      if (g) await doRemoveMember(g, el.dataset.uid);
+      break;
+    case "leaveGroup":
+      if (g) await doLeaveGroup(g);
+      break;
+    case "deleteGroup":
+      if (g) await doDeleteGroup(g);
+      break;
     case "delPersonal":
       if (confirm("Delete this expense?")) {
         try { await deleteDoc(doc(db, "users", me.uid, "personal", el.dataset.id)); toast("Expense deleted."); }
@@ -1019,9 +1495,9 @@ document.addEventListener("click", async e => {
       break;
     }
     case "delExp":
-      if (confirm("Delete this expense?")) {
-        try { await deleteDoc(doc(db, "groups", currentGroupId, "expenses", el.dataset.id)); toast("Expense deleted."); }
-        catch (err) { console.error(err); toast("Could not delete the expense.", "bad"); }
+      if (confirm("Delete this entry?")) {
+        try { await deleteDoc(doc(db, "groups", currentGroupId, "expenses", el.dataset.id)); toast("Entry deleted."); }
+        catch (err) { console.error(err); toast("Could not delete the entry.", "bad"); }
       }
       break;
     case "delMsg":
@@ -1062,33 +1538,53 @@ if (configMissing || !auth || !db) {
     </div>`;
 } else {
   onAuthStateChanged(auth, user => {
+    if (unsubProfile) unsubProfile();
     if (unsubGroups) unsubGroups();
     if (unsubExp) unsubExp();
-    unsubGroups = unsubExp = null;
     if (unsubMessages) unsubMessages();
-    unsubMessages = null;
+    if (unsubPersonal) unsubPersonal();
+    unsubProfile = unsubGroups = unsubExp = unsubMessages = unsubPersonal = null;
+
+    profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0 };
     messages = [];
     chatDraft = "";
-    if (unsubPersonal) unsubPersonal();
-    unsubPersonal = null;
     personal = [];
     homeTab = "dashboard";
     month = thisMonth();
     groups = [];
     expenses = [];
     currentGroupId = null;
+    expSearch = "";
+    expCat = "all";
     closeModal();
     me = user ? { uid: user.uid, username: user.email.split("@")[0] } : null;
     ready = true;
+
     if (me) {
+      unsubProfile = onSnapshot(
+        doc(db, "users", me.uid),
+        snap => {
+          const d = snap.exists() ? snap.data() : {};
+          profile = {
+            displayName: d.displayName || "",
+            avatarEmoji: d.avatarEmoji || "",
+            monthlyBudget: d.monthlyBudget || 0
+          };
+          render();
+        },
+        err => console.error("Profile listener error:", err)
+      );
+
       unsubGroups = onSnapshot(
         query(collection(db, "groups"), where("members", "array-contains", me.uid)),
         snap => {
           groups = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
-          render();
+          if (currentGroupId && !groups.some(g => g.id === currentGroupId)) closeGroup();
+          else render();
         },
         err => { console.error(err); toast("Could not load your groups. Check your Firestore rules.", "bad"); }
       );
+
       unsubPersonal = onSnapshot(
         collection(db, "users", me.uid, "personal"),
         snap => {
