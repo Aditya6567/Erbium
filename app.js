@@ -1,1565 +1,926 @@
-/* ===== BASE VARIABLES & DESIGNER FONT TRIO ===== */
-:root {
-  --ink: #1f2421;
-  --paper: #f6f3ee;
-  --white: #fffdf9;
-  --card: #fffdf9;
-  --muted: #666c68;
-  --line: rgba(31, 36, 33, 0.12);
-  --gold: #9a7b4f;
-  --gold-deep: #7d623b;
-  --btn-text: #fffdf9;
-  --pos: #0b8a5f;
-  --neg: #cf3f2e;
-  --pos-bg: #e3f4ec;
-  --neg-bg: #fbe9e6;
-  --invite-bg: #1f2421;
-  --invite-text: #fffdf9;
-  --invite-sub: rgba(255, 253, 249, 0.72);
-  --chip-bg: #1f2421;
-  --chip-text: #fffdf9;
-  --toast-bg: #1f2421;
-  --toast-text: #fffdf9;
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, onSnapshot, arrayUnion
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
 
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+const configMissing = Object.values(firebaseConfig).some(v => String(v).includes("PASTE"));
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = p => "₹" + (Math.abs(p) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const toEmail = username => username + "@billsplitter.app"; // usernames become fake emails for Firebase Auth
+const COLORS = ["#14213d", "#0b8a5f", "#cf3f2e", "#6a4c93", "#1982c4", "#b36b00", "#8a5a44", "#2a9d8f"];
+const colorFor = s => COLORS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const avatar = (name, cls = "") => `<span class="avatar ${cls}" style="background:${colorFor(name)}">${esc(name.slice(0, 2).toUpperCase())}</span>`;
+const nameOf = (g, uid) => (g.memberNames && g.memberNames[uid]) || "Someone";
+// Admins are stored per group. Older groups have no list, so the creator counts as the admin.
+const adminsOf = g => g.admins || [g.createdBy];
+const isAdmin = (g, uid = me.uid) => adminsOf(g).includes(uid);
+const empty = (icon, title, text) => `<div class="empty"><div class="big">${icon}</div><b>${title}</b>${text}</div>`;
 
-  font-family: var(--font-sans);
+// personal expense categories: [key, icon, label, colour]
+const CATS = [
+  ["food", "🍽️", "Food", "#f5a524"],
+  ["travel", "🚌", "Travel", "#1982c4"],
+  ["shopping", "🛍️", "Shopping", "#6a4c93"],
+  ["bills", "💡", "Bills", "#14213d"],
+  ["fun", "🎬", "Fun", "#cf3f2e"],
+  ["health", "💊", "Health", "#0b8a5f"],
+  ["other", "📦", "Other", "#667085"]
+];
+const catOf = k => CATS.find(c => c[0] === k) || CATS[CATS.length - 1];
+const todayStr = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const thisMonth = () => todayStr().slice(0, 7);
+const monthLabel = m => new Date(m + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+const shiftMonth = (m, n) => {
+  const [y, mo] = m.split("-").map(Number);
+  const d = new Date(y, mo - 1 + n, 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+};
+
+function makeCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return [...crypto.getRandomValues(new Uint8Array(6))].map(b => chars[b % chars.length]).join("");
 }
 
-/* ===== 10 CALM & CLASSY THEMES ===== */
-[data-theme="ivory"] {
-  --ink: #1f2421;
-  --paper: #f6f3ee;
-  --white: #fffdf9;
-  --card: #fffdf9;
-  --muted: #666c68;
-  --line: rgba(31, 36, 33, 0.12);
-  --gold: #9a7b4f;
-  --gold-deep: #7d623b;
-  --btn-text: #fffdf9;
-  --invite-bg: #1f2421;
-  --chip-bg: #1f2421;
-  --toast-bg: #1f2421;
+function toast(msg, type = "") {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "show " + type;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { t.className = ""; }, 2600);
 }
 
-[data-theme="champagne"] {
-  --ink: #1b2432;
-  --paper: #f1f2f4;
-  --white: #ffffff;
-  --card: #ffffff;
-  --muted: #647082;
-  --line: rgba(27, 36, 50, 0.12);
-  --gold: #a88753;
-  --gold-deep: #8c6e3f;
-  --btn-text: #ffffff;
-  --invite-bg: #1b2432;
-  --chip-bg: #1b2432;
-  --toast-bg: #1b2432;
+function authError(code) {
+  return ({
+    "auth/email-already-in-use": "That username is taken. Try another one.",
+    "auth/invalid-credential": "Wrong username or password.",
+    "auth/invalid-login-credentials": "Wrong username or password.",
+    "auth/wrong-password": "Wrong username or password.",
+    "auth/user-not-found": "Wrong username or password.",
+    "auth/weak-password": "Password must be at least 6 characters.",
+    "auth/too-many-requests": "Too many attempts. Wait a minute and try again.",
+    "auth/network-request-failed": "No internet connection.",
+    "auth/operation-not-allowed": "Turn on Email/Password sign-in in the Firebase console (Authentication)."
+  })[code] || "Something went wrong. Try again.";
 }
 
-[data-theme="sage"] {
-  --ink: #1b2a24;
-  --paper: #f0f4f1;
-  --white: #fbfdfb;
-  --card: #fbfdfb;
-  --muted: #5d7067;
-  --line: rgba(27, 42, 36, 0.12);
-  --gold: #4f6f5f;
-  --gold-deep: #3c584a;
-  --btn-text: #ffffff;
-  --invite-bg: #1b2a24;
-  --chip-bg: #1b2a24;
-  --toast-bg: #1b2a24;
-}
+/* ================= state ================= */
+let ready = false;
+let me = null;               // { uid, username }
+let groups = [];             // groups I belong to
+let expenses = [];           // expenses of the open group
+let currentGroupId = null;
+let authMode = "login";
+let tab = "balances";
+let unsubGroups = null;
+let unsubExp = null;
+let unsubPersonal = null;
+let unsubMessages = null;
+let messages = [];
+let personal = [];           // my private expenses
+let chatDraft = "";          // message typed but not sent yet
+let chatShown = -1;          // number of messages on screen at the last scroll
+let homeTab = "dashboard";      // "groups" or "personal"
+let month = thisMonth();     // month shown in Personal, "YYYY-MM"
 
-[data-theme="sandstone"] {
-  --ink: #2b211c;
-  --paper: #f4efe9;
-  --white: #fcfaf7;
-  --card: #fcfaf7;
-  --muted: #75655c;
-  --line: rgba(43, 33, 28, 0.12);
-  --gold: #8c5e3c;
-  --gold-deep: #70492d;
-  --btn-text: #fcfaf7;
-  --invite-bg: #2b211c;
-  --chip-bg: #2b211c;
-  --toast-bg: #2b211c;
-}
-
-[data-theme="forest"] {
-  --ink: #14281d;
-  --paper: #f2f4ef;
-  --white: #fcfdfa;
-  --card: #fcfdfa;
-  --muted: #5a6d62;
-  --line: rgba(20, 40, 29, 0.12);
-  --gold: #264e3d;
-  --gold-deep: #1b3a2d;
-  --btn-text: #f7f9f5;
-  --invite-bg: #14281d;
-  --chip-bg: #14281d;
-  --toast-bg: #14281d;
-}
-
-[data-theme="merlot"] {
-  --ink: #2b181d;
-  --paper: #f7f2f3;
-  --white: #fdfbfb;
-  --card: #fdfbfb;
-  --muted: #755b62;
-  --line: rgba(43, 24, 29, 0.12);
-  --gold: #7d3645;
-  --gold-deep: #622835;
-  --btn-text: #fdfbfb;
-  --invite-bg: #2b181d;
-  --chip-bg: #2b181d;
-  --toast-bg: #2b181d;
-}
-
-[data-theme="nordic"] {
-  --ink: #1e293b;
-  --paper: #f0f3f7;
-  --white: #fbfcfd;
-  --card: #fbfcfd;
-  --muted: #617185;
-  --line: rgba(30, 41, 59, 0.12);
-  --gold: #4a6482;
-  --gold-deep: #384e68;
-  --btn-text: #ffffff;
-  --invite-bg: #1e293b;
-  --chip-bg: #1e293b;
-  --toast-bg: #1e293b;
-}
-
-[data-theme="midnight"] {
-  --ink: #ebeef2;
-  --paper: #101622;
-  --white: #192233;
-  --card: #192233;
-  --muted: #98a4b8;
-  --line: rgba(235, 238, 242, 0.14);
-  --gold: #c8a972;
-  --gold-deep: #ad8d56;
-  --btn-text: #101622;
-  --pos: #4ade80;
-  --neg: #f87171;
-  --pos-bg: rgba(74, 222, 128, 0.13);
-  --neg-bg: rgba(248, 113, 113, 0.13);
-  --invite-bg: #1f2b40;
-  --invite-text: #ebeef2;
-  --invite-sub: #a5b1c7;
-  --chip-bg: #c8a972;
-  --chip-text: #101622;
-  --toast-bg: #24314a;
-  --toast-text: #ebeef2;
-  --card-shadow: 0 14px 34px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-[data-theme="espresso"] {
-  --ink: #f0eae1;
-  --paper: #161210;
-  --white: #221c18;
-  --card: #221c18;
-  --muted: #ab9f93;
-  --line: rgba(240, 234, 225, 0.14);
-  --gold: #c49a6c;
-  --gold-deep: #a67f53;
-  --btn-text: #161210;
-  --pos: #4ade80;
-  --neg: #f87171;
-  --pos-bg: rgba(74, 222, 128, 0.13);
-  --neg-bg: rgba(248, 113, 113, 0.13);
-  --invite-bg: #2c241f;
-  --invite-text: #f0eae1;
-  --invite-sub: #bcae9f;
-  --chip-bg: #c49a6c;
-  --chip-text: #161210;
-  --toast-bg: #322822;
-  --toast-text: #f0eae1;
-  --card-shadow: 0 14px 34px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
-
-[data-theme="obsidian"] {
-  --ink: #f1f0ec;
-  --paper: #121315;
-  --white: #1c1e22;
-  --card: #1c1e22;
-  --muted: #9da0a6;
-  --line: rgba(241, 240, 236, 0.14);
-  --gold: #d2b47c;
-  --gold-deep: #b6975e;
-  --btn-text: #121315;
-  --pos: #4ade80;
-  --neg: #f87171;
-  --pos-bg: rgba(74, 222, 128, 0.13);
-  --neg-bg: rgba(248, 113, 113, 0.13);
-  --invite-bg: #25282e;
-  --invite-text: #f1f0ec;
-  --invite-sub: #b0b3b8;
-  --chip-bg: #d2b47c;
-  --chip-text: #121315;
-  --toast-bg: #2b2e35;
-  --toast-text: #f1f0ec;
-  --card-shadow: 0 14px 34px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-/* ===== KEYFRAME ANIMATIONS ===== */
-@keyframes riseIn {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.985);
+/* ================= MONEY MATH (amounts are whole paise) ================= */
+function calcBalances(g) {
+  const bal = {};
+  g.members.forEach(u => { bal[u] = 0; });
+  for (const e of expenses) {
+    bal[e.payer] = (bal[e.payer] || 0) + e.paise;
+    const people = [...e.participants].sort();
+    const share = Math.floor(e.paise / people.length);
+    let rem = e.paise - share * people.length;
+    for (const p of people) bal[p] = (bal[p] || 0) - share - (rem-- > 0 ? 1 : 0);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+  return bal; // positive = gets back, negative = owes
+}
+
+function calcSettlements(bal) {
+  const creditors = [], debtors = [];
+  for (const [u, v] of Object.entries(bal)) {
+    if (v > 0) creditors.push({ u, v });
+    else if (v < 0) debtors.push({ u, v: -v });
+  }
+  const order = (a, b) => b.v - a.v || a.u.localeCompare(b.u);
+  creditors.sort(order);
+  debtors.sort(order);
+  const out = [];
+  let i = 0, j = 0;
+  while (i < debtors.length && j < creditors.length) {
+    const pay = Math.min(debtors[i].v, creditors[j].v);
+    out.push({ from: debtors[i].u, to: creditors[j].u, paise: pay });
+    debtors[i].v -= pay;
+    creditors[j].v -= pay;
+    if (debtors[i].v === 0) i++;
+    if (creditors[j].v === 0) j++;
+  }
+  return out;
+}
+/* END MONEY MATH */
+
+/* ================= screens ================= */
+const $app = $("app");
+const currentGroup = () => groups.find(g => g.id === currentGroupId);
+
+function render() {
+  if (!ready) return;
+  const ae = document.activeElement;
+  const typing = !!(ae && ae.closest && ae.closest("#messageForm"));
+  const oldScroll = $("chatScroll");
+  const oldTop = oldScroll ? oldScroll.scrollTop : null;
+  if (!me) renderAuth();
+  else {
+    const g = currentGroup();
+    if (currentGroupId && g) renderGroup(g);
+    else renderHome();
+  }
+  const input = document.querySelector('#messageForm input[name="text"]');
+  if (input) {
+    input.value = chatDraft;
+    if (typing) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+  }
+  const sc = $("chatScroll");
+  if (sc) {
+    const fresh = messages.length !== chatShown;
+    chatShown = messages.length;
+    sc.scrollTop = fresh || oldTop === null ? sc.scrollHeight : oldTop;
   }
 }
 
-@keyframes popIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.84) rotate(-6deg);
+function renderAuth() {
+  const login = authMode === "login";
+  $app.innerHTML = `
+    <div class="brand">
+      <div class="logo">₹</div>
+      <h1>SplitEase</h1>
+      <p>Split bills with your friends and see who owes what.</p>
+    </div>
+    <div class="panel">
+      <div class="seg">
+        <button class="${login ? "on" : ""}" data-act="authMode" data-mode="login">Log in</button>
+        <button class="${login ? "" : "on"}" data-act="authMode" data-mode="signup">Sign up</button>
+      </div>
+      <form id="authForm">
+        <label for="un">Username</label>
+        <input id="un" name="username" autocomplete="username" autocapitalize="none" placeholder="for example aman_21" required>
+        <label for="pw">Password</label>
+        <input id="pw" name="password" type="password" autocomplete="${login ? "current-password" : "new-password"}" placeholder="At least 6 characters" required>
+        <div class="err"></div>
+        <button class="btn primary" type="submit">${login ? "Log in" : "Create account"}</button>
+      </form>
+      ${login ? "" : `<p class="note">Remember your password. There is no email, so it cannot be reset.</p>`}
+    </div>`;
+}
+
+function groupRow(g) {
+  const n = g.members.length;
+  return `
+    <button class="item" data-act="openGroup" data-id="${esc(g.id)}">
+      <span class="l">
+        <span class="stack">${g.members.slice(0, 3).map(u => avatar(nameOf(g, u), "sm")).join("")}</span>
+        <span class="txt"><b>${esc(g.name)}</b><small>${n} ${n === 1 ? "member" : "members"}</small></span>
+      </span>
+      <span class="chev">›</span>
+    </button>`;
+}
+
+function groupsView() {
+  return `
+    <div class="actions">
+      <button class="btn primary" data-act="openCreate">Create group</button>
+      <button class="btn ghost" data-act="openJoin">Join group</button>
+    </div>
+    <h2 class="section">Your groups</h2>
+    ${groups.length
+      ? `<div class="list">${groups.map(groupRow).join("")}</div>`
+      : `<div class="list">${empty("👥", "No groups yet", "Create a group, or join one with the code your friend shares.")}</div>`}`;
+}
+
+function personalView() {
+  const list = personal
+    .filter(p => p.date.startsWith(month))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+  const total = list.reduce((sum, p) => sum + p.paise, 0);
+  const byCat = {};
+  list.forEach(p => { byCat[p.category] = (byCat[p.category] || 0) + p.paise; });
+  const catRows = Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
+    const c = catOf(k);
+    return `
+      <div class="cat">
+        <div class="cat-top"><span>${c[1]} ${c[2]}</span><b>${money(v)}</b></div>
+        <div class="bar"><span style="width:${Math.max(4, Math.round(v * 100 / total))}%;background:${c[3]}"></span></div>
+      </div>`;
+  }).join("");
+  const rows = list.map(p => {
+    const c = catOf(p.category);
+    const d = new Date(p.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    return `
+      <div class="item">
+        <span class="l"><span class="ico" style="background:${c[3]}22">${c[1]}</span>
+          <span class="txt"><b>${esc(p.desc)}</b><small>${c[2]}, ${d}</small></span></span>
+        <span class="right"><span class="amt">${money(p.paise)}</span><br>
+          <button class="mini" data-act="delPersonal" data-id="${esc(p.id)}">Delete</button></span>
+      </div>`;
+  }).join("");
+  return `
+    <div class="monthbar">
+      <button class="link-btn" data-act="monthPrev" aria-label="Previous month">‹</button>
+      <b>${monthLabel(month)}</b>
+      <button class="link-btn" data-act="monthNext" aria-label="Next month" ${month >= thisMonth() ? "disabled" : ""}>›</button>
+    </div>
+    <section class="ticket">
+      <small>You spent</small>
+      <strong>${money(total)}</strong>
+      <div class="dash">Private. Only you can see these. ${list.length} ${list.length === 1 ? "entry" : "entries"} this month.</div>
+    </section>
+    ${total ? `<h3 class="sub">By category</h3><div class="panel cats">${catRows}</div>` : ""}
+    <h3 class="sub">Your expenses</h3>
+    <div class="list">${rows || empty("👛", "Nothing logged this month", "Tap Add expense to record what you spend.")}</div>
+    <button class="fab" data-act="openAddPersonal">＋ Add expense</button>`;
+}
+
+
+
+function dashboardView() {
+  const currentMonth = thisMonth();
+
+  const monthlyExpenses = personal.filter(
+    p => p.date && p.date.startsWith(currentMonth)
+  );
+
+  const monthlyTotal = monthlyExpenses.reduce(
+    (sum, p) => sum + p.paise, 0
+  );
+
+  return `
+    <section class="ticket">
+      <small>Personal spending this month</small>
+      <strong>${money(monthlyTotal)}</strong>
+      <div class="dash">
+        ${monthlyExpenses.length} personal expenses recorded
+      </div>
+    </section>
+
+    <h2 class="section">Your overview</h2>
+
+    <div class="actions">
+      <div class="panel">
+        <small>Total groups</small>
+        <h2>${groups.length}</h2>
+      </div>
+      <div class="panel">
+        <small>Personal expenses</small>
+        <h2>${monthlyExpenses.length}</h2>
+      </div>
+    </div>
+
+    <h2 class="section">Quick actions</h2>
+
+    <div class="actions">
+      <button class="btn primary" data-act="openCreate">
+        ＋ Create group
+      </button>
+      <button class="btn ghost" data-act="openJoin">
+        Join group
+      </button>
+      <button class="btn ghost" data-act="openAddPersonal">
+        ＋ Add personal expense
+      </button>
+    </div>
+
+    <h2 class="section">Recent groups</h2>
+
+    <div class="list">
+      ${groups.length
+        ? groups.slice(0, 3).map(groupRow).join("")
+        : empty("👥", "No groups yet",
+          "Create a group or join one with an invite code.")}
+    </div>
+
+    <button class="btn ghost" data-act="homeTab" data-tab="groups">
+      View all groups →
+    </button>
+  `;
+}
+function renderHome() {
+  $app.innerHTML = `
+    <header class="top">
+      <div class="who">
+        ${avatar(me.username)}
+        <div>
+          <small>Welcome back</small>
+          <b>${esc(me.username)}</b>
+        </div>
+      </div>
+      <button class="link-btn" data-act="logout">Log out</button>
+    </header>
+
+    <nav class="tabs">
+      <button class="${homeTab === "dashboard" ? "on" : ""}"
+        data-act="homeTab" data-tab="dashboard">Home</button>
+
+      <button class="${homeTab === "groups" ? "on" : ""}"
+        data-act="homeTab" data-tab="groups">Groups</button>
+
+      <button class="${homeTab === "personal" ? "on" : ""}"
+        data-act="homeTab" data-tab="personal">Personal</button>
+    </nav>
+
+    ${homeTab === "dashboard"
+      ? dashboardView()
+      : homeTab === "personal"
+        ? personalView()
+        : groupsView()}
+  `;
+}
+
+
+
+function amtHtml(v) {
+  if (v > 0) return `<span class="amt pos">gets ${money(v)}</span>`;
+  if (v < 0) return `<span class="amt neg">owes ${money(v)}</span>`;
+  return `<span class="amt zero">settled</span>`;
+}
+
+function balancesTab(g, bal) {
+  const sets = calcSettlements(bal);
+  const setRows = sets.map(s => {
+    const iPay = s.from === me.uid, iGet = s.to === me.uid;
+    const from = iPay ? "You" : nameOf(g, s.from);
+    const to = iGet ? "you" : nameOf(g, s.to);
+    return `
+      <div class="item ${iPay ? "pay" : iGet ? "recv" : ""}">
+        <span class="l">${avatar(nameOf(g, s.from), "sm")}<span class="txt"><b>${esc(from)} ${iPay ? "pay" : "pays"} ${esc(to)}</b></span></span>
+        <span class="amt">${money(s.paise)}</span>
+      </div>`;
+  }).join("");
+  const memberRows = Object.entries(bal).sort((a, b) => b[1] - a[1]).map(([u, v]) => `
+      <div class="item">
+        <span class="l">${avatar(nameOf(g, u), "sm")}<span class="txt"><b>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</b></span></span>
+        ${amtHtml(v)}
+      </div>`).join("");
+  return `
+    <h3 class="sub">Who pays whom</h3>
+    <div class="list">${setRows || empty("✅", "All settled up", expenses.length ? "Nobody owes anyone." : "Add the first expense to start splitting.")}</div>
+    <h3 class="sub">Everyone's balance</h3>
+    <div class="list">${memberRows}</div>`;
+}
+
+function expensesTab(g) {
+  if (!expenses.length) {
+    return `<div class="list">${empty("🧾", "No expenses yet", "Tap Add expense to record the first one.")}</div>`;
   }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-@keyframes fadeBackdrop {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes sheetUp {
-  from {
-    opacity: 0;
-    transform: translateY(44px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes barGrow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes shimmerSweep {
-  0% { transform: translateX(-140%) skewX(-20deg); }
-  100% { transform: translateX(260%) skewX(-20deg); }
-}
-
-@keyframes splashPulse {
-  0%, 100% { opacity: 0.45; transform: scale(0.98); }
-  50% { opacity: 1; transform: scale(1); }
-}
-
-/* ===== RESET & BASE LAYOUT ===== */
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
-
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 16px;
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-#app {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: max(68px, calc(env(safe-area-inset-top) + 56px)) 18px 136px;
-}
-
-button, input, select {
-  font: inherit;
-  color: inherit;
-}
-
-:focus-visible {
-  outline: 2.5px solid var(--gold);
-  outline-offset: 2px;
-}
-
-.splash {
-  padding: 96px 0;
-  text-align: center;
-  color: var(--muted);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  animation: splashPulse 1.5s ease-in-out infinite;
-}
-
-/* ---------- sign in ---------- */
-.brand {
-  padding: 20px 0 24px;
-  animation: riseIn 0.5s var(--ease-spring) both;
-}
-
-.brand h1 {
-  font-family: var(--font-display);
-  margin: 16px 0 6px;
-  font-size: clamp(2.1rem, 8vw, 2.65rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.08;
-}
-
-.brand p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.98rem;
-}
-
-.logo {
-  width: 56px;
-  height: 56px;
-  border-radius: 18px 18px 18px 6px;
-  background: linear-gradient(145deg, var(--invite-bg), color-mix(in srgb, var(--invite-bg) 82%, var(--gold)));
-  color: var(--gold);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-size: 1.9rem;
-  font-weight: 800;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.16);
-  animation: popIn 0.55s var(--ease-bounce) both;
-}
-
-.panel {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  padding: 22px;
-  box-shadow: var(--card-shadow);
-  animation: riseIn 0.5s var(--ease-spring) 0.06s both;
-}
-
-.seg {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  background: color-mix(in srgb, var(--paper) 85%, var(--ink) 5%);
-  border-radius: 14px;
-  padding: 4px;
-  margin-bottom: 10px;
-}
-
-.seg button {
-  border: 0;
-  background: transparent;
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.92rem;
-  color: var(--muted);
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
-}
-
-.seg button:active {
-  transform: scale(0.97);
-}
-
-.seg button.on {
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-}
-
-label, .lbl {
-  display: block;
-  font-weight: 600;
-  font-size: 0.88rem;
-  letter-spacing: 0.01em;
-  margin: 16px 0 7px;
-}
-
-input, select {
-  width: 100%;
-  padding: 13px 15px;
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--card) 92%, var(--paper));
-  color: var(--ink);
-  font-size: 1rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-}
-
-input:hover, select:hover {
-  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
-}
-
-input:focus, select:focus {
-  outline: none;
-  border-color: var(--gold);
-  background: var(--card);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 18%, transparent);
-}
-
-.err {
-  color: var(--neg);
-  font-size: 0.9rem;
-  font-weight: 600;
-  min-height: 1.3em;
-  margin: 10px 0 2px;
-}
-
-.note {
-  color: var(--muted);
-  font-size: 0.86rem;
-  margin: 14px 0 0;
-}
-
-/* ---------- buttons ---------- */
-.btn {
-  position: relative;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 14px 18px;
-  border: 0;
-  border-radius: 15px;
-  font-weight: 700;
-  font-size: 0.98rem;
-  letter-spacing: 0.01em;
-  cursor: pointer;
-  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease, filter 0.2s ease, background-color 0.2s ease;
-}
-
-.btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-}
-
-.btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.btn.primary {
-  background: linear-gradient(135deg, var(--gold), var(--gold-deep));
-  color: var(--btn-text);
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--gold) 32%, transparent);
-}
-
-.btn.primary::after,
-.fab::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 45%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-  transform: translateX(-140%) skewX(-20deg);
-  pointer-events: none;
-}
-
-.btn.primary:hover:not(:disabled)::after,
-.fab:hover::after {
-  animation: shimmerSweep 0.75s ease forwards;
-}
-
-.btn.primary:hover:not(:disabled) {
-  box-shadow: 0 12px 26px color-mix(in srgb, var(--gold) 42%, transparent);
-}
-
-.btn.ghost {
-  background: transparent;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent);
-  color: var(--ink);
-}
-
-.btn.ghost:hover:not(:disabled) {
-  border-color: var(--ink);
-  background: rgba(128, 128, 128, 0.08);
-}
-
-.btn.wa {
-  background: linear-gradient(135deg, #22b85c, #178f46);
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(31, 168, 85, 0.3);
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.link-btn {
-  border: 0;
-  background: none;
-  padding: 10px 6px;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: color-mix(in srgb, var(--gold) 65%, transparent);
-  transition: color 0.15s ease, transform 0.15s ease;
-}
-
-.link-btn:hover:not(:disabled) {
-  color: var(--gold);
-}
-
-.link-btn:active:not(:disabled) {
-  transform: scale(0.95);
-}
-
-/* ---------- top bar ---------- */
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 0 18px;
-  animation: riseIn 0.4s var(--ease-spring) both;
-}
-
-.who {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-
-.who small {
-  display: block;
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.15;
-}
-
-.who b {
-  font-family: var(--font-display);
-  font-size: 1.22rem;
-  font-weight: 700;
-}
-
-.title {
-  text-align: center;
-  min-width: 0;
-}
-
-.title b {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.22rem;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.title small {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.top .link-btn,
-.top .spacer {
-  min-width: 64px;
-}
-
-.actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 24px;
-  animation: riseIn 0.45s var(--ease-spring) 0.05s both;
-}
-
-h2.section {
-  font-family: var(--font-display);
-  font-size: 1.38rem;
-  margin: 0 0 12px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-
-h3.sub {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin: 22px 0 10px;
-}
-
-/* ---------- lists ---------- */
-.list {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: var(--card-shadow);
-  animation: riseIn 0.45s var(--ease-spring) 0.08s both;
-}
-
-.item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  padding: 15px 17px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: none;
-  text-align: left;
-  animation: riseIn 0.4s var(--ease-spring) both;
-}
-
-/* Staggered entrance for first 8 rows */
-.list > .item:nth-child(1) { animation-delay: 0.03s; }
-.list > .item:nth-child(2) { animation-delay: 0.07s; }
-.list > .item:nth-child(3) { animation-delay: 0.11s; }
-.list > .item:nth-child(4) { animation-delay: 0.15s; }
-.list > .item:nth-child(5) { animation-delay: 0.19s; }
-.list > .item:nth-child(6) { animation-delay: 0.23s; }
-.list > .item:nth-child(7) { animation-delay: 0.27s; }
-.list > .item:nth-child(8) { animation-delay: 0.31s; }
-
-button.item {
-  cursor: pointer;
-  transition: background-color 0.18s ease, transform 0.18s var(--ease-spring);
-}
-
-button.item:hover {
-  background: rgba(128, 128, 128, 0.07);
-}
-
-button.item:hover .chev {
-  transform: translateX(4px);
-  color: var(--gold);
-}
-
-button.item:active {
-  transform: scale(0.99);
-}
-
-.list > :last-child {
-  border-bottom: 0;
-}
-
-.item .l {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.item .txt {
-  display: block;
-  min-width: 0;
-}
-
-.item b {
-  display: block;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.item small {
-  display: block;
-  color: var(--muted);
-  font-size: 0.84rem;
-  margin-top: 2px;
-}
-
-.item .right {
-  text-align: right;
-  flex: none;
-}
-
-.item.pay { background: var(--neg-bg); }
-.item.recv { background: var(--pos-bg); }
-
-.chev {
-  color: var(--muted);
-  font-size: 1.45rem;
-  transition: transform 0.2s var(--ease-spring), color 0.2s ease;
-}
-
-.avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.85rem;
-  flex: none;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
-}
-
-.avatar.sm {
-  width: 30px;
-  height: 30px;
-  font-size: 0.72rem;
-}
-
-.stack { display: flex; }
-.stack .avatar {
-  border: 2px solid var(--card);
-  margin-left: -8px;
-}
-.stack .avatar:first-child { margin-left: 0; }
-
-.amt {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.amt.pos { color: var(--pos); }
-.amt.neg { color: var(--neg); }
-.amt.zero { color: var(--muted); font-weight: 600; }
-
-.mini {
-  border: 1.5px solid var(--line);
-  background: none;
-  border-radius: 9px;
-  padding: 4px 10px;
-  margin-top: 6px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--neg);
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
-
-.mini:hover {
-  background: var(--neg-bg);
-  border-color: var(--neg);
-}
-
-.mini:active {
-  transform: scale(0.95);
-}
-
-.empty {
-  text-align: center;
-  padding: 40px 22px;
-  color: var(--muted);
-}
-
-.empty b {
-  display: block;
-  font-family: var(--font-display);
-  color: var(--ink);
-  font-size: 1.2rem;
-  margin-bottom: 6px;
-}
-
-.empty .big {
-  font-size: 2.2rem;
-  margin-bottom: 6px;
-}
-
-/* ---------- the receipt: summary at the top of a group ---------- */
-.ticket {
-  position: relative;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-bottom: 0;
-  border-radius: 22px 22px 0 0;
-  padding: 22px 22px 24px;
-  margin-bottom: 30px;
-  box-shadow: var(--card-shadow);
-  animation: riseIn 0.5s var(--ease-spring) both;
-}
-
-.ticket::after {
-  content: "";
-  position: absolute;
-  left: -1px;
-  right: -1px;
-  bottom: -9px;
-  height: 10px;
-  background: radial-gradient(circle at 8px 0, transparent 7px, var(--card) 7.5px) 0 0 / 16px 10px repeat-x;
-}
-
-.ticket small {
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
-
-.ticket strong {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: clamp(1.9rem, 8.5vw, 2.8rem);
-  line-height: 1.08;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  margin: 8px 0 16px;
-  font-variant-numeric: tabular-nums;
-}
-
-.ticket.pos strong { color: var(--pos); }
-.ticket.neg strong { color: var(--neg); }
-
-.ticket .dash {
-  border-top: 2px dashed var(--line);
-  padding-top: 13px;
-  color: var(--muted);
-  font-size: 0.88rem;
-  font-weight: 500;
-}
-
-/* ---------- tabs ---------- */
-.tabs {
-  display: flex;
-  gap: 24px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 18px;
-}
-
-.tabs button {
-  position: relative;
-  border: 0;
-  background: none;
-  padding: 12px 0;
-  margin-bottom: -1px;
-  font-weight: 600;
-  font-size: 0.94rem;
-  color: var(--muted);
-  border-bottom: 3px solid transparent;
-  cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.tabs button:hover {
-  color: var(--ink);
-}
-
-.tabs button.on {
-  color: var(--ink);
-  font-weight: 700;
-  border-bottom-color: var(--gold);
-}
-
-.tabs i {
-  font-style: normal;
-  background: var(--chip-bg);
-  color: var(--chip-text);
-  border-radius: 99px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  margin-left: 5px;
-}
-
-/* ---------- invite ---------- */
-.invite {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(145deg, var(--invite-bg), color-mix(in srgb, var(--invite-bg) 82%, var(--gold)));
-  color: var(--invite-text);
-  border-radius: 22px;
-  padding: 20px;
-  margin-bottom: 18px;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.2);
-  animation: riseIn 0.45s var(--ease-spring) 0.04s both;
-}
-
-.invite small {
-  color: var(--invite-sub);
-  font-weight: 600;
-}
-
-.code {
-  font-family: var(--font-mono);
-  font-size: clamp(1.5rem, 7vw, 2.15rem);
-  font-weight: 800;
-  letter-spacing: 0.26em;
-  margin: 8px 0 6px;
-  color: var(--gold);
-}
-
-.invite .btn.ghost {
-  border-color: rgba(255, 255, 255, 0.55);
-  color: var(--invite-text);
-}
-
-.invite .btn.ghost:hover {
-  border-color: var(--invite-text);
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* ---------- floating action button ---------- */
-.fab {
-  position: fixed;
-  overflow: hidden;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: max(20px, env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 15px 28px;
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(135deg, var(--gold), var(--gold-deep));
-  color: var(--btn-text);
-  font-weight: 800;
-  font-size: 0.98rem;
-  letter-spacing: 0.01em;
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--gold) 45%, rgba(0, 0, 0, 0.25));
-  cursor: pointer;
-  z-index: 15;
-  transition: transform 0.22s var(--ease-bounce), box-shadow 0.22s ease;
-}
-
-.fab:hover {
-  transform: translateX(-50%) translateY(-3px) scale(1.03);
-  box-shadow: 0 16px 34px color-mix(in srgb, var(--gold) 55%, rgba(0, 0, 0, 0.3));
-}
-
-.fab:active {
-  transform: translateX(-50%) scale(0.95);
-}
-
-/* ---------- bottom sheet modal ---------- */
-.modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.48);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  z-index: 100000;
-  animation: fadeBackdrop 0.2s ease-out;
-}
-
-.modal.hidden { display: none; }
-
-.sheet {
-  background: var(--card);
-  width: 100%;
-  max-width: 480px;
-  border-radius: 28px 28px 0 0;
-  padding: 14px 22px max(24px, env(safe-area-inset-bottom));
-  max-height: 92vh;
-  overflow: auto;
-  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.26);
-  animation: sheetUp 0.34s var(--ease-spring);
-}
-
-.sheet::before {
-  content: "";
-  display: block;
-  width: 42px;
-  height: 4.5px;
-  border-radius: 99px;
-  background: var(--line);
-  margin: 0 auto 16px;
-}
-
-.sheet h3 {
-  font-family: var(--font-display);
-  margin: 0 0 4px;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.sheet .help {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-.row-btns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.splitlabel {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.splitlabel .link-btn {
-  font-size: 0.88rem;
-  padding: 0;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chip {
-  position: relative;
-  margin: 0;
-}
-
-.chip input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  margin: 0;
-}
-
-.chip span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px 6px 6px;
-  border: 1.5px solid var(--line);
-  border-radius: 99px;
-  font-weight: 600;
-  font-size: 0.9rem;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.18s var(--ease-bounce);
-}
-
-.chip:hover span {
-  border-color: var(--gold);
-  transform: translateY(-1px);
-}
-
-.chip input:checked + span {
-  background: var(--chip-bg);
-  border-color: var(--chip-bg);
-  color: var(--chip-text);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-}
-
-.chip input:focus-visible + span {
-  outline: 2.5px solid var(--gold);
-  outline-offset: 2px;
-}
-
-.hint {
-  color: var(--muted);
-  font-size: 0.9rem;
-  min-height: 1.3em;
-  margin-top: 10px;
-}
-
-/* ---------- toast ---------- */
-#toast {
-  position: fixed;
-  left: 50%;
-  bottom: 98px;
-  transform: translate(-50%, 24px) scale(0.95);
-  background: var(--toast-bg);
-  color: var(--toast-text);
-  padding: 12px 20px;
-  border-radius: 14px;
-  font-weight: 600;
-  font-size: 0.92rem;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.3s var(--ease-spring);
-  z-index: 100001;
-  max-width: 90%;
-  text-align: center;
-}
-
-#toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
-}
-
-#toast.bad {
-  background: var(--neg);
-  color: #fff;
-}
-
-/* ---------- personal expenses ---------- */
-.monthbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.monthbar b {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-}
-
-.monthbar .link-btn {
-  font-size: 1.65rem;
-  line-height: 1;
-  padding: 6px 16px;
-  text-decoration: none;
-}
-
-.link-btn:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.cats { padding: 18px 20px; }
-.cat + .cat { margin-top: 16px; }
-
-.cat-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-weight: 600;
-  font-size: 0.94rem;
-}
-
-.bar {
-  height: 9px;
-  background: color-mix(in srgb, var(--paper) 80%, var(--ink) 6%);
-  border-radius: 99px;
-  overflow: hidden;
-  margin-top: 7px;
-}
-
-.bar span {
-  display: block;
-  height: 100%;
-  border-radius: 99px;
-  transform-origin: left center;
-  animation: barGrow 0.65s var(--ease-spring) both;
-}
-
-.ico {
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
-  display: grid;
-  place-items: center;
-  font-size: 1.2rem;
-  flex: none;
-}
-
-.chip.plain span {
-  padding: 9px 15px;
-}
-
-/* Keep receipt crisp when photo background is enabled */
-html.has-bg-photo .ticket {
-  background: color-mix(in srgb, var(--card) 92%, transparent);
-}
-
-/* Accessibility: respect reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-/* =====================================
-   SPLITEASE — MODERN FINTECH UI
-   Phase 1A: Visual upgrade
-===================================== */
-
-:root {
-  --ink: #172b4d;
-  --paper: #f4f7fb;
-  --white: #ffffff;
-  --muted: #718096;
-  --line: #e4eaf2;
-  --gold: #2f80ed;
-  --gold-deep: #1c65c9;
-  --pos: #15966b;
-  --neg: #e05252;
-  --pos-bg: #e8f7f0;
-  --neg-bg: #fff0ef;
-}
-
-body {
-  background:
-    radial-gradient(circle at 10% 0%, #e7f0ff 0, transparent 32%),
-    var(--paper);
-  color: var(--ink);
-}
-
-#app {
-  max-width: 760px;
-  padding: 28px 24px 120px;
-}
-
-/* Header */
-.top {
-  padding: 12px 0 24px;
-}
-
-.who b {
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
-}
-
-.avatar {
-  box-shadow: 0 3px 9px rgba(23, 43, 77, 0.12);
-}
-
-/* Main panels */
-.panel,
-.list,
-.ticket {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: 0 5px 20px rgba(23, 43, 77, 0.035);
-}
-
-.panel {
-  padding: 24px;
-}
-
-.ticket {
-  padding: 24px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--line);
-  border-radius: 20px;
-}
-
-.ticket::after {
-  display: none;
-}
-
-.ticket strong {
-  font-size: 2.7rem;
-}
-
-/* Buttons */
-.btn {
-  border-radius: 13px;
-  transition: 0.18s ease;
-}
-
-.btn.primary {
-  background: var(--gold);
-  color: white;
-  box-shadow: 0 4px 12px rgba(47, 128, 237, 0.16);
-}
-
-.btn.primary:hover {
-  background: var(--gold-deep);
-  transform: translateY(-1px);
-}
-
-.btn.ghost {
-  background: white;
-  border: 1px solid var(--line);
-  color: var(--ink);
-}
-
-.btn.ghost:hover {
-  background: #f5f8fc;
-}
-
-.link-btn {
-  color: var(--gold-deep);
-  text-decoration: none;
-}
-
-/* Quick actions */
-.actions {
-  gap: 14px;
-  margin-bottom: 30px;
-}
-
-/* Lists and groups */
-.list {
-  overflow: hidden;
-}
-
-.item {
-  padding: 17px 18px;
-  transition: background 0.15s ease;
-}
-
-button.item:hover {
-  background: #f5f8fd;
-}
-
-.item:last-child {
-  border-bottom: 0;
-}
-
-h2.section {
-  margin-bottom: 14px;
-  font-size: 1.35rem;
-}
-
-h3.sub {
-  margin-top: 26px;
-}
-
-/* Navigation tabs */
-.tabs {
-  gap: 28px;
-  border-bottom: 1px solid var(--line);
-}
-
-.tabs button {
-  padding: 14px 2px;
-  transition: 0.18s ease;
-}
-
-.tabs button.on {
-  color: var(--gold-deep);
-  border-bottom-color: var(--gold);
-}
-
-/* Floating action button */
-.fab {
-  background: var(--gold);
-  color: white;
-  box-shadow: 0 8px 24px rgba(47, 128, 237, 0.25);
-  transition: 0.18s ease;
-}
-
-.fab:hover {
-  background: var(--gold-deep);
-  transform: translateX(-50%) translateY(-2px);
-}
-
-/* Invite card */
-.invite {
-  background: linear-gradient(135deg, #172b4d, #28568d);
-  border-radius: 20px;
-  padding: 22px;
-}
-
-/* Forms */
-input,
-select {
-  border-radius: 12px;
-  border-color: var(--line);
-  background: #fbfcfe;
-}
-
-input:focus,
-select:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.10);
-}
-
-/* Modal */
-.sheet {
-  border-radius: 24px 24px 0 0;
-}
-
-/* Personal expense chart */
-.cats {
-  padding: 20px;
-}
-
-.bar {
-  background: #edf2f8;
-}
-
-/* Toast */
-#toast {
-  border-radius: 14px;
-}
-
-/* Desktop and mobile */
-@media (min-width: 700px) {
-  #app {
-    padding-top: 36px;
-  }
-
-  .actions .btn {
-    min-height: 54px;
-  }
-
-  .fab {
-    left: auto;
-    right: max(32px, calc((100vw - 760px) / 2));
-    transform: none;
-  }
-
-  .fab:hover {
-    transform: translateY(-2px);
+  return `<div class="list">${expenses.map(e => {
+    const date = new Date(e.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    const n = e.participants.length;
+    return `
+      <div class="item">
+        <span class="txt"><b>${esc(e.desc)}</b><small>${esc(nameOf(g, e.payer))} paid, split ${n} ${n === 1 ? "way" : "ways"}</small><small>${date}</small></span>
+        <span class="right"><span class="amt">${money(e.paise)}</span>
+          ${(e.createdBy === me.uid || isAdmin(g)) ? `<br><button class="mini" data-act="delExp" data-id="${esc(e.id)}">Delete</button>` : ""}
+        </span>
+      </div>`;
+  }).join("")}</div>`;
+}
+
+function membersTab(g) {
+  const amAdmin = isAdmin(g);
+  const rows = g.members.map(u => {
+    const owner = u === g.createdBy, admin = isAdmin(g, u);
+    const badge = owner ? `<span class="badge">Owner</span>` : admin ? `<span class="badge">Admin</span>` : "";
+    const btn = amAdmin && !owner && u !== me.uid
+      ? `<button class="mini neutral" data-act="toggleAdmin" data-uid="${esc(u)}">${admin ? "Remove admin" : "Make admin"}</button>` : "";
+    return `
+      <div class="item">
+        <span class="l">${avatar(nameOf(g, u))}<span class="txt"><b>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}${badge}</b></span></span>
+        ${btn}
+      </div>`;
+  }).join("");
+  return `
+    <div class="invite">
+      <small>Group code. Only people who have it can join.</small>
+      <div class="code">${esc(g.id)}</div>
+      <div class="row-btns">
+        <button class="btn ghost" data-act="copyCode">Copy code</button>
+        <button class="btn wa" data-act="shareWA">Send on WhatsApp</button>
+      </div>
+    </div>
+    <p class="note" style="margin:0 0 12px">${amAdmin
+      ? "You are an admin of this group. You can delete anyone's expenses and messages, and make other members admins."
+      : "Admins can delete any expense or message in this group. You can delete the ones you added."}</p>
+    <div class="list">${rows}</div>`;
+}
+function chatTab(g) {
+  const rows = messages.map(m => {
+    const mine = m.senderId === me.uid;
+    const known = nameOf(g, m.senderId);
+    const sender = mine ? "You" : (known !== "Someone" ? known : (m.senderName || known));
+    const canDelete = mine || isAdmin(g);
+    const adminBadge = isAdmin(g, m.senderId) ? `<span class="badge">Admin</span>` : "";
+
+    const time = new Date(m.createdAt || Date.now())
+      .toLocaleTimeString("en-IN", {
+        hour: "numeric",
+        minute: "2-digit"
+      });
+
+    return `
+      <div class="item" style="align-items:flex-start;">
+        <div class="txt" style="min-width:0;width:100%;">
+          <b>${esc(sender)}${adminBadge}</b>
+          <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px;">
+            ${esc(m.text)}
+          </div>
+          <small>${time}</small>
+          ${canDelete ? `<button class="mini" data-act="delMsg" data-id="${esc(m.id)}">Delete</button>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+
+  return `
+    <section class="panel" style="margin-top:14px;">
+      <h3>Group Chat</h3>
+      <div id="chatScroll" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+        ${rows || empty("💬", "No messages yet", "Start the conversation!")}
+      </div>
+      <form id="messageForm" style="display:flex;gap:8px;margin-top:14px;">
+        <input name="text" maxlength="1000" placeholder="Write a message..." autocomplete="off" required style="flex:1;min-width:0;">
+        <button class="btn primary" type="submit">Send</button>
+      </form>
+      <p class="note">Messages are visible to everyone in this group.</p>
+    </section>`;
+}
+function renderGroup(g) {
+  const bal = calcBalances(g);
+  const mine = bal[me.uid] || 0;
+  const tabs = [
+  ["balances", "Balances"],
+  ["expenses", "Expenses"],
+  ["members", "Members"],
+  ["chat", "Chat"]
+];
+
+const body =
+  tab === "expenses" ? expensesTab(g) :
+  tab === "members" ? membersTab(g) :
+  tab === "chat" ? chatTab(g) :
+  balancesTab(g, bal);
+  $app.innerHTML = `
+    <header class="top">
+      <button class="link-btn" data-act="back">‹ Groups</button>
+      <div class="title">
+        <b>${esc(g.name)}</b>
+        <small>${g.members.length} ${g.members.length === 1 ? "member" : "members"}</small>
+      </div>
+      <span class="spacer"></span>
+    </header>
+
+    <section class="ticket ${mine > 0 ? "pos" : mine < 0 ? "neg" : ""}">
+      <small>${mine > 0 ? "You are owed" : mine < 0 ? "You owe" : "You are all settled up"}</small>
+      <strong>${money(mine)}</strong>
+      <div class="dash">${expenses.length} ${expenses.length === 1 ? "expense" : "expenses"} in this group</div>
+    </section>
+
+    <nav class="tabs">
+      ${tabs.map(([k, label]) =>
+        `<button class="${tab === k ? "on" : ""}" data-act="tab" data-tab="${k}">
+          ${label}${k === "expenses" && expenses.length ? `<i>${expenses.length}</i>` : ""}
+        </button>`
+      ).join("")}
+    </nav>
+
+    ${body}
+    <button class="fab" data-act="openAdd">＋ Add expense</button>`;
+}
+
+/* ================= modals ================= */
+function openModal(html) {
+  const m = $("modal");
+  m.innerHTML = `<div class="sheet">${html}</div>`;
+  m.classList.remove("hidden");
+  setTimeout(() => { const f = m.querySelector("input"); if (f) f.focus(); }, 60);
+}
+function closeModal() {
+  const m = $("modal");
+  m.classList.add("hidden");
+  m.innerHTML = "";
+}
+
+function openCreate() {
+  openModal(`
+    <h3>Create a group</h3>
+    <p class="help">You get a private code to share with friends.</p>
+    <form id="createForm">
+      <label for="gn">Group name</label>
+      <input id="gn" name="name" maxlength="40"
+        placeholder="Goa trip, Flat 302, Office lunch" required>
+      <div class="err"></div>
+      <div class="row-btns">
+        <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
+        <button type="submit" class="btn primary">Create group</button>
+      </div>
+    </form>
+  `);
+}
+
+function openJoin() {
+  openModal(`
+    <h3>Join a group</h3>
+    <p class="help">Enter the 6-character code your friend shared.</p>
+    <form id="joinForm">
+      <label for="gc">Group code</label>
+      <input id="gc" name="code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7P2QX" required>
+      <div class="err"></div>
+      <div class="row-btns">
+        <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
+        <button type="submit" class="btn primary">Join group</button>
+      </div>
+    </form>`);
+}
+
+function openAdd() {
+  const g = currentGroup();
+  if (!g) return;
+  openModal(`
+    <h3>Add expense</h3>
+    <form id="expForm">
+      <label for="ed">What was it for?</label>
+      <input id="ed" name="desc" maxlength="60" placeholder="Dinner, cab, groceries" required>
+      <label for="ea">Amount in ₹</label>
+      <input id="ea" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required>
+      <label for="ep">Paid by</label>
+      <select id="ep" name="payer">${g.members.map(u =>
+        `<option value="${esc(u)}" ${u === me.uid ? "selected" : ""}>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</option>`).join("")}</select>
+      <div class="splitlabel" style="margin-top:14px">
+        <span class="lbl" style="margin:0">Split equally between</span>
+        <button type="button" class="link-btn" data-act="toggleAll">Clear all</button>
+      </div>
+      <div class="chips" style="margin-top:8px">${g.members.map(u =>
+        `<label class="chip"><input type="checkbox" value="${esc(u)}" checked><span>${avatar(nameOf(g, u), "sm")}${esc(nameOf(g, u))}</span></label>`).join("")}</div>
+      <div class="hint" id="perPerson"></div>
+      <div class="err"></div>
+      <div class="row-btns">
+        <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
+        <button type="submit" class="btn primary">Save expense</button>
+      </div>
+    </form>`);
+}
+
+function openAddPersonal() {
+  openModal(`
+    <h3>Add personal expense</h3>
+    <p class="help">Only you can see this.</p>
+    <form id="personalForm">
+      <label for="pd">What was it for?</label>
+      <input id="pd" name="desc" maxlength="60" placeholder="Lunch, auto fare, recharge" required>
+      <label for="pa">Amount in ₹</label>
+      <input id="pa" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required>
+      <span class="lbl">Category</span>
+      <div class="chips">${CATS.map((c, i) =>
+        `<label class="chip plain"><input type="radio" name="category" value="${c[0]}" ${i === 0 ? "checked" : ""}><span>${c[1]} ${c[2]}</span></label>`).join("")}</div>
+      <label for="pt">Date</label>
+      <input id="pt" name="date" type="date" value="${todayStr()}" max="${todayStr()}" required>
+      <div class="err"></div>
+      <div class="row-btns">
+        <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
+        <button type="submit" class="btn primary">Save expense</button>
+      </div>
+    </form>`);
+}
+
+async function doAddPersonal(form, fail) {
+  const desc = form.elements.desc.value.trim();
+  const paise = Math.round(parseFloat(form.elements.amount.value) * 100);
+  const category = form.elements.category.value;
+  const date = form.elements.date.value;
+  if (!desc) return fail("Write what the expense was for.");
+  if (!(paise > 0)) return fail("Enter an amount above ₹0.");
+  if (paise > 1e9) return fail("That amount is too large.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Pick a date.");
+  try {
+    await addDoc(collection(db, "users", me.uid, "personal"), { desc, paise, category, date, createdAt: Date.now() });
+    month = date.slice(0, 7);
+    closeModal();
+    toast("Expense saved.");
+    render();
+  } catch (err) {
+    console.error(err);
+    fail("Could not save. Check your internet and Firestore rules.");
   }
 }
 
-@media (max-width: 520px) {
-  #app {
-    padding: 16px 16px 120px;
+function updatePreview() {
+  const f = $("expForm"), el = $("perPerson");
+  if (!f || !el) return;
+  const paise = Math.round(parseFloat(f.elements.amount.value || 0) * 100);
+  const n = f.querySelectorAll(".chip input:checked").length;
+  el.textContent = paise > 0 && n ? `About ${money(Math.round(paise / n))} each` : "";
+}
+
+/* ================= actions ================= */
+function openGroup(id) {
+  if (unsubExp) unsubExp();
+  if (unsubMessages) unsubMessages();
+
+  currentGroupId = id;
+  tab = "balances";
+  expenses = [];
+  messages = [];
+  chatDraft = "";
+  chatShown = -1;
+
+  unsubExp = onSnapshot(
+    collection(db, "groups", id, "expenses"),
+    snap => {
+      expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      render();
+    },
+    err => {
+      console.error(err);
+      toast("Could not load expenses.", "bad");
+    }
+  );
+
+  unsubMessages = onSnapshot(
+    collection(db, "groups", id, "messages"),
+    snap => {
+      messages = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => a.createdAt - b.createdAt);
+
+      render();
+    },
+    err => {
+      console.error(err);
+      toast("Could not load messages.", "bad");
+    }
+  );
+
+  render();
+}
+function closeGroup() {
+  if (unsubExp) unsubExp();
+  if (unsubMessages) unsubMessages();
+
+  unsubExp = null;
+  unsubMessages = null;
+
+  currentGroupId = null;
+  expenses = [];
+  messages = [];
+
+  render();
+}
+async function doAuth(form, fail) {
+  const username = form.elements.username.value.trim().toLowerCase();
+  const pass = form.elements.password.value;
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) return fail("Username: 3 to 20 letters, numbers or underscores.");
+  if (pass.length < 6) return fail("Password must be at least 6 characters.");
+  try {
+    if (authMode === "signup") await createUserWithEmailAndPassword(auth, toEmail(username), pass);
+    else await signInWithEmailAndPassword(auth, toEmail(username), pass);
+  } catch (err) {
+    console.error(err);
+    fail(authError(err.code));
   }
+}
 
-  .ticket strong {
-    font-size: 2.3rem;
+async function doCreate(form, fail) {
+  const name = form.elements.name.value.trim();
+  if (name.length < 2) return fail("Group name needs at least 2 letters.");
+  const code = makeCode();
+  try {
+    await setDoc(doc(db, "groups", code), {
+      name, members: [me.uid], memberNames: { [me.uid]: me.username }, createdBy: me.uid, admins: [me.uid], createdAt: Date.now()
+    });
+    closeModal();
+    openGroup(code);
+    tab = "members";
+    render();
+    toast("Group created. Share the code with your friends.");
+  } catch (err) {
+    console.error(err);
+    fail("Could not create the group. Check your Firestore rules.");
   }
+}
 
-  .tabs {
-    gap: 20px;
+async function doJoin(form, fail) {
+  const code = form.elements.code.value.trim().toUpperCase();
+  if (code.length !== 6) return fail("A group code has 6 characters.");
+  if (groups.some(g => g.id === code)) { closeModal(); openGroup(code); return; }
+  try {
+    await updateDoc(doc(db, "groups", code), {
+      members: arrayUnion(me.uid),
+      ["memberNames." + me.uid]: me.username
+    });
+    closeModal();
+    openGroup(code);
+    toast("You joined the group.");
+  } catch (err) {
+    console.error(err);
+    fail("That code did not work. Check it and try again.");
   }
 }
-/* ---------- messaging ---------- */
-.chat-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 350px;
-}
 
-.chat-stream {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 260px;
-  max-height: 55vh;
-  overflow-y: auto;
-  padding: 12px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 16px;
+async function doAddExpense(form, fail) {
+  const desc = form.elements.desc.value.trim();
+  const amount = parseFloat(form.elements.amount.value);
+  const paise = Math.round(amount * 100);
+  const payer = form.elements.payer.value;
+  const participants = [...form.querySelectorAll(".chip input:checked")].map(c => c.value);
+  if (!desc) return fail("Write what the expense was for.");
+  if (!(paise > 0)) return fail("Enter an amount above ₹0.");
+  if (paise > 1e9) return fail("That amount is too large.");
+  if (!participants.length) return fail("Pick at least one person to split with.");
+  try {
+    await addDoc(collection(db, "groups", currentGroupId, "expenses"), {
+      desc, paise, payer, participants, createdBy: me.uid, createdAt: Date.now()
+    });
+    closeModal();
+    toast("Expense added.");
+  } catch (err) {
+    console.error(err);
+    fail("Could not save. Check your internet and Firestore rules.");
+  }
 }
+async function doSendMessage(form, fail) {
+  const text = form.elements.text.value.trim();
 
-.message-row {
-  display: flex;
-  justify-content: flex-start;
-}
+  if (!text) return;
+  if (text.length > 1000) return toast("Message is too long.", "bad");
+  if (!currentGroupId) return;
 
-.message-row.mine {
-  justify-content: flex-end;
+  chatDraft = "";
+  form.reset();
+  try {
+    await addDoc(
+      collection(db, "groups", currentGroupId, "messages"),
+      {
+        senderId: me.uid,
+        senderName: me.username,
+        text,
+        createdAt: Date.now()
+      }
+    );
+  } catch (err) {
+    console.error(err);
+    chatDraft = text;
+    toast("Could not send the message.", "bad");
+    render();
+  }
 }
+/* ================= events ================= */
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector("button[type=submit]");
+  const fail = msg => { const el = form.querySelector(".err"); if (el) el.textContent = msg; };
+  btn.disabled = true;
+  try {
+    if (form.id === "authForm") await doAuth(form, fail);
+    else if (form.id === "createForm") await doCreate(form, fail);
+    else if (form.id === "joinForm") await doJoin(form, fail);
+    else if (form.id === "expForm") await doAddExpense(form, fail);
+    else if (form.id === "messageForm") {
+  console.log("MESSAGE FORM SUBMITTED");
+  await doSendMessage(form, fail);
+}
+    else if (form.id === "personalForm") await doAddPersonal(form, fail);
+  } finally {
+    btn.disabled = false;
+  }
+});
 
-.message-bubble {
-  max-width: 82%;
-  padding: 10px 13px;
-  border-radius: 14px;
-  background: var(--paper);
-  overflow-wrap: anywhere;
-}
+document.addEventListener("input", e => {
+  if (e.target.closest && e.target.closest("#expForm")) updatePreview();
+  if (e.target.matches && e.target.matches('#messageForm input[name="text"]')) chatDraft = e.target.value;
+});
 
-.message-row.mine .message-bubble {
-  background: var(--ink);
-  color: #fff;
-}
+document.addEventListener("click", async e => {
+  if (e.target.id === "modal") return closeModal();
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const g = currentGroup();
+  switch (el.dataset.act) {
+    case "authMode": authMode = el.dataset.mode; render(); break;
+    case "logout": await signOut(auth); break;
+    case "openCreate": openCreate(); break;
+    case "openJoin": openJoin(); break;
+    case "closeModal": closeModal(); break;
+    case "openGroup": openGroup(el.dataset.id); break;
+    case "back": closeGroup(); break;
+    case "tab": tab = el.dataset.tab; if (tab === "chat") chatShown = -1; render(); break;
+    case "openAdd": openAdd(); break;
+    case "homeTab": homeTab = el.dataset.tab; render(); break;
+    case "monthPrev": month = shiftMonth(month, -1); render(); break;
+    case "monthNext": if (month < thisMonth()) { month = shiftMonth(month, 1); render(); } break;
+    case "openAddPersonal": openAddPersonal(); break;
+    case "delPersonal":
+      if (confirm("Delete this expense?")) {
+        try { await deleteDoc(doc(db, "users", me.uid, "personal", el.dataset.id)); toast("Expense deleted."); }
+        catch (err) { console.error(err); toast("Could not delete the expense.", "bad"); }
+      }
+      break;
+    case "toggleAll": {
+      const boxes = [...document.querySelectorAll("#expForm .chip input")];
+      const all = boxes.every(b => b.checked);
+      boxes.forEach(b => { b.checked = !all; });
+      el.textContent = all ? "Select all" : "Clear all";
+      updatePreview();
+      break;
+    }
+    case "delExp":
+      if (confirm("Delete this expense?")) {
+        try { await deleteDoc(doc(db, "groups", currentGroupId, "expenses", el.dataset.id)); toast("Expense deleted."); }
+        catch (err) { console.error(err); toast("Could not delete the expense.", "bad"); }
+      }
+      break;
+    case "delMsg":
+      if (confirm("Delete this message?")) {
+        try { await deleteDoc(doc(db, "groups", currentGroupId, "messages", el.dataset.id)); }
+        catch (err) { console.error(err); toast("Could not delete the message.", "bad"); }
+      }
+      break;
+    case "toggleAdmin": {
+      const uid = el.dataset.uid;
+      if (!g || !isAdmin(g) || uid === g.createdBy) break;
+      const wasAdmin = isAdmin(g, uid);
+      const next = wasAdmin ? adminsOf(g).filter(x => x !== uid) : [...new Set([...adminsOf(g), uid])];
+      try {
+        await updateDoc(doc(db, "groups", g.id), { admins: next });
+        toast(wasAdmin ? "Admin removed." : "New admin added.");
+      } catch (err) { console.error(err); toast("Could not change admin.", "bad"); }
+      break;
+    }
+    case "copyCode":
+      try { await navigator.clipboard.writeText(g.id); toast("Code copied."); }
+      catch { toast("Your code is " + g.id); }
+      break;
+    case "shareWA": {
+      const text = `Join my group "${g.name}" on SplitEase.\nGroup code: ${g.id}\n${location.origin}${location.pathname}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+      break;
+    }
+  }
+});
 
-.message-bubble p {
-  margin: 4px 0;
+/* ================= start ================= */
+if (configMissing) {
+  $app.innerHTML = `
+    <div class="brand"><div class="logo">₹</div><h1>One step left</h1></div>
+    <div class="panel">
+      <p>Open <b>firebase-config.js</b> and paste your Firebase settings into it, then reload this page.</p>
+    </div>`;
+} else {
+  onAuthStateChanged(auth, user => {
+    if (unsubGroups) unsubGroups();
+    if (unsubExp) unsubExp();
+    unsubGroups = unsubExp = null;
+    if (unsubMessages) unsubMessages();
+    unsubMessages = null;
+    messages = [];
+    chatDraft = "";
+    if (unsubPersonal) unsubPersonal();
+    unsubPersonal = null;
+    personal = [];
+    homeTab = "groups";
+    month = thisMonth();
+    groups = [];
+    expenses = [];
+    currentGroupId = null;
+    closeModal();
+    me = user ? { uid: user.uid, username: user.email.split("@")[0] } : null;
+    ready = true;
+    if (me) {
+      unsubGroups = onSnapshot(
+        query(collection(db, "groups"), where("members", "array-contains", me.uid)),
+        snap => {
+          groups = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
+          render();
+        },
+        err => { console.error(err); toast("Could not load your groups. Check your Firestore rules.", "bad"); }
+      );
+      unsubPersonal = onSnapshot(
+        collection(db, "users", me.uid, "personal"),
+        snap => {
+          personal = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          render();
+        },
+        err => { console.error(err); toast("Could not load personal expenses. Check your Firestore rules.", "bad"); }
+      );
+    }
+    render();
+  });
 }
-
-.message-bubble small,
-.message-bubble time {
-  display: block;
-  font-size: 0.72rem;
-  opacity: 0.7;
-}
-
-.message-composer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
-
-.message-composer input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  pointer-events: auto;
-}
-
-.message-composer button {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border: 0;
-  border-radius: 12px;
-  background: var(--gold);
-  color: var(--ink);
-  font-size: 1.3rem;
-  cursor: pointer;
-}
-
-.chat-empty {
-  margin: auto;
-  text-align: center;
-  color: var(--muted);
-}
-
-.chat-empty b,
-.chat-empty span {
-  display: block;
-}
-/* Fix SplitEase group chat message input */
-#messageForm {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-}
-
-#messageForm input[name="text"] {
-  flex: 1 1 0;
-  width: 0;
-  min-width: 0;
-  height: 54px;
-  background: #fff;
-}
-
-#messageForm button[type="submit"] {
-  flex: 0 0 auto;
-  width: auto;
-  min-width: 90px;
-  padding: 14px 22px;
-}
-
-/* ---------- admin roles ---------- */
-.badge {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--chip-bg);
-  color: var(--chip-text);
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  vertical-align: middle;
-}
-
-.mini.neutral { color: var(--ink); }
-.mini.neutral:hover { background: color-mix(in srgb, var(--gold) 14%, transparent); border-color: var(--gold); }
