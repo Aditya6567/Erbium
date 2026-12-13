@@ -44,7 +44,6 @@ const adminsOf = g => g.admins || [g.createdBy];
 const isAdmin = (g, uid = me.uid) => adminsOf(g).includes(uid);
 const empty = (icon, title, text) => `<div class="empty"><div class="big">${icon}</div><b>${title}</b>${text}</div>`;
 
-// expense categories: [key, icon, label, colour]
 const CATS = [
   ["food", "🍽️", "Food", "#f5a524"],
   ["travel", "🚌", "Travel", "#1982c4"],
@@ -58,6 +57,7 @@ const catOf = k => CATS.find(c => c[0] === k) || CATS[CATS.length - 1];
 const todayStr = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const thisMonth = () => todayStr().slice(0, 7);
 const monthLabel = m => new Date(m + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+const shortMonthLabel = m => new Date(m + "-01T00:00:00").toLocaleDateString("en-IN", { month: "short" });
 const shiftMonth = (m, n) => {
   const [y, mo] = m.split("-").map(Number);
   const d = new Date(y, mo - 1 + n, 1);
@@ -72,6 +72,33 @@ function makeCode() {
 function makePublicUid() {
   const nums = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b % 10).join("");
   return "ERB-" + nums;
+}
+
+function compressImageFile(file, maxDim = 800, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith("image/")) return reject(new Error("Please select an image file."));
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const r = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * r);
+          height = Math.round(height * r);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => reject(new Error("Could not read image."));
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => reject(new Error("Could not read file."));
+    reader.readAsDataURL(file);
+  });
 }
 
 function toast(msg, type = "") {
@@ -99,10 +126,10 @@ function authError(code) {
 
 /* ================= state ================= */
 let ready = false;
-let me = null;               // { uid, username }
-let profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0, publicUid: "", bio: "" };
-let groups = [];             // groups I belong to
-let expenses = [];           // expenses of the open group
+let me = null;
+let profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0, publicUid: "", bio: "", upiId: "", paymentQr: "" };
+let groups = [];
+let expenses = [];
 let currentGroupId = null;
 let authMode = "login";
 let tab = "balances";
@@ -114,21 +141,23 @@ let unsubMessages = null;
 let unsubFriends = null;
 let unsubFriendReqs = null;
 let messages = [];
-let personal = [];           // my private expenses
-let friends = [];            // my confirmed friends
-let friendRequests = [];     // incoming friend requests
+let personal = [];
+let friends = [];
+let friendRequests = [];
 let friendSearchQuery = "";
 let friendSearchResult = null;
 let friendSearchError = "";
 let ensuringUid = false;
 let chatDraft = "";
 let chatShown = -1;
-let homeTab = "dashboard";   // "dashboard", "groups", "friends", or "personal"
+let homeTab = "dashboard";
 let month = thisMonth();
-let expSearch = "";          // search filter for group expenses
-let expCat = "all";          // category filter for group expenses
+let expSearch = "";
+let expCat = "all";
+let pendingReceiptData = "";
+let pendingQrData = "";
 
-/* ================= MONEY MATH (amounts are whole paise) ================= */
+/* ================= MONEY MATH ================= */
 function calcBalances(g) {
   const bal = {};
   g.members.forEach(u => { bal[u] = 0; });
@@ -145,7 +174,7 @@ function calcBalances(g) {
       for (const p of people) bal[p] = (bal[p] || 0) - share - (rem-- > 0 ? 1 : 0);
     }
   }
-  return bal; // positive = gets back, negative = owes
+  return bal;
 }
 
 function pctToShares(paise, entries) {
@@ -184,7 +213,71 @@ function calcSettlements(bal) {
   }
   return out;
 }
-/* END MONEY MATH */
+
+/* ================= CHARTS (Pure SVG) ================= */
+function buildDonutChart(byCat, total) {
+  if (!(total > 0)) return "";
+  const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const r = 46;
+  const circ = 2 * Math.PI * r;
+  let offset = 0;
+  const slices = entries.map(([k, v]) => {
+    const c = catOf(k);
+    const len = (v / total) * circ;
+    const seg = `<circle cx="64" cy="64" r="${r}" fill="none" stroke="${c[3]}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`;
+    offset += len;
+    return seg;
+  }).join("");
+
+  const legend = entries.slice(0, 5).map(([k, v]) => {
+    const c = catOf(k);
+    const pct = Math.round((v / total) * 100);
+    return `<div class="donut-leg-row"><span class="donut-dot" style="background:${c[3]}"></span><span>${c[1]} ${c[2]}</span><b>${pct}%</b></div>`;
+  }).join("");
+
+  return `
+    <div class="chart-donut-wrap">
+      <div class="donut-svg-box">
+        <svg viewBox="0 0 128 128" class="donut-svg" aria-label="Spending by category">
+          <g transform="rotate(-90 64 64)">${slices}</g>
+        </svg>
+        <div class="donut-center">
+          <small>Total</small>
+          <b>${money(total).replace(/\.00$/, "")}</b>
+        </div>
+      </div>
+      <div class="donut-legend">${legend}</div>
+    </div>`;
+}
+
+function buildTrendChart(selectedMonth) {
+  const months = [];
+  for (let i = 5; i >= 0; i--) months.push(shiftMonth(selectedMonth, -i));
+  const totals = months.map(m => ({
+    m,
+    label: shortMonthLabel(m),
+    val: personal.filter(p => p.date && p.date.startsWith(m)).reduce((s, p) => s + p.paise, 0)
+  }));
+  const maxVal = Math.max(...totals.map(t => t.val), 1);
+  if (totals.every(t => t.val === 0)) return "";
+
+  return `
+    <h3 class="sub">6-Month trend</h3>
+    <div class="panel trend-panel">
+      <div class="trend-bars">
+        ${totals.map(t => {
+          const h = t.val > 0 ? Math.max(8, Math.round((t.val / maxVal) * 100)) : 3;
+          const active = t.m === selectedMonth ? "on" : "";
+          return `
+            <div class="trend-col ${active}" title="${monthLabel(t.m)}: ${money(t.val)}">
+              <div class="trend-val">${t.val > 0 ? "₹" + Math.round(t.val / 100) : ""}</div>
+              <div class="trend-track"><span class="trend-fill" style="height:${h}%"></span></div>
+              <div class="trend-lbl">${t.label}</div>
+            </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+}
 
 /* ================= screens ================= */
 const $app = $("app");
@@ -460,7 +553,8 @@ function personalView() {
       <div class="dash">Private. Only you can see these. ${list.length} ${list.length === 1 ? "entry" : "entries"} this month.</div>
     </section>
     ${budgetBlock(total, false)}
-    ${total ? `<h3 class="sub">By category</h3><div class="panel cats">${catRows}</div>` : ""}
+    ${total ? `<h3 class="sub">Spending breakdown</h3><div class="panel cats">${buildDonutChart(byCat, total)}<div style="margin-top:16px;">${catRows}</div></div>` : ""}
+    ${buildTrendChart(month)}
     <h3 class="sub">Your expenses</h3>
     <div class="list">${rows || empty("👛", "Nothing logged this month", "Tap Add expense to record what you spend.")}</div>
     <button class="fab" data-act="openAddPersonal">＋ Add expense</button>`;
@@ -569,7 +663,10 @@ function balancesTab(g, bal) {
         </span>
         <span class="right">
           <span class="amt">${money(s.paise)}</span>
-          ${canSettle ? `<br><button class="settle-btn" data-act="settleUp" data-from="${esc(s.from)}" data-to="${esc(s.to)}" data-paise="${s.paise}">✓ Mark paid</button>` : ""}
+          <div class="settle-acts">
+            <button class="mini neutral" style="margin-top:6px;" data-act="openPayHub" data-to="${esc(s.to)}" data-paise="${s.paise}">💳 Pay / QR</button>
+            ${canSettle ? `<button class="settle-btn" data-act="settleUp" data-from="${esc(s.from)}" data-to="${esc(s.to)}" data-paise="${s.paise}">✓ Paid</button>` : ""}
+          </div>
         </span>
       </div>`;
   }).join("");
@@ -587,6 +684,13 @@ function balancesTab(g, bal) {
       </div>`).join("");
 
   return `
+    <div class="pay-hub-banner">
+      <div>
+        <b>Group Payment Hub</b>
+        <small>All members' Payment QRs &amp; UPI IDs in one place.</small>
+      </div>
+      <button class="btn primary" style="width:auto;padding:10px 14px;font-size:0.84rem;" data-act="openPayHub">💳 Payment QRs</button>
+    </div>
     <h3 class="sub">Who pays whom</h3>
     <div class="list">${setRows || empty("✅", "All settled up", expenses.length ? "Nobody owes anyone." : "Add the first expense to start splitting.")}</div>
     <h3 class="sub">Everyone's balance</h3>
@@ -654,20 +758,25 @@ function expenseItemsHtml(g) {
       e.splitType === "percent" ? `by % (${n} ${n === 1 ? "person" : "people"})` :
       e.splitType === "exact" ? `custom split (${n} ${n === 1 ? "person" : "people"})` :
       `split ${n} ${n === 1 ? "way" : "ways"}`;
+    const canEdit = e.createdBy === me.uid || isAdmin(g);
 
     return `
       <div class="item">
         <span class="l">
           <span class="ico" style="background:${c[3]}22">${c[1]}</span>
           <span class="txt">
-            <b>${esc(e.desc)}</b>
+            <b>${esc(e.desc)}${e.editedAt ? ` <span class="badge" style="opacity:0.75;">Edited</span>` : ""}</b>
             <small>${esc(nameOf(g, e.payer))} paid · ${c[2]} · ${splitLabel}</small>
             <small>${date}</small>
           </span>
         </span>
         <span class="right">
           <span class="amt">${money(e.paise)}</span>
-          ${(e.createdBy === me.uid || isAdmin(g)) ? `<br><button class="mini" data-act="delExp" data-id="${esc(e.id)}">Delete</button>` : ""}
+          <div class="exp-row-acts">
+            ${e.receiptUrl ? `<button class="mini neutral" data-act="viewReceipt" data-id="${esc(e.id)}">🧾 Receipt</button>` : ""}
+            ${canEdit ? `<button class="mini neutral" data-act="editExp" data-id="${esc(e.id)}">Edit</button>` : ""}
+            ${canEdit ? `<button class="mini" data-act="delExp" data-id="${esc(e.id)}">Delete</button>` : ""}
+          </div>
         </span>
       </div>`;
   }).join("")}</div>`;
@@ -704,6 +813,7 @@ function expensesTab(g) {
 function membersTab(g) {
   const amOwner = g.createdBy === me.uid;
   const amAdmin = isAdmin(g);
+  const addableFriends = friends.filter(f => !g.members.includes(f.uid));
 
   const rows = g.members.map(u => {
     const owner = u === g.createdBy, admin = isAdmin(g, u);
@@ -725,6 +835,22 @@ function membersTab(g) {
       </div>`;
   }).join("");
 
+  const addFriendsHtml = addableFriends.length ? `
+    <h3 class="sub">Invite friends directly</h3>
+    <div class="list" style="margin-bottom:18px;">
+      ${addableFriends.map(f => {
+        const fName = f.displayName || f.username || "User";
+        return `
+          <div class="item">
+            <span class="l">
+              ${avatar(fName, "sm", f.avatarEmoji || "")}
+              <span class="txt"><b>${esc(fName)}</b><small>${esc(f.publicUid || "")}</small></span>
+            </span>
+            <button class="settle-btn" style="margin-top:0;" data-act="addFriendToGroup" data-uid="${esc(f.uid)}">＋ Add</button>
+          </div>`;
+      }).join("")}
+    </div>` : "";
+
   return `
     <div class="invite">
       <small>Group code. Only people who have it can join.</small>
@@ -734,11 +860,12 @@ function membersTab(g) {
         <button class="btn wa" data-act="shareWA">Send on WhatsApp</button>
       </div>
     </div>
+    ${addFriendsHtml}
     <p class="note" style="margin:0 0 12px">${amOwner
       ? "You are the owner of this group. You can manage admins, remove members, or delete this group."
       : amAdmin
         ? "You are an admin of this group. You can manage expenses, messages, and non-admin members."
-        : "Admins can delete any expense or message in this group. You can delete the ones you added."}</p>
+        : "Admins can delete any expense or message in this group. You can edit or delete the ones you added."}</p>
     <div class="list">${rows}</div>
     <div class="danger-zone">
       ${amOwner
@@ -831,7 +958,7 @@ function openModal(html) {
   const m = $("modal");
   m.innerHTML = `<div class="sheet">${html}</div>`;
   m.classList.remove("hidden");
-  setTimeout(() => { const f = m.querySelector("input:not([type=hidden]):not([type=radio]):not([type=checkbox])"); if (f) f.focus(); }, 60);
+  setTimeout(() => { const f = m.querySelector("input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=file])"); if (f) f.focus(); }, 60);
 }
 function closeModal() {
   const m = $("modal");
@@ -889,14 +1016,16 @@ function openProfile(activeTab = "profile") {
   const curName = myName();
   const curEmoji = myEmoji();
   const curBio = profile.bio || "";
+  const curUpi = profile.upiId || "";
   const curUid = profile.publicUid || "Generating…";
+  pendingQrData = profile.paymentQr || "";
   const isProf = activeTab !== "password";
 
   openModal(`
     <h3>Profile settings</h3>
     <p class="help">@${esc(me.username)} · UID: <b>${esc(curUid)}</b> <button type="button" class="link-btn" style="padding:0 4px;font-size:0.82rem;" data-act="copyMyUid">Copy</button></p>
     <div class="seg" style="margin-top:14px;">
-      <button type="button" class="${isProf ? "on" : ""}" data-act="profileTab" data-tab="profile">Profile</button>
+      <button type="button" class="${isProf ? "on" : ""}" data-act="profileTab" data-tab="profile">Profile &amp; QR</button>
       <button type="button" class="${isProf ? "" : "on"}" data-act="profileTab" data-tab="password">Password</button>
     </div>
 
@@ -914,6 +1043,19 @@ function openProfile(activeTab = "profile") {
         <input id="dn" name="displayName" maxlength="24" value="${esc(curName)}" placeholder="Your name" required>
         <label for="ubio">Bio (optional)</label>
         <input id="ubio" name="bio" maxlength="80" value="${esc(curBio)}" placeholder="Hey there! I'm on Erbium.">
+        <label for="uupi">UPI ID (for 1-tap payments)</label>
+        <input id="uupi" name="upiId" maxlength="60" value="${esc(curUpi)}" placeholder="yourname@okaxis">
+
+        <span class="lbl">Payment QR Code (shown in Group Payment Hub)</span>
+        <input type="file" id="qrFileInput" accept="image/*" hidden>
+        <div class="upload-box">
+          <div id="qrPreviewWrap">${pendingQrData ? `<img src="${pendingQrData}" class="qr-thumb" alt="Payment QR">` : `<small class="note" style="margin:0;">No QR uploaded yet.</small>`}</div>
+          <div class="upload-btns">
+            <button type="button" class="mini neutral" style="margin-top:0;" data-act="pickQr">📷 ${pendingQrData ? "Change QR" : "Upload QR"}</button>
+            ${pendingQrData ? `<button type="button" class="mini" style="margin-top:0;" data-act="removeQr">Remove</button>` : ""}
+          </div>
+        </div>
+
         <span class="lbl">Avatar emoji</span>
         <div class="emoji-grid">
           ${AVATAR_EMOJIS.map(em => `
@@ -944,6 +1086,84 @@ function openProfile(activeTab = "profile") {
         </div>
       </form>
     </div>`);
+}
+
+async function openPaymentHub(g, focusUid = null, amountPaise = 0) {
+  openModal(`<div class="splash" style="padding:36px 0;">Loading Payment QRs…</div>`);
+  try {
+    const list = await Promise.all(
+      g.members.map(async uid => {
+        try {
+          const snap = await getDoc(doc(db, "users", uid));
+          const d = snap.exists() ? snap.data() : {};
+          return {
+            uid,
+            name: d.displayName || nameOf(g, uid),
+            emoji: d.avatarEmoji || emojiOf(g, uid),
+            upiId: d.upiId || "",
+            paymentQr: d.paymentQr || ""
+          };
+        } catch {
+          return { uid, name: nameOf(g, uid), emoji: emojiOf(g, uid), upiId: "", paymentQr: "" };
+        }
+      })
+    );
+
+    if (focusUid) {
+      list.sort((a, b) => (a.uid === focusUid ? -1 : b.uid === focusUid ? 1 : 0));
+    }
+
+    const cards = list.map(m => {
+      const isFocused = focusUid && m.uid === focusUid;
+      const amtRupees = amountPaise > 0 ? (amountPaise / 100).toFixed(2) : "";
+      const upiLink = m.upiId
+        ? `upi://pay?pa=${encodeURIComponent(m.upiId)}&pn=${encodeURIComponent(m.name)}${amtRupees && isFocused ? `&am=${amtRupees}` : ""}&cu=INR`
+        : "";
+
+      return `
+        <div class="qr-member-card ${isFocused ? "highlight" : ""}">
+          <div class="qr-member-head">
+            <span class="l">${avatar(m.name, "sm", m.emoji)}<b>${esc(m.name)}${m.uid === me.uid ? " (you)" : ""}</b></span>
+            ${isFocused && amountPaise > 0 ? `<span class="badge settled-badge">Pay ${money(amountPaise)}</span>` : ""}
+          </div>
+          ${m.paymentQr
+            ? `<img src="${m.paymentQr}" class="qr-full-img" alt="${esc(m.name)} Payment QR">`
+            : `<div class="qr-empty-box">No QR uploaded yet${m.uid === me.uid ? ` · <button type="button" class="link-btn" style="padding:0;" data-act="openProfile">Upload yours</button>` : ""}</div>`}
+          ${m.upiId ? `
+            <div class="upi-row">
+              <code>${esc(m.upiId)}</code>
+              <div class="upi-acts">
+                <button type="button" class="mini neutral" style="margin-top:0;" data-act="copyUpi" data-upi="${esc(m.upiId)}">Copy</button>
+                <a class="settle-btn" style="margin-top:0;text-decoration:none;" href="${upiLink}">Pay via UPI</a>
+              </div>
+            </div>` : ""}
+        </div>`;
+    }).join("");
+
+    openModal(`
+      <h3>💳 Group Payment Hub</h3>
+      <p class="help">Scan any member's QR or pay via UPI in one place.</p>
+      <div class="qr-hub-list">${cards}</div>
+      <div style="margin-top:14px;">
+        <button type="button" class="btn ghost" data-act="closeModal">Close</button>
+      </div>`);
+  } catch (err) {
+    console.error(err);
+    closeModal();
+    toast("Could not load Payment QRs.", "bad");
+  }
+}
+
+function openReceiptModal(expId) {
+  const e = expenses.find(x => x.id === expId);
+  if (!e || !e.receiptUrl) return;
+  openModal(`
+    <h3>🧾 Receipt Photo</h3>
+    <p class="help">${esc(e.desc)} · ${money(e.paise)}</p>
+    <div style="margin:14px 0;text-align:center;">
+      <img src="${e.receiptUrl}" class="receipt-full-img" alt="Receipt photo">
+    </div>
+    <button type="button" class="btn ghost" data-act="closeModal">Close</button>`);
 }
 
 async function openUserProfile(uid) {
@@ -988,6 +1208,13 @@ async function openUserProfile(uid) {
         ${u.bio ? `<p class="profile-bio">${esc(u.bio)}</p>` : `<p class="profile-bio muted">No bio added yet.</p>`}
       </div>
 
+      ${u.paymentQr || u.upiId ? `
+        <div class="mutual-box" style="text-align:center;">
+          <small>Payment details</small>
+          ${u.paymentQr ? `<img src="${u.paymentQr}" class="qr-thumb" style="margin:6px auto;" alt="Payment QR">` : ""}
+          ${u.upiId ? `<div class="upi-row" style="margin-top:8px;"><code>${esc(u.upiId)}</code><button type="button" class="mini neutral" style="margin-top:0;" data-act="copyUpi" data-upi="${esc(u.upiId)}">Copy</button></div>` : ""}
+        </div>` : ""}
+
       <div class="mutual-box">
         <small>Mutual groups (${mutual.length})</small>
         ${mutual.length
@@ -1003,62 +1230,92 @@ async function openUserProfile(uid) {
   }
 }
 
-function openAdd() {
+function openAdd(editExp = null) {
   const g = currentGroup();
   if (!g) return;
-  const exactRows = g.members.map(u => `
-    <div class="split-row">
-      <span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span>
-      <span class="split-inp">
-        <span class="unit">₹</span>
-        <input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" data-uid="${esc(u)}">
-      </span>
-    </div>`).join("");
+  const isEdit = !!editExp;
+  const splitMode = (editExp && editExp.splitType) || "equal";
+  const selCat = (editExp && editExp.category) || CATS[0][0];
+  const selPayer = (editExp && editExp.payer) || me.uid;
+  const initAmt = editExp ? (editExp.paise / 100).toFixed(2).replace(/\.00$/, "") : "";
+  pendingReceiptData = (editExp && editExp.receiptUrl) || "";
 
-  const pctRows = g.members.map(u => `
-    <div class="split-row">
-      <span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span>
-      <span class="split-inp">
-        <span class="split-sub" data-pct-amt="${esc(u)}">₹0.00</span>
-        <input type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0" data-uid="${esc(u)}">
-        <span class="unit">%</span>
-      </span>
-    </div>`).join("");
+  const exactRows = g.members.map(u => {
+    const val = (isEdit && splitMode === "exact" && editExp.shares && editExp.shares[u])
+      ? (editExp.shares[u] / 100).toFixed(2)
+      : "";
+    return `
+      <div class="split-row">
+        <span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span>
+        <span class="split-inp">
+          <span class="unit">₹</span>
+          <input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${esc(val)}" data-uid="${esc(u)}">
+        </span>
+      </div>`;
+  }).join("");
+
+  const pctRows = g.members.map(u => {
+    const val = (isEdit && splitMode === "percent" && editExp.shares && editExp.shares[u] && editExp.paise > 0)
+      ? Number(((editExp.shares[u] / editExp.paise) * 100).toFixed(2))
+      : "";
+    return `
+      <div class="split-row">
+        <span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span>
+        <span class="split-inp">
+          <span class="split-sub" data-pct-amt="${esc(u)}">₹0.00</span>
+          <input type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0" value="${esc(val)}" data-uid="${esc(u)}">
+          <span class="unit">%</span>
+        </span>
+      </div>`;
+  }).join("");
 
   openModal(`
-    <h3>Add expense</h3>
+    <h3>${isEdit ? "Edit expense" : "Add expense"}</h3>
     <form id="expForm">
-      <input type="hidden" name="splitType" value="equal">
+      <input type="hidden" name="editId" value="${isEdit ? esc(editExp.id) : ""}">
+      <input type="hidden" name="splitType" value="${esc(splitMode)}">
       <label for="ed">What was it for?</label>
-      <input id="ed" name="desc" maxlength="60" placeholder="Dinner, cab, groceries" required>
+      <input id="ed" name="desc" maxlength="60" value="${isEdit ? esc(editExp.desc) : ""}" placeholder="Dinner, cab, groceries" required>
       <label for="ea">Amount in ₹</label>
-      <input id="ea" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required>
+      <input id="ea" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" value="${esc(initAmt)}" placeholder="0.00" required>
 
       <span class="lbl">Category</span>
-      <div class="chips">${CATS.map((c, i) =>
-        `<label class="chip plain"><input type="radio" name="category" value="${c[0]}" ${i === 0 ? "checked" : ""}><span>${c[1]} ${c[2]}</span></label>`).join("")}</div>
+      <div class="chips">${CATS.map(c =>
+        `<label class="chip plain"><input type="radio" name="category" value="${c[0]}" ${c[0] === selCat ? "checked" : ""}><span>${c[1]} ${c[2]}</span></label>`).join("")}</div>
 
       <label for="ep">Paid by</label>
       <select id="ep" name="payer">${g.members.map(u =>
-        `<option value="${esc(u)}" ${u === me.uid ? "selected" : ""}>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</option>`).join("")}</select>
+        `<option value="${esc(u)}" ${u === selPayer ? "selected" : ""}>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</option>`).join("")}</select>
+
+      <span class="lbl">Receipt photo (optional)</span>
+      <input type="file" id="receiptFileInput" accept="image/*" hidden>
+      <div class="upload-box">
+        <div id="receiptPreviewWrap">${pendingReceiptData ? `<img src="${pendingReceiptData}" class="receipt-thumb" alt="Receipt">` : `<small class="note" style="margin:0;">Attach a bill or receipt photo.</small>`}</div>
+        <div class="upload-btns">
+          <button type="button" class="mini neutral" style="margin-top:0;" data-act="pickReceipt">📷 ${pendingReceiptData ? "Change" : "Attach"}</button>
+          ${pendingReceiptData ? `<button type="button" class="mini" style="margin-top:0;" data-act="removeReceipt">Remove</button>` : ""}
+        </div>
+      </div>
 
       <span class="lbl">Split type</span>
       <div class="seg three">
-        <button type="button" class="on" data-act="splitMode" data-mode="equal">Equal</button>
-        <button type="button" data-act="splitMode" data-mode="exact">Exact ₹</button>
-        <button type="button" data-act="splitMode" data-mode="percent">Percent %</button>
+        <button type="button" class="${splitMode === "equal" ? "on" : ""}" data-act="splitMode" data-mode="equal">Equal</button>
+        <button type="button" class="${splitMode === "exact" ? "on" : ""}" data-act="splitMode" data-mode="exact">Exact ₹</button>
+        <button type="button" class="${splitMode === "percent" ? "on" : ""}" data-act="splitMode" data-mode="percent">Percent %</button>
       </div>
 
-      <div id="split-equal" class="split-pane">
+      <div id="split-equal" class="split-pane ${splitMode === "equal" ? "" : "hidden"}">
         <div class="splitlabel" style="margin-top:10px">
           <span class="lbl" style="margin:0">Split equally between</span>
           <button type="button" class="link-btn" data-act="toggleAll">Clear all</button>
         </div>
-        <div class="chips" style="margin-top:8px">${g.members.map(u =>
-          `<label class="chip"><input type="checkbox" value="${esc(u)}" checked><span>${avatar(nameOf(g, u), "sm", emojiOf(g, u))}${esc(nameOf(g, u))}</span></label>`).join("")}</div>
+        <div class="chips" style="margin-top:8px">${g.members.map(u => {
+          const checked = !isEdit || (editExp.participants && editExp.participants.includes(u));
+          return `<label class="chip"><input type="checkbox" value="${esc(u)}" ${checked ? "checked" : ""}><span>${avatar(nameOf(g, u), "sm", emojiOf(g, u))}${esc(nameOf(g, u))}</span></label>`;
+        }).join("")}</div>
       </div>
 
-      <div id="split-exact" class="split-pane hidden">
+      <div id="split-exact" class="split-pane ${splitMode === "exact" ? "" : "hidden"}">
         <div class="splitlabel" style="margin-top:10px">
           <span class="lbl" style="margin:0">Enter each person's ₹ share</span>
           <button type="button" class="link-btn" data-act="fillSplit">Fill equally</button>
@@ -1066,7 +1323,7 @@ function openAdd() {
         <div class="split-rows">${exactRows}</div>
       </div>
 
-      <div id="split-percent" class="split-pane hidden">
+      <div id="split-percent" class="split-pane ${splitMode === "percent" ? "" : "hidden"}">
         <div class="splitlabel" style="margin-top:10px">
           <span class="lbl" style="margin:0">Enter each person's % share</span>
           <button type="button" class="link-btn" data-act="fillSplit">Fill equally</button>
@@ -1078,9 +1335,10 @@ function openAdd() {
       <div class="err"></div>
       <div class="row-btns">
         <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
-        <button type="submit" class="btn primary">Save expense</button>
+        <button type="submit" class="btn primary">${isEdit ? "Update expense" : "Save expense"}</button>
       </div>
     </form>`);
+  updatePreview();
 }
 
 function openAddPersonal() {
@@ -1245,6 +1503,24 @@ async function doRemoveFriend(friendUid) {
   }
 }
 
+async function doAddFriendToGroup(g, friendUid) {
+  const f = friends.find(x => x.uid === friendUid);
+  if (!f || g.members.includes(friendUid)) return;
+  const fName = f.displayName || f.username || "Friend";
+  const fEmoji = f.avatarEmoji || "";
+  try {
+    await updateDoc(doc(db, "groups", g.id), {
+      members: arrayUnion(friendUid),
+      ["memberNames." + friendUid]: fName,
+      ["memberAvatars." + friendUid]: fEmoji
+    });
+    toast(`${fName} added to ${g.name}!`);
+  } catch (err) {
+    console.error(err);
+    toast("Could not add friend. Publish the updated Firestore rules.", "bad");
+  }
+}
+
 /* ================= actions ================= */
 function openGroup(id) {
   if (unsubExp) unsubExp();
@@ -1333,7 +1609,7 @@ async function doCreate(form, fail) {
     openGroup(code);
     tab = "members";
     render();
-    toast("Group created. Share the code with your friends.");
+    toast("Group created. Share the code or add friends.");
   } catch (err) {
     console.error(err);
     fail("Could not create the group. Check your Firestore rules.");
@@ -1402,12 +1678,22 @@ async function doSaveProfile(form, fail) {
   const displayName = form.elements.displayName.value.trim();
   const avatarEmoji = form.elements.avatarEmoji.value || "";
   const bio = form.elements.bio ? form.elements.bio.value.trim() : "";
+  const upiId = form.elements.upiId ? form.elements.upiId.value.trim() : "";
   if (displayName.length < 2) return fail("Display name needs at least 2 characters.");
   try {
-    await setDoc(doc(db, "users", me.uid), { displayName, avatarEmoji, bio, username: me.username }, { merge: true });
+    await setDoc(doc(db, "users", me.uid), {
+      displayName,
+      avatarEmoji,
+      bio,
+      upiId,
+      paymentQr: pendingQrData || "",
+      username: me.username
+    }, { merge: true });
     profile.displayName = displayName;
     profile.avatarEmoji = avatarEmoji;
     profile.bio = bio;
+    profile.upiId = upiId;
+    profile.paymentQr = pendingQrData || "";
     await Promise.allSettled(
       groups.map(g => updateDoc(doc(db, "groups", g.id), {
         ["memberNames." + me.uid]: displayName,
@@ -1415,7 +1701,7 @@ async function doSaveProfile(form, fail) {
       }))
     );
     closeModal();
-    toast("Profile updated.");
+    toast("Profile & Payment QR updated.");
     render();
   } catch (err) {
     console.error(err);
@@ -1444,6 +1730,7 @@ async function doChangePassword(form, fail) {
 }
 
 async function doAddExpense(form, fail) {
+  const editId = form.elements.editId ? form.elements.editId.value.trim() : "";
   const desc = form.elements.desc.value.trim();
   const amount = parseFloat(form.elements.amount.value);
   const paise = Math.round(amount * 100);
@@ -1500,14 +1787,32 @@ async function doAddExpense(form, fail) {
   }
 
   try {
-    const payload = { desc, paise, payer, category, participants, splitType, createdBy: me.uid, createdAt: Date.now() };
-    if (shares) payload.shares = shares;
-    await addDoc(collection(db, "groups", currentGroupId, "expenses"), payload);
-    closeModal();
-    toast("Expense added.");
+    const payload = {
+      desc,
+      paise,
+      payer,
+      category,
+      participants,
+      splitType,
+      shares: shares || null,
+      receiptUrl: pendingReceiptData || ""
+    };
+
+    if (editId) {
+      payload.editedAt = Date.now();
+      await updateDoc(doc(db, "groups", currentGroupId, "expenses", editId), payload);
+      closeModal();
+      toast("Expense updated.");
+    } else {
+      payload.createdBy = me.uid;
+      payload.createdAt = Date.now();
+      await addDoc(collection(db, "groups", currentGroupId, "expenses"), payload);
+      closeModal();
+      toast("Expense added.");
+    }
   } catch (err) {
     console.error(err);
-    fail("Could not save. Check your internet and Firestore rules.");
+    fail("Could not save. Publish the updated Firestore rules and try again.");
   }
 }
 
@@ -1633,6 +1938,34 @@ document.addEventListener("submit", async e => {
   }
 });
 
+document.addEventListener("change", async e => {
+  if (e.target.id === "receiptFileInput") {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      pendingReceiptData = await compressImageFile(file, 900, 0.72);
+      const wrap = $("receiptPreviewWrap");
+      if (wrap) wrap.innerHTML = `<img src="${pendingReceiptData}" class="receipt-thumb" alt="Receipt">`;
+      toast("Receipt attached.");
+    } catch (err) {
+      toast(err.message || "Could not load image.", "bad");
+    }
+    e.target.value = "";
+  } else if (e.target.id === "qrFileInput") {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      pendingQrData = await compressImageFile(file, 650, 0.8);
+      const wrap = $("qrPreviewWrap");
+      if (wrap) wrap.innerHTML = `<img src="${pendingQrData}" class="qr-thumb" alt="Payment QR">`;
+      toast("QR ready — click Save profile.");
+    } catch (err) {
+      toast(err.message || "Could not load QR.", "bad");
+    }
+    e.target.value = "";
+  }
+});
+
 document.addEventListener("input", e => {
   if (e.target.closest && e.target.closest("#expForm")) updatePreview();
   if (e.target.matches && e.target.matches('#messageForm input[name="text"]')) chatDraft = e.target.value;
@@ -1668,6 +2001,48 @@ document.addEventListener("click", async e => {
     case "openJoin": openJoin(); break;
     case "openBudget": openBudget(); break;
     case "openProfile": openProfile("profile"); break;
+    case "pickReceipt": {
+      const inp = $("receiptFileInput");
+      if (inp) inp.click();
+      break;
+    }
+    case "removeReceipt": {
+      pendingReceiptData = "";
+      const wrap = $("receiptPreviewWrap");
+      if (wrap) wrap.innerHTML = `<small class="note" style="margin:0;">Attach a bill or receipt photo.</small>`;
+      break;
+    }
+    case "pickQr": {
+      const inp = $("qrFileInput");
+      if (inp) inp.click();
+      break;
+    }
+    case "removeQr": {
+      pendingQrData = "";
+      const wrap = $("qrPreviewWrap");
+      if (wrap) wrap.innerHTML = `<small class="note" style="margin:0;">No QR uploaded yet.</small>`;
+      break;
+    }
+    case "viewReceipt":
+      openReceiptModal(el.dataset.id);
+      break;
+    case "editExp": {
+      const target = expenses.find(x => x.id === el.dataset.id);
+      if (target) openAdd(target);
+      break;
+    }
+    case "openPayHub":
+      if (g) await openPaymentHub(g, el.dataset.to || null, Number(el.dataset.paise || 0));
+      break;
+    case "copyUpi":
+      if (el.dataset.upi) {
+        try { await navigator.clipboard.writeText(el.dataset.upi); toast("UPI ID copied!"); }
+        catch { toast(el.dataset.upi); }
+      }
+      break;
+    case "addFriendToGroup":
+      if (g) await doAddFriendToGroup(g, el.dataset.uid);
+      break;
     case "profileTab": {
       const isProf = el.dataset.tab !== "password";
       document.querySelectorAll('[data-act="profileTab"]').forEach(b => b.classList.toggle("on", b.dataset.tab === el.dataset.tab));
@@ -1691,7 +2066,7 @@ document.addEventListener("click", async e => {
     case "openGroup": openGroup(el.dataset.id); break;
     case "back": closeGroup(); break;
     case "tab": tab = el.dataset.tab; if (tab === "chat") chatShown = -1; render(); break;
-    case "openAdd": openAdd(); break;
+    case "openAdd": openAdd(null); break;
     case "homeTab": homeTab = el.dataset.tab; render(); break;
     case "monthPrev": month = shiftMonth(month, -1); render(); break;
     case "monthNext": if (month < thisMonth()) { month = shiftMonth(month, 1); render(); } break;
@@ -1867,7 +2242,7 @@ if (configMissing || !auth || !db) {
     if (unsubFriendReqs) unsubFriendReqs();
     unsubProfile = unsubGroups = unsubExp = unsubMessages = unsubPersonal = unsubFriends = unsubFriendReqs = null;
 
-    profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0, publicUid: "", bio: "" };
+    profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0, publicUid: "", bio: "", upiId: "", paymentQr: "" };
     messages = [];
     chatDraft = "";
     personal = [];
@@ -1898,7 +2273,9 @@ if (configMissing || !auth || !db) {
             avatarEmoji: d.avatarEmoji || "",
             monthlyBudget: d.monthlyBudget || 0,
             publicUid: d.publicUid || "",
-            bio: d.bio || ""
+            bio: d.bio || "",
+            upiId: d.upiId || "",
+            paymentQr: d.paymentQr || ""
           };
           if ((!d.publicUid || !d.username) && !ensuringUid) {
             ensuringUid = true;
