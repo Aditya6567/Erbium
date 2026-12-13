@@ -8,14 +8,59 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <style>
-    body {
-      min-height: 100vh;
-      background-attachment: fixed;
+    html {
+      min-height: 100%;
+      background-color: var(--paper, #f6f3ee);
+      transition: background-color 0.25s ease;
     }
 
-    /* ===== FLOATING SWITCHER DOCK (THEME + BACKGROUND) ===== */
+    body {
+      min-height: 100vh;
+      background: transparent !important;
+      position: relative;
+      z-index: 0;
+    }
+
+    /* Full-screen aesthetic photo layer (works smoothly on mobile + desktop) */
+    #bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    /* Soft theme-matched veil so text stays easy to read */
+    #bg-tint {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--paper, #f6f3ee);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, background-color 0.25s ease;
+    }
+
+    html.has-bg-photo #bg-tint {
+      opacity: 0.42;
+    }
+
+    /* Frosted glass polish on cards when a photo background is active */
+    html.has-bg-photo .panel,
+    html.has-bg-photo .list,
+    html.has-bg-photo .ticket,
+    html.has-bg-photo .sheet {
+      background: color-mix(in srgb, var(--card, #fffdf9) 84%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* ===== FLOATING SWITCHER DOCK (BG + THEME) ===== */
     .switcher-dock {
       position: fixed;
       top: max(14px, env(safe-area-inset-top));
@@ -38,22 +83,22 @@
       padding: 8px 12px 8px 10px;
       border-radius: 999px;
       border: 1.5px solid var(--gold, #9a7b4f);
-      background: var(--card, #fffdf9);
+      background: color-mix(in srgb, var(--card, #fffdf9) 88%, transparent);
       color: var(--ink, #1f2421);
       font-family: inherit;
       font-size: 0.8rem;
       font-weight: 700;
       letter-spacing: 0.01em;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     }
 
     .picker-btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
     }
 
     .picker-btn:active {
@@ -96,14 +141,16 @@
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
-      width: 280px;
+      width: 288px;
       max-width: calc(100vw - 28px);
       padding: 14px;
       border-radius: 20px;
-      background: var(--card, #fffdf9);
+      background: color-mix(in srgb, var(--card, #fffdf9) 94%, transparent);
       color: var(--ink, #1f2421);
       border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.26);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -155,13 +202,13 @@
       align-items: center;
       gap: 8px;
       width: 100%;
-      padding: 9px 10px;
+      padding: 8px 9px;
       border-radius: 12px;
       border: 1.5px solid transparent;
       background: transparent;
       color: var(--ink, #1f2421);
       font-family: inherit;
-      font-size: 0.79rem;
+      font-size: 0.78rem;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
@@ -169,20 +216,20 @@
     }
 
     .picker-opt:hover {
-      background: rgba(128, 128, 128, 0.1);
+      background: rgba(128, 128, 128, 0.12);
       transform: translateY(-1px);
     }
 
     .picker-opt.is-active {
       border-color: var(--gold, #9a7b4f);
-      background: rgba(128, 128, 128, 0.12);
+      background: rgba(128, 128, 128, 0.14);
       font-weight: 700;
     }
 
     .picker-opt.is-active::after {
       content: "✓";
       margin-left: auto;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: var(--gold, #9a7b4f);
     }
@@ -194,16 +241,40 @@
       border-radius: 50%;
       background: linear-gradient(135deg, var(--s1) 50%, var(--s2) 50%);
       border: 1.5px solid rgba(128, 128, 128, 0.35);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
     }
 
-    .bg-swatch {
-      width: 20px;
-      height: 20px;
+    .bg-thumb {
+      width: 24px;
+      height: 24px;
       flex-shrink: 0;
-      border-radius: 6px;
+      border-radius: 7px;
       background-color: var(--paper, #f6f3ee);
+      background-size: cover;
+      background-position: center;
       border: 1.5px solid var(--line, rgba(0, 0, 0, 0.2));
+    }
+
+    .upload-bg-btn {
+      margin-top: 10px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px dashed var(--gold, #9a7b4f);
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 10%, transparent);
+      color: var(--ink, #1f2421);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .upload-bg-btn:hover {
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 18%, transparent);
     }
 
     @media (max-width: 420px) {
@@ -220,14 +291,17 @@
   </style>
 </head>
 <body>
+  <div id="bg-layer" aria-hidden="true"></div>
+  <div id="bg-tint" aria-hidden="true"></div>
+
   <div id="app"><div class="splash">Loading…</div></div>
   <div id="modal" class="modal hidden"></div>
   <div id="toast" role="status"></div>
 
-  <!-- Floating Theme + Background Switcher Dock -->
+  <!-- Floating Background + Theme Switcher Dock -->
   <div class="switcher-dock" id="switcher-dock">
 
-    <!-- Background Picker -->
+    <!-- Aesthetic Background Photo Picker -->
     <div class="picker-wrap" id="bg-switcher">
       <button
         type="button"
@@ -235,14 +309,14 @@
         class="picker-btn"
         aria-haspopup="true"
         aria-expanded="false"
-        aria-label="Change background"
+        aria-label="Change background picture"
       >
         <svg class="bg-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="4"></rect>
           <path d="M3 15l5-5 4 4 3-3 6 6"></path>
           <circle cx="9" cy="8.5" r="1.2"></circle>
         </svg>
-        <span id="bg-btn-label">Clean</span>
+        <span id="bg-btn-label">Sunlit Beige</span>
         <svg class="picker-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 7.5L10 12.5L15 7.5"></path>
         </svg>
@@ -250,51 +324,56 @@
 
       <div class="picker-menu" id="bg-menu" role="menu">
         <div class="picker-menu-head">
-          <span class="picker-menu-title">Background</span>
-          <span class="picker-menu-badge">10 Styles</span>
+          <span class="picker-menu-title">Wallpapers</span>
+          <span class="picker-menu-badge">Aesthetic</span>
         </div>
         <div class="picker-grid">
           <button type="button" class="picker-opt" data-set-bg="solid">
-            <span class="bg-swatch"></span>
+            <span class="bg-thumb"></span>
             <span>Clean Solid</span>
           </button>
-          <button type="button" class="picker-opt" data-set-bg="glow">
-            <span class="bg-swatch" style="background-image:radial-gradient(circle at 50% 0%, var(--gold) 0%, transparent 80%);"></span>
-            <span>Soft Glow</span>
+          <button type="button" class="picker-opt" data-set-bg="beige">
+            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/3284980/pexels-photo-3284980.png?auto=compress&cs=tinysrgb&w=120');"></span>
+            <span>Sunlit Beige</span>
           </button>
-          <button type="button" class="picker-opt" data-set-bg="aurora">
-            <span class="bg-swatch" style="background-image:radial-gradient(at 0% 0%, var(--gold) 0%, transparent 65%), radial-gradient(at 100% 100%, var(--gold) 0%, transparent 65%);"></span>
-            <span>Aurora Silk</span>
+          <button type="button" class="picker-opt" data-set-bg="studio">
+            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/709767/pexels-photo-709767.png?auto=compress&cs=tinysrgb&w=120');"></span>
+            <span>Minimal Room</span>
           </button>
-          <button type="button" class="picker-opt" data-set-bg="dots">
-            <span class="bg-swatch" style="background-image:radial-gradient(var(--ink) 1px, transparent 1px);background-size:6px 6px;"></span>
-            <span>Fine Dots</span>
+          <button type="button" class="picker-opt" data-set-bg="dawn">
+            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=160&q=60');"></span>
+            <span>Golden Dawn</span>
           </button>
-          <button type="button" class="picker-opt" data-set-bg="ledger">
-            <span class="bg-swatch" style="background-image:linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);background-size:6px 6px;"></span>
-            <span>Ledger Grid</span>
+          <button type="button" class="picker-opt" data-set-bg="lake">
+            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/458810/pexels-photo-458810.png?auto=compress&cs=tinysrgb&w=120');"></span>
+            <span>Lake Sunset</span>
           </button>
-          <button type="button" class="picker-opt" data-set-bg="pinstripe">
-            <span class="bg-swatch" style="background-image:repeating-linear-gradient(-45deg, var(--line) 0 1.5px, transparent 1.5px 5px);"></span>
-            <span>Silk Stripe</span>
+          <button type="button" class="picker-opt" data-set-bg="cliffs">
+            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1601823984263-b87b59798b70?auto=format&fit=crop&w=160&q=60');"></span>
+            <span>Sea Cliffs</span>
           </button>
-          <button type="button" class="picker-opt" data-set-bg="linen">
-            <span class="bg-swatch" style="background-image:repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 4px);"></span>
-            <span>Linen Weave</span>
+          <button type="button" class="picker-opt" data-set-bg="pines">
+            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/746759/pexels-photo-746759.png?auto=compress&cs=tinysrgb&w=120');"></span>
+            <span>Misty Pines</span>
           </button>
-          <button type="button" class="picker-opt" data-set-bg="rings">
-            <span class="bg-swatch" style="background-image:repeating-radial-gradient(circle at 100% 0%, transparent 0 4px, var(--gold) 4px 5px);"></span>
-            <span>Arch Rings</span>
+          <button type="button" class="picker-opt" data-set-bg="autumn">
+            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1465146633011-14f8e0781093?auto=format&fit=crop&w=160&q=60');"></span>
+            <span>Autumn Mood</span>
           </button>
-          <button type="button" class="picker-opt" data-set-bg="horizon">
-            <span class="bg-swatch" style="background-image:linear-gradient(180deg, var(--gold) 0%, transparent 65%, var(--line) 100%);"></span>
-            <span>Horizon</span>
+          <button type="button" class="picker-opt" data-set-bg="swirl">
+            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/2832397/pexels-photo-2832397.png?auto=compress&cs=tinysrgb&w=120');"></span>
+            <span>Gold Swirl</span>
           </button>
-          <button type="button" class="picker-opt" data-set-bg="diamonds">
-            <span class="bg-swatch" style="background-image:repeating-linear-gradient(45deg, var(--line) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 6px);"></span>
-            <span>Diamond Tile</span>
+          <button type="button" class="picker-opt" data-set-bg="sanctuary">
+            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1528728329032-2972f65dfb3f?auto=format&fit=crop&w=160&q=60');"></span>
+            <span>Sanctuary</span>
           </button>
         </div>
+
+        <input type="file" id="bg-file-input" accept="image/*" hidden>
+        <button type="button" id="upload-bg-btn" class="upload-bg-btn">
+          + Upload Your Own Photo
+        </button>
       </div>
     </div>
 
@@ -400,70 +479,22 @@
         obsidian: { label: "Obsidian", vars: { ...DARK_BASE, "--ink": "#f1f0ec", "--paper": "#121315", "--white": "#1c1e22", "--card": "#1c1e22", "--muted": "#9da0a6", "--line": "rgba(241, 240, 236, 0.14)", "--gold": "#d2b47c", "--gold-deep": "#b6975e", "--btn-text": "#121315", "--invite-bg": "#25282e", "--invite-text": "#f1f0ec", "--invite-sub": "#b0b3b8", "--chip-bg": "#d2b47c", "--chip-text": "#121315", "--toast-bg": "#2b2e35", "--toast-text": "#f1f0ec" } }
       };
 
-      const BACKGROUNDS = {
-        solid: {
-          label: "Clean",
-          image: "none",
-          size: "auto",
-          pos: "0 0"
-        },
-        glow: {
-          label: "Soft Glow",
-          image: "radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--gold) 28%, transparent) 0%, transparent 62%)",
-          size: "100% 100%",
-          pos: "0 0"
-        },
-        aurora: {
-          label: "Aurora",
-          image: "radial-gradient(at 8% 12%, color-mix(in srgb, var(--gold) 24%, transparent) 0%, transparent 52%), radial-gradient(at 92% 88%, color-mix(in srgb, var(--gold) 20%, transparent) 0%, transparent 52%)",
-          size: "100% 100%",
-          pos: "0 0"
-        },
-        dots: {
-          label: "Fine Dots",
-          image: "radial-gradient(color-mix(in srgb, var(--ink) 18%, transparent) 1.25px, transparent 1.25px)",
-          size: "20px 20px",
-          pos: "0 0"
-        },
-        ledger: {
-          label: "Ledger",
-          image: "linear-gradient(to right, color-mix(in srgb, var(--ink) 8%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--ink) 8%, transparent) 1px, transparent 1px)",
-          size: "26px 26px",
-          pos: "0 0"
-        },
-        pinstripe: {
-          label: "Silk Stripe",
-          image: "repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ink) 6%, transparent) 0 2px, transparent 2px 14px)",
-          size: "auto",
-          pos: "0 0"
-        },
-        linen: {
-          label: "Linen",
-          image: "repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 5%, transparent) 0 1px, transparent 1px 8px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 5%, transparent) 0 1px, transparent 1px 8px)",
-          size: "auto",
-          pos: "0 0"
-        },
-        rings: {
-          label: "Arch Rings",
-          image: "repeating-radial-gradient(circle at 100% 0%, transparent 0 28px, color-mix(in srgb, var(--gold) 15%, transparent) 28px 29.5px)",
-          size: "auto",
-          pos: "0 0"
-        },
-        horizon: {
-          label: "Horizon",
-          image: "linear-gradient(180deg, color-mix(in srgb, var(--gold) 20%, transparent) 0%, transparent 45%, color-mix(in srgb, var(--ink) 9%, transparent) 100%)",
-          size: "100% 100%",
-          pos: "0 0"
-        },
-        diamonds: {
-          label: "Diamond",
-          image: "repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink) 6%, transparent) 0 1px, transparent 1px 22px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ink) 6%, transparent) 0 1px, transparent 1px 22px)",
-          size: "auto",
-          pos: "0 0"
-        }
+      const BG_PHOTOS = {
+        solid: { label: "Clean", url: "" },
+        beige: { label: "Sunlit Beige", url: "https://images.pexels.com/photos/3284980/pexels-photo-3284980.png?auto=compress&cs=tinysrgb&w=1600" },
+        studio: { label: "Minimal Room", url: "https://images.pexels.com/photos/709767/pexels-photo-709767.png?auto=compress&cs=tinysrgb&w=1600" },
+        dawn: { label: "Golden Dawn", url: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1600&q=80" },
+        lake: { label: "Lake Sunset", url: "https://images.pexels.com/photos/458810/pexels-photo-458810.png?auto=compress&cs=tinysrgb&w=1600" },
+        cliffs: { label: "Sea Cliffs", url: "https://images.unsplash.com/photo-1601823984263-b87b59798b70?auto=format&fit=crop&w=1600&q=80" },
+        pines: { label: "Misty Pines", url: "https://images.pexels.com/photos/746759/pexels-photo-746759.png?auto=compress&cs=tinysrgb&w=1600" },
+        autumn: { label: "Autumn Mood", url: "https://images.unsplash.com/photo-1465146633011-14f8e0781093?auto=format&fit=crop&w=1600&q=80" },
+        swirl: { label: "Gold Swirl", url: "https://images.pexels.com/photos/2832397/pexels-photo-2832397.png?auto=compress&cs=tinysrgb&w=1600" },
+        sanctuary: { label: "Sanctuary", url: "https://images.unsplash.com/photo-1528728329032-2972f65dfb3f?auto=format&fit=crop&w=1600&q=80" }
       };
 
       const dock = document.getElementById("switcher-dock");
+      const bgLayer = document.getElementById("bg-layer");
+
       const themeWrap = document.getElementById("theme-switcher");
       const themeBtn = document.getElementById("theme-btn");
       const themeLabel = document.getElementById("theme-btn-label");
@@ -473,6 +504,8 @@
       const bgBtn = document.getElementById("bg-btn");
       const bgLabel = document.getElementById("bg-btn-label");
       const bgOpts = bgWrap.querySelectorAll(".picker-opt");
+      const uploadBtn = document.getElementById("upload-bg-btn");
+      const fileInput = document.getElementById("bg-file-input");
 
       const themeMetaTag = document.querySelector('meta[name="theme-color"]');
 
@@ -493,7 +526,7 @@
           root.style.setProperty(prop, val);
         });
 
-        document.body.style.backgroundColor = vars["--paper"];
+        root.style.backgroundColor = vars["--paper"];
         document.body.style.color = vars["--ink"];
         themeLabel.textContent = label;
 
@@ -505,21 +538,65 @@
         });
       }
 
-      function applyBg(name) {
-        const key = BACKGROUNDS[name] ? name : "solid";
-        const bg = BACKGROUNDS[key];
+      function applyBg(name, customDataUrl) {
+        const root = document.documentElement;
 
-        document.documentElement.setAttribute("data-bg", key);
-        document.body.style.backgroundImage = bg.image;
-        document.body.style.backgroundSize = bg.size;
-        document.body.style.backgroundPosition = bg.pos;
-        bgLabel.textContent = bg.label;
+        if (name === "custom" && customDataUrl) {
+          bgLayer.style.backgroundImage = `url("${customDataUrl}")`;
+          root.classList.add("has-bg-photo");
+          bgLabel.textContent = "Custom Photo";
+          try {
+            localStorage.setItem("splitease-bg-photo", "custom");
+            localStorage.setItem("splitease-bg-custom", customDataUrl);
+          } catch {}
+          bgOpts.forEach((opt) => opt.classList.remove("is-active"));
+          return;
+        }
 
-        try { localStorage.setItem("splitease-bg", key); } catch {}
+        const key = BG_PHOTOS[name] ? name : "beige";
+        const item = BG_PHOTOS[key];
+
+        if (item.url) {
+          bgLayer.style.backgroundImage = `url("${item.url}")`;
+          root.classList.add("has-bg-photo");
+        } else {
+          bgLayer.style.backgroundImage = "none";
+          root.classList.remove("has-bg-photo");
+        }
+
+        bgLabel.textContent = item.label;
+        try { localStorage.setItem("splitease-bg-photo", key); } catch {}
 
         bgOpts.forEach((opt) => {
           opt.classList.toggle("is-active", opt.dataset.setBg === key);
         });
+      }
+
+      /* Compress uploaded photo so it saves cleanly in localStorage */
+      function handlePhotoUpload(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1400;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const ratio = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL("image/jpeg", 0.78);
+            applyBg("custom", compressed);
+            closeAll();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
       }
 
       themeBtn.addEventListener("click", (e) => {
@@ -558,6 +635,16 @@
         });
       });
 
+      uploadBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", (e) => {
+        handlePhotoUpload(e.target.files[0]);
+        fileInput.value = "";
+      });
+
       document.addEventListener("click", (e) => {
         if (!dock.contains(e.target)) closeAll();
       });
@@ -567,14 +654,16 @@
       });
 
       let savedTheme = "ivory";
-      let savedBg = "solid";
+      let savedBg = "beige";
+      let savedCustom = "";
       try {
         savedTheme = localStorage.getItem("splitease-theme") || "ivory";
-        savedBg = localStorage.getItem("splitease-bg") || "solid";
+        savedBg = localStorage.getItem("splitease-bg-photo") || "beige";
+        savedCustom = localStorage.getItem("splitease-bg-custom") || "";
       } catch {}
 
       applyTheme(savedTheme);
-      applyBg(savedBg);
+      applyBg(savedBg, savedCustom);
     })();
   </script>
   <script type="module" src="app.js"></script>
