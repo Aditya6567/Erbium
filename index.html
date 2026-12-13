@@ -4,13 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f3ee">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Erbium">
   <title>Erbium</title>
   <!-- Cute Erbium Browser Tab Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%239a7b4f'/%3E%3Ctext x='32' y='37' text-anchor='middle' fill='%23fffdf9' font-family='Georgia,serif' font-size='26' font-weight='bold'%3EEr%3C/text%3E%3Ccircle cx='22' cy='47' r='2.5' fill='%23fffdf9'/%3E%3Ccircle cx='42' cy='47' r='2.5' fill='%23fffdf9'/%3E%3Cpath d='M27 49 Q32 54 37 49' stroke='%23fffdf9' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=10">
   <style>
     html {
       min-height: 100%;
@@ -56,7 +60,6 @@
       display: none;
     }
 
-    /* Ambient Floating Sparkle Dots */
     .intro-spark {
       position: absolute;
       border-radius: 50%;
@@ -252,7 +255,13 @@
       100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.35) rotate(var(--rot)); }
     }
 
-    /* Self-contained ripple & confetti effects */
+    /* Ripple & confetti helpers */
+    .settle-btn,
+    .cat-pill {
+      position: relative;
+      overflow: hidden;
+    }
+
     .tap-ripple {
       position: absolute;
       border-radius: 50%;
@@ -307,7 +316,8 @@
     html.has-bg-photo .panel,
     html.has-bg-photo .list,
     html.has-bg-photo .ticket,
-    html.has-bg-photo .sheet {
+    html.has-bg-photo .sheet,
+    html.has-bg-photo .group-spend-strip {
       background: color-mix(in srgb, var(--card, #fffdf9) 86%, transparent);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -317,7 +327,8 @@
     html[data-ui-style="glass"] .panel,
     html[data-ui-style="glass"] .list,
     html[data-ui-style="glass"] .ticket,
-    html[data-ui-style="glass"] .sheet {
+    html[data-ui-style="glass"] .sheet,
+    html[data-ui-style="glass"] .group-spend-strip {
       background: color-mix(in srgb, var(--card, #fffdf9) 74%, transparent) !important;
       backdrop-filter: blur(20px) saturate(1.25);
       -webkit-backdrop-filter: blur(20px) saturate(1.25);
@@ -327,7 +338,11 @@
     html[data-ui-style="crisp"] .panel,
     html[data-ui-style="crisp"] .list,
     html[data-ui-style="crisp"] .invite,
-    html[data-ui-style="crisp"] .tabs {
+    html[data-ui-style="crisp"] .tabs,
+    html[data-ui-style="crisp"] .budget-card,
+    html[data-ui-style="crisp"] .budget-empty,
+    html[data-ui-style="crisp"] .group-spend-strip,
+    html[data-ui-style="crisp"] .profile-preview {
       border-radius: 12px;
     }
 
@@ -338,7 +353,9 @@
     html[data-ui-style="crisp"] .btn,
     html[data-ui-style="crisp"] input,
     html[data-ui-style="crisp"] select,
-    html[data-ui-style="crisp"] .tabs button {
+    html[data-ui-style="crisp"] .tabs button,
+    html[data-ui-style="crisp"] .split-row,
+    html[data-ui-style="crisp"] .emoji-opt {
       border-radius: 10px;
     }
 
@@ -537,7 +554,6 @@
       border: 1.5px solid var(--line, rgba(0, 0, 0, 0.2));
     }
 
-    /* Segmented toggle bars inside menus */
     .menu-sublabel {
       margin: 11px 2px 5px;
       font-size: 0.68rem;
@@ -862,6 +878,7 @@
       const LIGHT_BASE = {
         "--pos": "#0b8a5f",
         "--neg": "#cf3f2e",
+        "--warn": "#d97706",
         "--pos-bg": "#e3f4ec",
         "--neg-bg": "#fbe9e6",
         "--invite-text": "#fffdf9",
@@ -873,6 +890,7 @@
       const DARK_BASE = {
         "--pos": "#4ade80",
         "--neg": "#f87171",
+        "--warn": "#fbbf24",
         "--pos-bg": "rgba(74, 222, 128, 0.13)",
         "--neg-bg": "rgba(248, 113, 113, 0.13)"
       };
@@ -919,6 +937,7 @@
       const introScreen = document.getElementById("intro-screen");
       const dock = document.getElementById("switcher-dock");
       const bgLayer = document.getElementById("bg-layer");
+      const modalEl = document.getElementById("modal");
 
       const themeWrap = document.getElementById("theme-switcher");
       const themeBtn = document.getElementById("theme-btn");
@@ -1121,7 +1140,13 @@
       });
 
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeAll();
+        if (e.key === "Escape") {
+          closeAll();
+          if (modalEl && !modalEl.classList.contains("hidden")) {
+            modalEl.classList.add("hidden");
+            modalEl.innerHTML = "";
+          }
+        }
       });
 
       let savedTheme = "ivory";
@@ -1160,16 +1185,16 @@
     })();
   </script>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=10"></script>
 
   <!-- Tactile Micro-Interactions: Tap Ripples, Sparkle Burst & ₹ Count-Up -->
   <script>
     (() => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      /* 1. Tap Ripple on buttons, picker pills & clickable rows */
+      /* 1. Tap Ripple on buttons, picker pills, settle buttons & category chips */
       document.addEventListener("pointerdown", (e) => {
-        const target = e.target.closest(".btn, .fab, button.item, .picker-btn");
+        const target = e.target.closest(".btn, .fab, button.item, .picker-btn, .settle-btn, .cat-pill");
         if (!target || target.disabled) return;
         const rect = target.getBoundingClientRect();
         const size = Math.max(rect.width, rect.height) * 0.55;
