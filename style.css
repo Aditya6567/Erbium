@@ -1382,3 +1382,91 @@ html.has-bg-photo .tabs { background: color-mix(in srgb, var(--card) 78%, transp
   flex-wrap: wrap;
   gap: 6px;
 }
+/* ---------- charts, receipts & payment QR hub ---------- */
+.chart-donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.donut-svg-box {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  flex: none;
+}
+.donut-svg { width: 100%; height: 100%; display: block; }
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.donut-center small { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+.donut-center b { font-family: var(--font-mono); font-size: 0.9rem; }
+.donut-legend { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 6px; }
+.donut-leg-row { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; }
+.donut-leg-row b { margin-left: auto; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.donut-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.trend-panel { padding: 18px 16px 14px; }
+.trend-bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; height: 132px; }
+.trend-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 5px; }
+.trend-val { font-family: var(--font-mono); font-size: 0.64rem; color: var(--muted); white-space: nowrap; }
+.trend-track { width: 100%; max-width: 34px; height: 86px; border-radius: 10px; background: color-mix(in srgb, var(--paper) 75%, var(--ink) 7%); display: flex; align-items: flex-end; overflow: hidden; }
+.trend-fill { width: 100%; border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--gold) 55%, var(--muted)); transition: height 0.4s var(--ease-spring); }
+.trend-col.on .trend-fill { background: linear-gradient(180deg, var(--gold), var(--gold-deep)); }
+.trend-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.trend-col.on .trend-lbl { color: var(--ink); }
+
+.upload-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 65%, var(--card));
+}
+.upload-btns { display: flex; gap: 6px; flex: none; }
+.receipt-thumb, .qr-thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.receipt-full-img { max-width: 100%; max-height: 62vh; border-radius: 14px; border: 1px solid var(--line); }
+
+.exp-row-acts, .settle-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 4px; }
+.exp-row-acts .mini { margin-top: 0; }
+
+.pay-hub-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 17px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--card-shadow);
+  margin-bottom: 18px;
+}
+.pay-hub-banner b { display: block; font-size: 0.98rem; }
+.pay-hub-banner small { color: var(--muted); font-size: 0.8rem; }
+
+.qr-hub-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.qr-member-card {
+  padding: 14px;
+  border-radius: 18px;
+  border: 1.5px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 62%, var(--card));
+}
+.qr-member-card.highlight { border-color: var(--gold); box-shadow: 0 8px 24px color-mix(in srgb, var(--gold) 20%, transparent); }
+.qr-member-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.qr-member-head .l { display: flex; align-items: center; gap: 9px; }
+.qr-full-img { width: 100%; max-width: 220px; margin: 4px auto 10px; display: block; border-radius: 14px; border: 1px solid var(--line); background: #fff; padding: 6px; }
+.qr-empty-box { text-align: center; padding: 18px 12px; border-radius: 12px; border: 1px dashed var(--line); color: var(--muted); font-size: 0.84rem; margin-bottom: 8px; }
+.upi-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.upi-row code { font-family: var(--font-mono); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; }
+.upi-acts { display: flex; align-items: center; gap: 6px; flex: none; }
