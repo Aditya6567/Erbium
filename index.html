@@ -4,151 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f3ee">
-  <title>SplitEase</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div id="app"><div class="splash">Loading…</div></div>
-  <div id="modal" class="modal hidden"></div>
-  <div id="toast" role="status"></div>
-
-  <!-- Floating Theme Switcher Button -->
-  <div class="theme-switcher" id="theme-switcher">
-    <button
-      type="button"
-      id="theme-btn"
-      class="theme-btn"
-      aria-haspopup="true"
-      aria-expanded="false"
-      aria-label="Change theme"
-    >
-      <span class="theme-btn-dot"></span>
-      <span>Theme</span>
-    </button>
-
-    <div class="theme-menu" id="theme-menu" role="menu" hidden>
-      <div class="theme-menu-title">Choose theme</div>
-      <div class="theme-grid">
-        <button type="button" class="theme-opt" data-set-theme="ivory">
-          <span class="swatch" style="--s1:#f6f3ee;--s2:#9a7b4f;"></span>
-          <span>Warm Ivory</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="champagne">
-          <span class="swatch" style="--s1:#f1f2f4;--s2:#a88753;"></span>
-          <span>Champagne</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="sage">
-          <span class="swatch" style="--s1:#f0f4f1;--s2:#4f6f5f;"></span>
-          <span>Sage Linen</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="sandstone">
-          <span class="swatch" style="--s1:#f4efe9;--s2:#8c5e3c;"></span>
-          <span>Sandstone</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="forest">
-          <span class="swatch" style="--s1:#f2f4ef;--s2:#264e3d;"></span>
-          <span>Forest</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="merlot">
-          <span class="swatch" style="--s1:#f7f2f3;--s2:#7d3645;"></span>
-          <span>Merlot</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="nordic">
-          <span class="swatch" style="--s1:#f0f3f7;--s2:#4a6482;"></span>
-          <span>Nordic Mist</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="midnight">
-          <span class="swatch" style="--s1:#101622;--s2:#c8a972;"></span>
-          <span>Midnight</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="espresso">
-          <span class="swatch" style="--s1:#161210;--s2:#c49a6c;"></span>
-          <span>Espresso</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="obsidian">
-          <span class="swatch" style="--s1:#121315;--s2:#d2b47c;"></span>
-          <span>Obsidian</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    (() => {
-      const THEME_META = {
-        ivory: "#f6f3ee",
-        champagne: "#f1f2f4",
-        sage: "#f0f4f1",
-        sandstone: "#f4efe9",
-        forest: "#f2f4ef",
-        merlot: "#f7f2f3",
-        nordic: "#f0f3f7",
-        midnight: "#101622",
-        espresso: "#161210",
-        obsidian: "#121315"
-      };
-
-      const switcher = document.getElementById("theme-switcher");
-      const btn = document.getElementById("theme-btn");
-      const menu = document.getElementById("theme-menu");
-      const options = menu.querySelectorAll(".theme-opt");
-      const themeMetaTag = document.querySelector('meta[name="theme-color"]');
-
-      function applyTheme(name) {
-        const theme = THEME_META[name] ? name : "ivory";
-        document.documentElement.setAttribute("data-theme", theme);
-        localStorage.setItem("splitease-theme", theme);
-        if (themeMetaTag) themeMetaTag.setAttribute("content", THEME_META[theme]);
-        options.forEach((opt) => {
-          opt.classList.toggle("is-active", opt.dataset.setTheme === theme);
-        });
-      }
-
-      function closeMenu() {
-        menu.hidden = true;
-        btn.setAttribute("aria-expanded", "false");
-      }
-
-      btn.addEventListener("click", () => {
-        const opening = menu.hidden;
-        menu.hidden = !opening;
-        btn.setAttribute("aria-expanded", String(opening));
-      });
-
-      options.forEach((opt) => {
-        opt.addEventListener("click", () => {
-          applyTheme(opt.dataset.setTheme);
-          closeMenu();
-        });
-      });
-
-      document.addEventListener("click", (e) => {
-        if (!switcher.contains(e.target)) closeMenu();
-      });
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeMenu();
-      });
-
-      applyTheme(localStorage.getItem("splitease-theme") || "ivory");
-    })();
-  </script>
-  <script type="module" src="app.js"></script>
-</body>
-</html><!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f3ee">
   <title>Erbium</title>
+  <!-- Cute Erbium Browser Tab Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%239a7b4f'/%3E%3Ctext x='32' y='37' text-anchor='middle' fill='%23fffdf9' font-family='Georgia,serif' font-size='26' font-weight='bold'%3EEr%3C/text%3E%3Ccircle cx='22' cy='47' r='2.5' fill='%23fffdf9'/%3E%3Ccircle cx='42' cy='47' r='2.5' fill='%23fffdf9'/%3E%3Cpath d='M27 49 Q32 54 37 49' stroke='%23fffdf9' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <style>
     html {
       min-height: 100%;
@@ -163,7 +25,7 @@
       z-index: 0;
     }
 
-    /* ===== CUTE ERBIUM INTRO SPLASH SCREEN (2.8s) ===== */
+    /* ===== CUTE INTERACTIVE ERBIUM INTRO SCREEN (2.8s) ===== */
     #intro-screen {
       position: fixed;
       inset: 0;
@@ -174,11 +36,13 @@
       justify-content: center;
       padding: 28px 24px max(28px, env(safe-area-inset-bottom));
       background:
-        radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--gold, #9a7b4f) 20%, transparent) 0%, transparent 58%),
+        radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--gold, #9a7b4f) 24%, transparent) 0%, transparent 58%),
         var(--paper, #f6f3ee);
       color: var(--ink, #1f2421);
       text-align: center;
       overflow: hidden;
+      cursor: pointer;
+      user-select: none;
       transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -192,7 +56,26 @@
       display: none;
     }
 
+    /* Soft Floating Ambient Dots on Intro */
+    .intro-spark {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold, #9a7b4f);
+      opacity: 0.25;
+      pointer-events: none;
+      animation: sparkDrift 3.6s ease-in-out infinite;
+    }
+
+    .intro-spark.s1 { top: 18%; left: 18%; width: 8px; height: 8px; animation-delay: 0s; }
+    .intro-spark.s2 { top: 26%; right: 20%; width: 12px; height: 12px; animation-delay: 0.6s; }
+    .intro-spark.s3 { bottom: 26%; left: 22%; width: 11px; height: 11px; animation-delay: 1.1s; }
+    .intro-spark.s4 { bottom: 22%; right: 18%; width: 7px; height: 7px; animation-delay: 0.3s; }
+
     .intro-center {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -201,11 +84,16 @@
 
     .intro-logo-wrap {
       position: relative;
-      width: 124px;
-      height: 124px;
+      width: 128px;
+      height: 128px;
       display: grid;
       place-items: center;
       animation: introPop 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) both, introFloat 2.6s ease-in-out 0.75s infinite;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .intro-logo-wrap:active {
+      transform: scale(0.9) rotate(-4deg);
     }
 
     .intro-glow {
@@ -213,16 +101,16 @@
       inset: 10px;
       border-radius: 36px;
       background: var(--gold, #9a7b4f);
-      opacity: 0.26;
-      filter: blur(22px);
+      opacity: 0.28;
+      filter: blur(24px);
       animation: introPulse 2.2s ease-in-out infinite;
     }
 
     .erbium-svg {
       position: relative;
-      width: 118px;
-      height: 118px;
-      filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.16));
+      width: 120px;
+      height: 120px;
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.18));
     }
 
     .erbium-eye {
@@ -245,7 +133,7 @@
 
     .intro-title {
       font-family: "Fraunces", Georgia, serif;
-      font-size: clamp(2.2rem, 9vw, 2.9rem);
+      font-size: clamp(2.3rem, 9vw, 3rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       margin: 14px 0 6px;
@@ -265,7 +153,7 @@
     }
 
     .intro-loader {
-      width: 132px;
+      width: 136px;
       height: 5px;
       border-radius: 999px;
       background: color-mix(in srgb, var(--ink, #1f2421) 12%, transparent);
@@ -283,13 +171,26 @@
       animation: introProgress 2.55s cubic-bezier(0.25, 0.8, 0.25, 1) 0.15s both;
     }
 
+    .intro-skip {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted, #666c68);
+      opacity: 0.7;
+      animation: introRise 0.6s ease 0.5s both;
+    }
+
     .intro-note {
+      position: relative;
+      z-index: 2;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
       padding: 9px 16px;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--card, #fffdf9) 82%, transparent);
+      background: color-mix(in srgb, var(--card, #fffdf9) 86%, transparent);
       border: 1px solid var(--line, rgba(31, 36, 33, 0.12));
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -319,6 +220,11 @@
       50% { transform: scale(1.08); opacity: 0.36; }
     }
 
+    @keyframes sparkDrift {
+      0%, 100% { transform: translateY(0) scale(0.85); opacity: 0.18; }
+      50% { transform: translateY(-14px) scale(1.2); opacity: 0.42; }
+    }
+
     @keyframes cuteBlink {
       0%, 44%, 52%, 100% { transform: scaleY(1); }
       48% { transform: scaleY(0.12); }
@@ -339,16 +245,16 @@
       to { transform: scaleX(1); }
     }
 
-    /* Full-screen aesthetic photo layer */
+    /* ===== FULL-SCREEN AESTHETIC PHOTO LAYER + MOOD MODES ===== */
     #bg-layer {
       position: fixed;
-      inset: 0;
+      inset: -12px;
       z-index: -2;
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
       pointer-events: none;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease;
     }
 
     #bg-tint {
@@ -358,477 +264,11 @@
       background-color: var(--paper, #f6f3ee);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease, background-color 0.25s ease;
+      transition: opacity 0.28s ease, background-color 0.25s ease;
     }
 
-    html.has-bg-photo #bg-tint {
-      opacity: 0.42;
-    }
+    html.has-bg-photo[data-bg-mood="clear"] #bg-tint { opacity: 0.22; }
+    html.has-bg-photo[data-bg-mood="clear"] #bg-layer { filter: blur(0px); transform: scale(1); }
 
-    html.has-bg-photo .panel,
-    html.has-bg-photo .list,
-    html.has-bg-photo .ticket,
-    html.has-bg-photo .sheet {
-      background: color-mix(in srgb, var(--card, #fffdf9) 84%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-
-    /* ===== FLOATING SWITCHER DOCK (BG + THEME) ===== */
-    .switcher-dock {
-      position: fixed;
-      top: max(14px, env(safe-area-inset-top));
-      right: 14px;
-      z-index: 99999;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-    }
-
-    .picker-wrap {
-      position: relative;
-    }
-
-    .picker-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 12px 8px 10px;
-      border-radius: 999px;
-      border: 1.5px solid var(--gold, #9a7b4f);
-      background: color-mix(in srgb, var(--card, #fffdf9) 88%, transparent);
-      color: var(--ink, #1f2421);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
-    }
-
-    .picker-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
-    }
-
-    .picker-btn:active {
-      transform: scale(0.95);
-    }
-
-    .theme-btn-dot {
-      width: 17px;
-      height: 17px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--paper, #f6f3ee) 48%, var(--gold, #9a7b4f) 52%);
-      border: 1.5px solid var(--line, rgba(0, 0, 0, 0.18));
-      transition: transform 0.35s ease;
-    }
-
-    .picker-wrap.is-open .theme-btn-dot {
-      transform: rotate(180deg);
-    }
-
-    .bg-btn-icon {
-      width: 16px;
-      height: 16px;
-      color: var(--gold, #9a7b4f);
-      flex-shrink: 0;
-    }
-
-    .picker-chevron {
-      width: 13px;
-      height: 13px;
-      opacity: 0.7;
-      transition: transform 0.25s ease;
-    }
-
-    .picker-wrap.is-open .picker-chevron {
-      transform: rotate(180deg);
-    }
-
-    .picker-menu {
-      position: absolute;
-      top: calc(100% + 10px);
-      right: 0;
-      width: 288px;
-      max-width: calc(100vw - 28px);
-      padding: 14px;
-      border-radius: 20px;
-      background: color-mix(in srgb, var(--card, #fffdf9) 94%, transparent);
-      color: var(--ink, #1f2421);
-      border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.26);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: translateY(-8px) scale(0.96);
-      transform-origin: top right;
-      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s;
-    }
-
-    .picker-wrap.is-open .picker-menu {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translateY(0) scale(1);
-    }
-
-    .picker-menu-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      padding: 0 2px;
-    }
-
-    .picker-menu-title {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted, #666c68);
-    }
-
-    .picker-menu-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--paper, #f6f3ee);
-      color: var(--gold, #9a7b4f);
-    }
-
-    .picker-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .picker-opt {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      padding: 8px 9px;
-      border-radius: 12px;
-      border: 1.5px solid transparent;
-      background: transparent;
-      color: var(--ink, #1f2421);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .picker-opt:hover {
-      background: rgba(128, 128, 128, 0.12);
-      transform: translateY(-1px);
-    }
-
-    .picker-opt.is-active {
-      border-color: var(--gold, #9a7b4f);
-      background: rgba(128, 128, 128, 0.14);
-      font-weight: 700;
-    }
-
-    .picker-opt.is-active::after {
-      content: "✓";
-      margin-left: auto;
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--gold, #9a7b4f);
-    }
-
-    .swatch {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--s1) 50%, var(--s2) 50%);
-      border: 1.5px solid rgba(128, 128, 128, 0.35);
-    }
-
-    .bg-thumb {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-      border-radius: 7px;
-      background-color: var(--paper, #f6f3ee);
-      background-size: cover;
-      background-position: center;
-      border: 1.5px solid var(--line, rgba(0, 0, 0, 0.2));
-    }
-
-    .upload-bg-btn {
-      margin-top: 10px;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      border: 1.5px dashed var(--gold, #9a7b4f);
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 10%, transparent);
-      color: var(--ink, #1f2421);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .upload-bg-btn:hover {
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 18%, transparent);
-    }
-
-    @media (max-width: 420px) {
-      .picker-btn {
-        padding: 7px 10px 7px 8px;
-        font-size: 0.75rem;
-      }
-      .picker-menu {
-        position: fixed;
-        top: calc(max(14px, env(safe-area-inset-top)) + 44px);
-        right: 14px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <!-- Cute Erbium Intro Screen (2.8 seconds) -->
-  <div id="intro-screen" role="status" aria-label="Welcome to Erbium">
-    <div class="intro-center">
-      <div class="intro-logo-wrap">
-        <div class="intro-glow"></div>
-        <!-- Custom Cute Erbium Mascot Logo (Element 68 + ₹ + Kawaii Smile) -->
-        <svg class="erbium-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="erGrad" x1="16" y1="16" x2="104" y2="104" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" style="stop-color: var(--gold, #9a7b4f);" />
-              <stop offset="100%" style="stop-color: var(--gold-deep, #7d623b);" />
-            </linearGradient>
-          </defs>
-
-          <!-- Cute orbiting sparkles -->
-          <path class="erbium-star-1" d="M104 12 L106.5 18.5 L113 21 L106.5 23.5 L104 30 L101.5 23.5 L95 21 L101.5 18.5 Z" fill="var(--gold, #9a7b4f)" />
-          <path class="erbium-star-2" d="M14 86 L15.8 90.5 L20.5 92.3 L15.8 94.1 L14 98.8 L12.2 94.1 L7.5 92.3 L12.2 90.5 Z" fill="var(--gold, #9a7b4f)" />
-
-          <!-- Rounded Mascot Badge -->
-          <rect x="16" y="16" width="88" height="88" rx="28" fill="url(#erGrad)" />
-          <rect x="20" y="20" width="80" height="80" rx="24" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
-
-          <!-- Atomic Number 68 & Rupee Spark -->
-          <text x="30" y="36" fill="var(--btn-text, #fffdf9)" opacity="0.8" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">68</text>
-          <text x="89" y="36" text-anchor="end" fill="var(--btn-text, #fffdf9)" opacity="0.9" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">₹</text>
-
-          <!-- Erbium Symbol -->
-          <text x="60" y="64" text-anchor="middle" fill="var(--btn-text, #fffdf9)" font-family="Fraunces, Georgia, serif" font-size="33" font-weight="800" letter-spacing="-1">Er</text>
-
-          <!-- Cute Rosy Cheeks -->
-          <ellipse cx="38" cy="81" rx="5.2" ry="3.1" fill="#ff9ebb" opacity="0.58" />
-          <ellipse cx="82" cy="81" rx="5.2" ry="3.1" fill="#ff9ebb" opacity="0.58" />
-
-          <!-- Cute Blinking Eyes -->
-          <g class="erbium-eye">
-            <circle cx="46" cy="76" r="3.4" fill="var(--btn-text, #fffdf9)" />
-            <circle cx="47.2" cy="74.8" r="1.1" fill="var(--gold-deep, #7d623b)" />
-          </g>
-          <g class="erbium-eye">
-            <circle cx="74" cy="76" r="3.4" fill="var(--btn-text, #fffdf9)" />
-            <circle cx="75.2" cy="74.8" r="1.1" fill="var(--gold-deep, #7d623b)" />
-          </g>
-
-          <!-- Cute Happy Smile -->
-          <path d="M54 78.5 Q60 84.5 66 78.5" stroke="var(--btn-text, #fffdf9)" stroke-width="2.6" stroke-linecap="round" fill="none" />
-        </svg>
-      </div>
-
-      <h1 class="intro-title">Erbium</h1>
-      <p class="intro-sub">split bills effortlessly, keep the vibe ✨</p>
-      <div class="intro-loader" aria-hidden="true"><span></span></div>
-    </div>
-
-    <div class="intro-note">
-      <span>crafted with ☕ &amp; ✨ by rookies</span>
-      <strong>Aditya &amp; Priyanshu</strong>
-    </div>
-  </div>
-
-  <div id="bg-layer" aria-hidden="true"></div>
-  <div id="bg-tint" aria-hidden="true"></div>
-
-  <div id="app"><div class="splash">Loading…</div></div>
-  <div id="modal" class="modal hidden"></div>
-  <div id="toast" role="status"></div>
-
-  <!-- Floating Background + Theme Switcher Dock -->
-  <div class="switcher-dock" id="switcher-dock">
-
-    <!-- Aesthetic Background Photo Picker -->
-    <div class="picker-wrap" id="bg-switcher">
-      <button
-        type="button"
-        id="bg-btn"
-        class="picker-btn"
-        aria-haspopup="true"
-        aria-expanded="false"
-        aria-label="Change background picture"
-      >
-        <svg class="bg-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="4"></rect>
-          <path d="M3 15l5-5 4 4 3-3 6 6"></path>
-          <circle cx="9" cy="8.5" r="1.2"></circle>
-        </svg>
-        <span id="bg-btn-label">Sunlit Beige</span>
-        <svg class="picker-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 7.5L10 12.5L15 7.5"></path>
-        </svg>
-      </button>
-
-      <div class="picker-menu" id="bg-menu" role="menu">
-        <div class="picker-menu-head">
-          <span class="picker-menu-title">Wallpapers</span>
-          <span class="picker-menu-badge">Aesthetic</span>
-        </div>
-        <div class="picker-grid">
-          <button type="button" class="picker-opt" data-set-bg="solid">
-            <span class="bg-thumb"></span>
-            <span>Clean Solid</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="beige">
-            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/3284980/pexels-photo-3284980.png?auto=compress&cs=tinysrgb&w=120');"></span>
-            <span>Sunlit Beige</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="studio">
-            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/709767/pexels-photo-709767.png?auto=compress&cs=tinysrgb&w=120');"></span>
-            <span>Minimal Room</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="dawn">
-            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=160&q=60');"></span>
-            <span>Golden Dawn</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="lake">
-            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/458810/pexels-photo-458810.png?auto=compress&cs=tinysrgb&w=120');"></span>
-            <span>Lake Sunset</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="cliffs">
-            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1601823984263-b87b59798b70?auto=format&fit=crop&w=160&q=60');"></span>
-            <span>Sea Cliffs</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="pines">
-            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/746759/pexels-photo-746759.png?auto=compress&cs=tinysrgb&w=120');"></span>
-            <span>Misty Pines</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="autumn">
-            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1465146633011-14f8e0781093?auto=format&fit=crop&w=160&q=60');"></span>
-            <span>Autumn Mood</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="swirl">
-            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/2832397/pexels-photo-2832397.png?auto=compress&cs=tinysrgb&w=120');"></span>
-            <span>Gold Swirl</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="sanctuary">
-            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1528728329032-2972f65dfb3f?auto=format&fit=crop&w=160&q=60');"></span>
-            <span>Sanctuary</span>
-          </button>
-        </div>
-
-        <input type="file" id="bg-file-input" accept="image/*" hidden>
-        <button type="button" id="upload-bg-btn" class="upload-bg-btn">
-          + Upload Your Own Photo
-        </button>
-      </div>
-    </div>
-
-    <!-- Theme Picker -->
-    <div class="picker-wrap" id="theme-switcher">
-      <button
-        type="button"
-        id="theme-btn"
-        class="picker-btn"
-        aria-haspopup="true"
-        aria-expanded="false"
-        aria-label="Change theme"
-      >
-        <span class="theme-btn-dot"></span>
-        <span id="theme-btn-label">Warm Ivory</span>
-        <svg class="picker-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 7.5L10 12.5L15 7.5"></path>
-        </svg>
-      </button>
-
-      <div class="picker-menu" id="theme-menu" role="menu">
-        <div class="picker-menu-head">
-          <span class="picker-menu-title">Appearance</span>
-          <span class="picker-menu-badge">10 Themes</span>
-        </div>
-        <div class="picker-grid">
-          <button type="button" class="picker-opt" data-set-theme="ivory">
-            <span class="swatch" style="--s1:#f6f3ee;--s2:#9a7b4f;"></span>
-            <span>Warm Ivory</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="champagne">
-            <span class="swatch" style="--s1:#f1f2f4;--s2:#a88753;"></span>
-            <span>Champagne</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="sage">
-            <span class="swatch" style="--s1:#f0f4f1;--s2:#4f6f5f;"></span>
-            <span>Sage Linen</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="sandstone">
-            <span class="swatch" style="--s1:#f4efe9;--s2:#8c5e3c;"></span>
-            <span>Sandstone</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="forest">
-            <span class="swatch" style="--s1:#f2f4ef;--s2:#264e3d;"></span>
-            <span>Forest</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="merlot">
-            <span class="swatch" style="--s1:#f7f2f3;--s2:#7d3645;"></span>
-            <span>Merlot</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="nordic">
-            <span class="swatch" style="--s1:#f0f3f7;--s2:#4a6482;"></span>
-            <span>Nordic Mist</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="midnight">
-            <span class="swatch" style="--s1:#101622;--s2:#c8a972;"></span>
-            <span>Midnight</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="espresso">
-            <span class="swatch" style="--s1:#161210;--s2:#c49a6c;"></span>
-            <span>Espresso</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="obsidian">
-            <span class="swatch" style="--s1:#121315;--s2:#d2b47c;"></span>
-            <span>Obsidian</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <script>
-    (() => {
-      const LIGHT_BASE = {
-        "--pos": "#0b8a5f",
-        "--neg": "#cf3f2e",
-        "--pos-bg": "#e3f4ec",
-        "--neg-bg": "#fbe9e6",
-        "--invite-text": "#fffdf9",
-        "--invite-sub": "rgba(31,36,33,0.42)"
-      };
-    })();
-  </script>
-</body>
-</html>
+    html.has-bg-photo[data-bg-mood="soft"] #bg-tint { opacity: 0.42; }
+    html.has-bg-photo[data-bg-mood="soft"] #bg-layer { filter: blur(2px); transform: scale(1.03); }
