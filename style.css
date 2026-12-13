@@ -861,12 +861,37 @@ button.item:active { transform: scale(0.99); }
 .invite .btn.ghost { border-color: rgba(255, 255, 255, 0.55); color: var(--invite-text); background: rgba(255, 255, 255, 0.06); }
 .invite .btn.ghost:hover { border-color: var(--invite-text); background: rgba(255, 255, 255, 0.14); }
 
-/* ---------- group chat ---------- */
+/* ---------- group chat (fixed for laptop + mobile) ---------- */
+#chatScroll {
+  display: block !important;
+  max-height: 380px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 4px;
+}
+
 #chatScroll .item {
+  display: block !important;
+  flex: none !important;
+  height: auto !important;
+  min-height: fit-content !important;
+  overflow: visible !important;
+  margin-bottom: 10px !important;
+  animation: none !important;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: color-mix(in srgb, var(--paper) 65%, var(--card));
   padding: 12px 14px;
+}
+
+#chatScroll .item:last-child {
+  margin-bottom: 0 !important;
+}
+
+#chatScroll .item .txt > div {
+  margin: 6px 0 4px;
+  line-height: 1.45;
+  color: var(--ink);
 }
 
 #messageForm {
@@ -886,8 +911,8 @@ button.item:active { transform: scale(0.99); }
 #messageForm button[type="submit"] {
   flex: 0 0 auto;
   width: auto;
-  min-width: 88px;
-  padding: 13px 20px;
+  min-width: 84px;
+  padding: 13px 18px;
 }
 
 /* ---------- floating action button ---------- */
@@ -1072,6 +1097,23 @@ html.has-bg-photo .ticket {
 }
 html.has-bg-photo .tabs {
   background: color-mix(in srgb, var(--card) 78%, transparent);
+}
+
+/* ---------- mobile adjustments ---------- */
+@media (max-width: 480px) {
+  .tabs {
+    gap: 4px;
+    padding: 4px;
+  }
+  .tabs button {
+    padding: 9px 6px;
+    font-size: 0.8rem;
+  }
+  .tabs i {
+    padding: 1px 5px;
+    margin-left: 3px;
+    font-size: 0.64rem;
+  }
 }
 
 /* ---------- desktop layout ---------- */
