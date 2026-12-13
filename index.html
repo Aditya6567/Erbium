@@ -344,10 +344,11 @@
     html.has-bg-photo .list,
     html.has-bg-photo .ticket,
     html.has-bg-photo .sheet,
-    html.has-bg-photo .group-spend-strip {
-      background: color-mix(in srgb, var(--card, #fffdf9) 86%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+    html.has-bg-photo .group-spend-strip,
+    html.has-bg-photo .calc-card {
+      background: color-mix(in srgb, var(--card, #fffdf9) 88%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
     }
 
     /* ===== CUSTOMISABLE UI CARD STYLES (Soft / Glass / Crisp) ===== */
@@ -355,8 +356,9 @@
     html[data-ui-style="glass"] .list,
     html[data-ui-style="glass"] .ticket,
     html[data-ui-style="glass"] .sheet,
-    html[data-ui-style="glass"] .group-spend-strip {
-      background: color-mix(in srgb, var(--card, #fffdf9) 74%, transparent) !important;
+    html[data-ui-style="glass"] .group-spend-strip,
+    html[data-ui-style="glass"] .calc-card {
+      background: color-mix(in srgb, var(--card, #fffdf9) 76%, transparent) !important;
       backdrop-filter: blur(22px) saturate(1.28);
       -webkit-backdrop-filter: blur(22px) saturate(1.28);
       border-color: color-mix(in srgb, var(--gold, #9a7b4f) 30%, var(--line, rgba(0, 0, 0, 0.12)));
@@ -369,7 +371,8 @@
     html[data-ui-style="crisp"] .budget-card,
     html[data-ui-style="crisp"] .budget-empty,
     html[data-ui-style="crisp"] .group-spend-strip,
-    html[data-ui-style="crisp"] .profile-preview {
+    html[data-ui-style="crisp"] .profile-preview,
+    html[data-ui-style="crisp"] .calc-card {
       border-radius: 12px;
     }
 
@@ -382,11 +385,12 @@
     html[data-ui-style="crisp"] select,
     html[data-ui-style="crisp"] .tabs button,
     html[data-ui-style="crisp"] .split-row,
-    html[data-ui-style="crisp"] .emoji-opt {
+    html[data-ui-style="crisp"] .emoji-opt,
+    html[data-ui-style="crisp"] .calc-key {
       border-radius: 10px;
     }
 
-    /* ===== FLOATING SWITCHER DOCK (SOUND + WALLPAPER + THEME) ===== */
+    /* ===== FLOATING SWITCHER DOCK (CALC + SOUND + WALLPAPER + THEME) ===== */
     .switcher-dock {
       position: fixed;
       top: max(14px, env(safe-area-inset-top));
@@ -394,7 +398,7 @@
       z-index: 99999;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
     }
 
@@ -407,14 +411,14 @@
       overflow: hidden;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 12px 8px 10px;
+      gap: 6px;
+      padding: 8px 11px 8px 9px;
       border-radius: 999px;
       border: 1.5px solid var(--gold, #9a7b4f);
       background: color-mix(in srgb, var(--card, #fffdf9) 88%, transparent);
       color: var(--ink, #1f2421);
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.01em;
       cursor: pointer;
@@ -429,6 +433,7 @@
       height: 35px;
       padding: 0;
       justify-content: center;
+      font-size: 0.92rem;
     }
 
     .picker-btn.is-muted {
@@ -445,12 +450,13 @@
     }
 
     .theme-btn-dot {
-      width: 17px;
-      height: 17px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--paper, #f6f3ee) 48%, var(--gold, #9a7b4f) 52%);
       border: 1.5px solid var(--line, rgba(0, 0, 0, 0.18));
       transition: transform 0.35s ease;
+      flex-shrink: 0;
     }
 
     .picker-wrap.is-open .theme-btn-dot {
@@ -458,17 +464,18 @@
     }
 
     .bg-btn-icon {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       color: var(--gold, #9a7b4f);
       flex-shrink: 0;
     }
 
     .picker-chevron {
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       opacity: 0.7;
       transition: transform 0.25s ease;
+      flex-shrink: 0;
     }
 
     .picker-wrap.is-open .picker-chevron {
@@ -656,19 +663,335 @@
       transform: scale(0.97);
     }
 
+    /* ===== INLINE AMOUNT CALCULATOR CONTROLS ===== */
+    .amt-calc-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .amt-calc-wrap input {
+      padding-right: 48px !important;
+      font-family: var(--font-mono, "JetBrains Mono", monospace);
+    }
+
+    .amt-calc-trigger {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 16%, var(--card, #fffdf9));
+      color: var(--ink, #1f2421);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .amt-calc-trigger:hover {
+      border-color: var(--gold, #9a7b4f);
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 26%, var(--card, #fffdf9));
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .amt-calc-trigger:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+
+    .calc-inline-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 7px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 13%, var(--card, #fffdf9));
+      border: 1px solid color-mix(in srgb, var(--gold, #9a7b4f) 34%, transparent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink, #1f2421);
+    }
+
+    .calc-inline-preview.is-visible {
+      display: flex;
+    }
+
+    .calc-inline-preview .val {
+      font-family: var(--font-mono, "JetBrains Mono", monospace);
+      color: var(--pos, #0b8a5f);
+    }
+
+    .calc-inline-apply {
+      border: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold, #9a7b4f);
+      color: var(--btn-text, #fffdf9);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ===== BUILT-IN MINI CALCULATOR MODAL ===== */
+    #calc-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100005;
+      background: rgba(0, 0, 0, 0.54);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    #calc-modal.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .calc-card {
+      width: 100%;
+      max-width: 368px;
+      border-radius: 26px;
+      padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+      background: var(--card, #fffdf9);
+      color: var(--ink, #1f2421);
+      border: 1px solid color-mix(in srgb, var(--gold, #9a7b4f) 32%, var(--line, rgba(0, 0, 0, 0.14)));
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.36);
+      transform: translateY(34px) scale(0.96);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #calc-modal.is-open .calc-card {
+      transform: translateY(0) scale(1);
+    }
+
+    @media (min-width: 640px) {
+      #calc-modal {
+        align-items: center;
+      }
+    }
+
+    .calc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .calc-head-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .calc-close {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line, rgba(0, 0, 0, 0.14));
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted, #666c68);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .calc-close:hover {
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 16%, transparent);
+      color: var(--ink, #1f2421);
+      transform: rotate(90deg);
+    }
+
+    .calc-screen {
+      padding: 14px 15px 12px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--paper, #f6f3ee) 82%, var(--ink, #1f2421) 4%);
+      border: 1px solid var(--line, rgba(0, 0, 0, 0.1));
+      text-align: right;
+      margin-bottom: 10px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .calc-expr {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85rem;
+      color: var(--muted, #666c68);
+      min-height: 1.25em;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .calc-expr::-webkit-scrollbar { display: none; }
+
+    .calc-result {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink, #1f2421);
+      line-height: 1.15;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .calc-result::-webkit-scrollbar { display: none; }
+
+    .calc-quicks {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .calc-quicks::-webkit-scrollbar { display: none; }
+
+    .calc-quick {
+      position: relative;
+      overflow: hidden;
+      flex: 1 0 auto;
+      border: 1px solid var(--line, rgba(0, 0, 0, 0.14));
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 10%, var(--card, #fffdf9));
+      color: var(--ink, #1f2421);
+      border-radius: 999px;
+      padding: 6px 9px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .calc-quick:hover {
+      border-color: var(--gold, #9a7b4f);
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 20%, var(--card, #fffdf9));
+      transform: translateY(-1px);
+    }
+
+    .calc-quick:active { transform: scale(0.94); }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .calc-key {
+      position: relative;
+      overflow: hidden;
+      height: 50px;
+      border-radius: 14px;
+      border: 1px solid var(--line, rgba(0, 0, 0, 0.1));
+      background: color-mix(in srgb, var(--paper, #f6f3ee) 68%, var(--card, #fffdf9));
+      color: var(--ink, #1f2421);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .calc-key:hover {
+      border-color: color-mix(in srgb, var(--gold, #9a7b4f) 55%, var(--line, rgba(0, 0, 0, 0.1)));
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 10%, var(--card, #fffdf9));
+    }
+
+    .calc-key:active {
+      transform: scale(0.92);
+    }
+
+    .calc-key.op {
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 17%, var(--card, #fffdf9));
+      color: var(--gold-deep, #7d623b);
+      font-size: 1.2rem;
+    }
+
+    [data-theme="midnight"] .calc-key.op,
+    [data-theme="espresso"] .calc-key.op,
+    [data-theme="obsidian"] .calc-key.op {
+      color: var(--gold, #d2b47c);
+    }
+
+    .calc-key.clr {
+      color: var(--neg, #cf3f2e);
+      background: var(--neg-bg, #fbe9e6);
+      border-color: color-mix(in srgb, var(--neg, #cf3f2e) 22%, transparent);
+    }
+
+    .calc-key.eq {
+      background: linear-gradient(135deg, var(--gold, #9a7b4f), var(--gold-deep, #7d623b));
+      color: var(--btn-text, #fffdf9);
+      border-color: transparent;
+      font-size: 1.28rem;
+      box-shadow: 0 8px 18px color-mix(in srgb, var(--gold, #9a7b4f) 34%, transparent);
+    }
+
+    .calc-footer {
+      margin-top: 11px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .calc-footer .btn {
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
     @media (max-width: 420px) {
+      .switcher-dock {
+        right: 10px;
+        gap: 5px;
+      }
       .picker-btn {
-        padding: 7px 9px 7px 8px;
-        font-size: 0.74rem;
+        padding: 7px 8px 7px 7px;
+        font-size: 0.72rem;
+      }
+      #bg-btn-label,
+      #theme-btn-label {
+        max-width: 74px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .picker-btn.icon-only {
-        width: 32px;
-        height: 32px;
+        width: 31px;
+        height: 31px;
+        font-size: 0.85rem;
       }
       .picker-menu {
         position: fixed;
         top: calc(max(14px, env(safe-area-inset-top)) + 44px);
-        right: 14px;
+        right: 12px;
       }
     }
   </style>
@@ -750,8 +1073,73 @@
   <div id="modal" class="modal hidden"></div>
   <div id="toast" role="status"></div>
 
-  <!-- Floating Sound + Background + Theme Switcher Dock -->
+  <!-- Built-in Mini Calculator Modal -->
+  <div id="calc-modal" role="dialog" aria-modal="true" aria-label="Mini Calculator">
+    <div class="calc-card">
+      <div class="calc-head">
+        <span class="calc-head-title">🧮 Mini Calculator</span>
+        <button type="button" id="calc-close" class="calc-close" aria-label="Close calculator">✕</button>
+      </div>
+
+      <div class="calc-screen">
+        <div id="calc-expr" class="calc-expr">0</div>
+        <div id="calc-result" class="calc-result">₹0</div>
+      </div>
+
+      <div class="calc-quicks" aria-label="Quick bill shortcuts">
+        <button type="button" class="calc-quick" data-calc-quick="gst5">+5% GST</button>
+        <button type="button" class="calc-quick" data-calc-quick="gst18">+18% GST</button>
+        <button type="button" class="calc-quick" data-calc-quick="div2">÷2</button>
+        <button type="button" class="calc-quick" data-calc-quick="div3">÷3</button>
+        <button type="button" class="calc-quick" data-calc-quick="div4">÷4</button>
+      </div>
+
+      <div class="calc-grid">
+        <button type="button" class="calc-key clr" data-calc="C">C</button>
+        <button type="button" class="calc-key op" data-calc="BACK" aria-label="Backspace">⌫</button>
+        <button type="button" class="calc-key op" data-calc="PAREN">( )</button>
+        <button type="button" class="calc-key op" data-calc="÷">÷</button>
+
+        <button type="button" class="calc-key" data-calc="7">7</button>
+        <button type="button" class="calc-key" data-calc="8">8</button>
+        <button type="button" class="calc-key" data-calc="9">9</button>
+        <button type="button" class="calc-key op" data-calc="×">×</button>
+
+        <button type="button" class="calc-key" data-calc="4">4</button>
+        <button type="button" class="calc-key" data-calc="5">5</button>
+        <button type="button" class="calc-key" data-calc="6">6</button>
+        <button type="button" class="calc-key op" data-calc="-">−</button>
+
+        <button type="button" class="calc-key" data-calc="1">1</button>
+        <button type="button" class="calc-key" data-calc="2">2</button>
+        <button type="button" class="calc-key" data-calc="3">3</button>
+        <button type="button" class="calc-key op" data-calc="+">+</button>
+
+        <button type="button" class="calc-key" data-calc="00">00</button>
+        <button type="button" class="calc-key" data-calc="0">0</button>
+        <button type="button" class="calc-key" data-calc=".">.</button>
+        <button type="button" class="calc-key eq" data-calc="=">=</button>
+      </div>
+
+      <div class="calc-footer">
+        <button type="button" id="calc-action-btn" class="btn primary">Copy ₹0</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Calculator + Sound + Background + Theme Switcher Dock -->
   <div class="switcher-dock" id="switcher-dock">
+
+    <!-- Mini Calculator Launch Button -->
+    <button
+      type="button"
+      id="calc-open-btn"
+      class="picker-btn icon-only"
+      aria-label="Open Mini Calculator"
+      title="Mini Calculator"
+    >
+      <span aria-hidden="true">🧮</span>
+    </button>
 
     <!-- Subtle Micro-Sound Toggle -->
     <button
@@ -993,6 +1381,7 @@
       const dock = document.getElementById("switcher-dock");
       const bgLayer = document.getElementById("bg-layer");
       const modalEl = document.getElementById("modal");
+      const calcModalEl = document.getElementById("calc-modal");
 
       const themeWrap = document.getElementById("theme-switcher");
       const themeBtn = document.getElementById("theme-btn");
@@ -1197,6 +1586,10 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeAll();
+          if (calcModalEl && calcModalEl.classList.contains("is-open")) {
+            calcModalEl.classList.remove("is-open");
+            return;
+          }
           if (modalEl && !modalEl.classList.contains("hidden")) {
             modalEl.classList.add("hidden");
             modalEl.innerHTML = "";
@@ -1241,6 +1634,349 @@
   </script>
 
   <script type="module" src="app.js?v=10"></script>
+
+  <!-- Built-in Mini Calculator + Inline Expense Expression Engine -->
+  <script>
+    (() => {
+      /* Safe Recursive-Descent Math Parser (no eval) */
+      function evalMath(raw) {
+        const s = String(raw || "")
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/")
+          .replace(/−/g, "-")
+          .replace(/,/g, "")
+          .replace(/\s+/g, "");
+        if (!s || !/^[0-9+\-*/().]+$/.test(s)) return NaN;
+
+        let i = 0;
+        function parseExpr() {
+          let val = parseTerm();
+          while (i < s.length && (s[i] === "+" || s[i] === "-")) {
+            const op = s[i++];
+            const rhs = parseTerm();
+            val = op === "+" ? val + rhs : val - rhs;
+          }
+          return val;
+        }
+        function parseTerm() {
+          let val = parseFactor();
+          while (i < s.length && (s[i] === "*" || s[i] === "/")) {
+            const op = s[i++];
+            const rhs = parseFactor();
+            if (op === "/") {
+              if (rhs === 0) return NaN;
+              val /= rhs;
+            } else {
+              val *= rhs;
+            }
+          }
+          return val;
+        }
+        function parseFactor() {
+          if (s[i] === "+") { i++; return parseFactor(); }
+          if (s[i] === "-") { i++; return -parseFactor(); }
+          if (s[i] === "(") {
+            i++;
+            const val = parseExpr();
+            if (s[i] !== ")") return NaN;
+            i++;
+            return val;
+          }
+          const start = i;
+          let dot = false;
+          while (i < s.length && ((s[i] >= "0" && s[i] <= "9") || (s[i] === "." && !dot))) {
+            if (s[i] === ".") dot = true;
+            i++;
+          }
+          if (i === start || (i === start + 1 && s[start] === ".")) return NaN;
+          return parseFloat(s.slice(start, i));
+        }
+
+        const out = parseExpr();
+        return i === s.length && Number.isFinite(out) ? out : NaN;
+      }
+
+      function cleanNum(n) {
+        const rounded = Math.round(n * 100) / 100;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0$/, "");
+      }
+
+      function fmtINR(n) {
+        if (!Number.isFinite(n)) return "₹0";
+        const sign = n < 0 ? "-" : "";
+        const abs = Math.abs(Math.round(n * 100) / 100);
+        const hasDec = !Number.isInteger(abs);
+        return sign + "₹" + abs.toLocaleString("en-IN", {
+          minimumFractionDigits: hasDec ? 2 : 0,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.className = "show";
+        clearTimeout(t._calcTimer);
+        t._calcTimer = setTimeout(() => { t.className = ""; }, 2200);
+      }
+
+      const calcModal = document.getElementById("calc-modal");
+      const calcOpenBtn = document.getElementById("calc-open-btn");
+      const calcCloseBtn = document.getElementById("calc-close");
+      const calcExprEl = document.getElementById("calc-expr");
+      const calcResEl = document.getElementById("calc-result");
+      const calcActionBtn = document.getElementById("calc-action-btn");
+      const modalEl = document.getElementById("modal");
+
+      let expr = "";
+      let activeTargetInput = null;
+
+      function getCurrentTarget() {
+        if (activeTargetInput && document.body.contains(activeTargetInput)) return activeTargetInput;
+        return document.querySelector("#modal #ea, #modal #pa, #modal #bm");
+      }
+
+      function getEvaluatedValue() {
+        if (!expr) return 0;
+        let v = evalMath(expr);
+        if (Number.isNaN(v)) {
+          const trimmed = expr.replace(/[+\-×÷*/.(]+$/, "");
+          v = trimmed ? evalMath(trimmed) : 0;
+        }
+        return Number.isFinite(v) ? v : 0;
+      }
+
+      function syncCalc() {
+        const val = getEvaluatedValue();
+        calcExprEl.textContent = expr || "0";
+        calcResEl.textContent = fmtINR(val);
+        const target = getCurrentTarget();
+        calcActionBtn.textContent = target
+          ? `Use ${fmtINR(val)} in Expense`
+          : `Copy ${fmtINR(val)}`;
+      }
+
+      function openCalc(targetInput = null) {
+        activeTargetInput = targetInput || document.querySelector("#modal #ea, #modal #pa, #modal #bm");
+        if (activeTargetInput && activeTargetInput.value.trim()) {
+          expr = activeTargetInput.value.trim().replace(/\*/g, "×").replace(/\//g, "÷");
+        } else if (!expr) {
+          expr = "";
+        }
+        syncCalc();
+        calcModal.classList.add("is-open");
+      }
+
+      function closeCalc() {
+        calcModal.classList.remove("is-open");
+        activeTargetInput = null;
+      }
+
+      function pressKey(key) {
+        const ops = ["+", "-", "×", "÷"];
+        if (key === "C") {
+          expr = "";
+        } else if (key === "BACK") {
+          expr = expr.slice(0, -1);
+        } else if (key === "PAREN") {
+          const opens = (expr.match(/\(/g) || []).length;
+          const closes = (expr.match(/\)/g) || []).length;
+          const last = expr.slice(-1);
+          if (opens > closes && /[0-9)]/.test(last)) expr += ")";
+          else if (/[0-9)]/.test(last)) expr += "×(";
+          else expr += "(";
+        } else if (key === "=") {
+          const val = evalMath(expr);
+          if (Number.isFinite(val)) expr = cleanNum(val);
+        } else if (ops.includes(key)) {
+          if (!expr) {
+            if (key === "-") expr = "-";
+          } else if (ops.includes(expr.slice(-1))) {
+            expr = expr.slice(0, -1) + key;
+          } else {
+            expr += key;
+          }
+        } else if (key === ".") {
+          const seg = expr.split(/[+\-×÷()]/).pop();
+          if (!seg.includes(".")) expr += seg ? "." : "0.";
+        } else {
+          if (expr === "0" && key !== "00") expr = key;
+          else if (expr === "0" && key === "00") expr = "0";
+          else expr += key;
+        }
+        syncCalc();
+      }
+
+      function applyQuick(type) {
+        const val = getEvaluatedValue();
+        if (!(val > 0)) return;
+        let next = val;
+        if (type === "gst5") next = val * 1.05;
+        else if (type === "gst18") next = val * 1.18;
+        else if (type === "div2") next = val / 2;
+        else if (type === "div3") next = val / 3;
+        else if (type === "div4") next = val / 4;
+        expr = cleanNum(next);
+        syncCalc();
+      }
+
+      calcOpenBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openCalc();
+      });
+
+      calcCloseBtn.addEventListener("click", closeCalc);
+      calcModal.addEventListener("click", (e) => {
+        if (e.target === calcModal) closeCalc();
+      });
+
+      calcModal.querySelectorAll("[data-calc]").forEach((btn) => {
+        btn.addEventListener("click", () => pressKey(btn.dataset.calc));
+      });
+
+      calcModal.querySelectorAll("[data-calc-quick]").forEach((btn) => {
+        btn.addEventListener("click", () => applyQuick(btn.dataset.calcQuick));
+      });
+
+      calcActionBtn.addEventListener("click", async () => {
+        const val = getEvaluatedValue();
+        const target = getCurrentTarget();
+        if (target) {
+          const finalVal = val > 0 ? cleanNum(val) : "";
+          target.value = finalVal;
+          target.dispatchEvent(new Event("input", { bubbles: true }));
+          closeCalc();
+          target.focus();
+          return;
+        }
+        const text = cleanNum(val);
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`Copied ${fmtINR(val)}`);
+        } catch {
+          showToast(`Result: ${fmtINR(val)}`);
+        }
+        closeCalc();
+      });
+
+      /* Laptop Keyboard Support when Calculator is Open */
+      document.addEventListener("keydown", (e) => {
+        if (!calcModal.classList.contains("is-open")) return;
+        if (e.key >= "0" && e.key <= "9") { e.preventDefault(); pressKey(e.key); }
+        else if (e.key === ".") { e.preventDefault(); pressKey("."); }
+        else if (e.key === "+") { e.preventDefault(); pressKey("+"); }
+        else if (e.key === "-") { e.preventDefault(); pressKey("-"); }
+        else if (e.key === "*") { e.preventDefault(); pressKey("×"); }
+        else if (e.key === "/") { e.preventDefault(); pressKey("÷"); }
+        else if (e.key === "(" || e.key === ")") { e.preventDefault(); expr += e.key; syncCalc(); }
+        else if (e.key === "Backspace") { e.preventDefault(); pressKey("BACK"); }
+        else if (e.key === "Enter" || e.key === "=") { e.preventDefault(); pressKey("="); }
+        else if (e.key.toLowerCase() === "c") { e.preventDefault(); pressKey("C"); }
+      });
+
+      /* Upgrade Amount Inputs inside #modal with Inline Expression Math + 🧮 Button */
+      function hasMathOps(str) {
+        return /[+\-*/×÷()]/.test(String(str || "").trim().replace(/^-/, ""));
+      }
+
+      function applyInlineExpr(inp, previewEl) {
+        if (!hasMathOps(inp.value)) return;
+        const val = evalMath(inp.value);
+        if (Number.isFinite(val) && val > 0) {
+          inp.value = cleanNum(val);
+          if (previewEl) previewEl.classList.remove("is-visible");
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      }
+
+      function enhanceAmountInputs() {
+        const targets = modalEl.querySelectorAll("#ea, #pa, #bm");
+        targets.forEach((inp) => {
+          if (inp.dataset.calcReady) return;
+          inp.dataset.calcReady = "1";
+          inp.type = "text";
+          inp.setAttribute("inputmode", "text");
+          if (inp.id !== "bm") inp.placeholder = "0.00 or 450+180";
+
+          const wrap = document.createElement("div");
+          wrap.className = "amt-calc-wrap";
+          inp.parentNode.insertBefore(wrap, inp);
+          wrap.appendChild(inp);
+
+          const trigger = document.createElement("button");
+          trigger.type = "button";
+          trigger.className = "amt-calc-trigger";
+          trigger.title = "Open Mini Calculator";
+          trigger.setAttribute("aria-label", "Open Mini Calculator");
+          trigger.textContent = "🧮";
+          trigger.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openCalc(inp);
+          });
+          wrap.appendChild(trigger);
+
+          const preview = document.createElement("div");
+          preview.className = "calc-inline-preview";
+          preview.innerHTML = `<span>Calculated: <span class="val"></span></span><button type="button" class="calc-inline-apply">Apply</button>`;
+          wrap.insertAdjacentElement("afterend", preview);
+
+          const valSpan = preview.querySelector(".val");
+          const applyBtn = preview.querySelector(".calc-inline-apply");
+
+          applyBtn.addEventListener("mousedown", (e) => e.preventDefault());
+          applyBtn.addEventListener("click", () => applyInlineExpr(inp, preview));
+
+          inp.addEventListener("input", () => {
+            if (hasMathOps(inp.value)) {
+              const v = evalMath(inp.value);
+              if (Number.isFinite(v) && v > 0) {
+                valSpan.textContent = fmtINR(v);
+                preview.classList.add("is-visible");
+                return;
+              }
+            }
+            preview.classList.remove("is-visible");
+          });
+
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && hasMathOps(inp.value)) {
+              e.preventDefault();
+              applyInlineExpr(inp, preview);
+            }
+          });
+
+          inp.addEventListener("blur", () => {
+            applyInlineExpr(inp, preview);
+          });
+        });
+      }
+
+      if (modalEl) {
+        new MutationObserver(enhanceAmountInputs).observe(modalEl, { childList: true, subtree: true });
+      }
+
+      /* Ensure pending expressions auto-evaluate before app.js handles submit or Fill equally */
+      document.addEventListener("submit", (e) => {
+        const amtInp = e.target && e.target.querySelector && e.target.querySelector("#ea, #pa, #bm");
+        if (amtInp && hasMathOps(amtInp.value)) {
+          const val = evalMath(amtInp.value);
+          if (Number.isFinite(val) && val > 0) amtInp.value = cleanNum(val);
+        }
+      }, true);
+
+      document.addEventListener("click", (e) => {
+        if (e.target && e.target.closest && e.target.closest('[data-act="fillSplit"]')) {
+          const amtInp = document.querySelector("#modal #ea");
+          if (amtInp && hasMathOps(amtInp.value)) {
+            const val = evalMath(amtInp.value);
+            if (Number.isFinite(val) && val > 0) amtInp.value = cleanNum(val);
+          }
+        }
+      }, true);
+    })();
+  </script>
 
   <!-- Final Touch: Scroll Hairline, Spotlight, Micro-Sounds, Ripples, Sparkles & ₹ Count-Up -->
   <script>
@@ -1347,7 +2083,7 @@
 
       /* 4. Tap Ripple + Soft Tick on Interactive Elements */
       document.addEventListener("pointerdown", (e) => {
-        const target = e.target.closest(".btn, .fab, button.item, .picker-btn, .settle-btn, .cat-pill");
+        const target = e.target.closest(".btn, .fab, button.item, .picker-btn, .settle-btn, .cat-pill, .calc-key, .calc-quick, .amt-calc-trigger");
         if (!target || target.disabled) return;
         if (target.id !== "sound-btn") playTick();
         const rect = target.getBoundingClientRect();
