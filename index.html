@@ -10,25 +10,38 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=2">
   <style>
-    /* Cool Glassmorphic Theme Switcher (Overrides older button styles) */
-    .theme-switcher {
+    body {
+      min-height: 100vh;
+      background-attachment: fixed;
+    }
+
+    /* ===== FLOATING SWITCHER DOCK (THEME + BACKGROUND) ===== */
+    .switcher-dock {
       position: fixed;
       top: max(14px, env(safe-area-inset-top));
       right: 14px;
       z-index: 99999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
     }
 
-    .theme-btn {
+    .picker-wrap {
+      position: relative;
+    }
+
+    .picker-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 14px 8px 10px;
+      gap: 7px;
+      padding: 8px 12px 8px 10px;
       border-radius: 999px;
       border: 1.5px solid var(--gold, #9a7b4f);
       background: var(--card, #fffdf9);
       color: var(--ink, #1f2421);
-      font-size: 0.82rem;
+      font-family: inherit;
+      font-size: 0.8rem;
       font-weight: 700;
       letter-spacing: 0.01em;
       cursor: pointer;
@@ -38,45 +51,52 @@
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
-    .theme-btn:hover {
+    .picker-btn:hover {
       transform: translateY(-2px);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
     }
 
-    .theme-btn:active {
+    .picker-btn:active {
       transform: scale(0.95);
     }
 
     .theme-btn-dot {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--paper, #f6f3ee) 48%, var(--gold, #9a7b4f) 52%);
       border: 1.5px solid var(--line, rgba(0, 0, 0, 0.18));
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
       transition: transform 0.35s ease;
     }
 
-    .theme-switcher.is-open .theme-btn-dot {
+    .picker-wrap.is-open .theme-btn-dot {
       transform: rotate(180deg);
     }
 
-    .theme-btn-chevron {
-      width: 14px;
-      height: 14px;
+    .bg-btn-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--gold, #9a7b4f);
+      flex-shrink: 0;
+    }
+
+    .picker-chevron {
+      width: 13px;
+      height: 13px;
       opacity: 0.7;
       transition: transform 0.25s ease;
     }
 
-    .theme-switcher.is-open .theme-btn-chevron {
+    .picker-wrap.is-open .picker-chevron {
       transform: rotate(180deg);
     }
 
-    .theme-menu {
+    /* Popover Menu */
+    .picker-menu {
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
-      width: 276px;
+      width: 280px;
       max-width: calc(100vw - 28px);
       padding: 14px;
       border-radius: 20px;
@@ -92,14 +112,14 @@
       transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s;
     }
 
-    .theme-switcher.is-open .theme-menu {
+    .picker-wrap.is-open .picker-menu {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
       transform: translateY(0) scale(1);
     }
 
-    .theme-menu-head {
+    .picker-menu-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -107,7 +127,7 @@
       padding: 0 2px;
     }
 
-    .theme-menu-title {
+    .picker-menu-title {
       font-size: 0.72rem;
       font-weight: 800;
       text-transform: uppercase;
@@ -115,7 +135,7 @@
       color: var(--muted, #666c68);
     }
 
-    .theme-menu-badge {
+    .picker-menu-badge {
       font-size: 0.7rem;
       font-weight: 700;
       padding: 2px 8px;
@@ -124,13 +144,13 @@
       color: var(--gold, #9a7b4f);
     }
 
-    .theme-grid {
+    .picker-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
     }
 
-    .theme-opt {
+    .picker-opt {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -141,25 +161,25 @@
       background: transparent;
       color: var(--ink, #1f2421);
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
 
-    .theme-opt:hover {
+    .picker-opt:hover {
       background: rgba(128, 128, 128, 0.1);
       transform: translateY(-1px);
     }
 
-    .theme-opt.is-active {
+    .picker-opt.is-active {
       border-color: var(--gold, #9a7b4f);
       background: rgba(128, 128, 128, 0.12);
       font-weight: 700;
     }
 
-    .theme-opt.is-active::after {
+    .picker-opt.is-active::after {
       content: "✓";
       margin-left: auto;
       font-size: 0.75rem;
@@ -176,6 +196,27 @@
       border: 1.5px solid rgba(128, 128, 128, 0.35);
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
     }
+
+    .bg-swatch {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      background-color: var(--paper, #f6f3ee);
+      border: 1.5px solid var(--line, rgba(0, 0, 0, 0.2));
+    }
+
+    @media (max-width: 420px) {
+      .picker-btn {
+        padding: 7px 10px 7px 8px;
+        font-size: 0.75rem;
+      }
+      .picker-menu {
+        position: fixed;
+        top: calc(max(14px, env(safe-area-inset-top)) + 44px);
+        right: 14px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -183,71 +224,147 @@
   <div id="modal" class="modal hidden"></div>
   <div id="toast" role="status"></div>
 
-  <!-- Floating Cool Theme Switcher -->
-  <div class="theme-switcher" id="theme-switcher">
-    <button
-      type="button"
-      id="theme-btn"
-      class="theme-btn"
-      aria-haspopup="true"
-      aria-expanded="false"
-      aria-label="Change theme"
-    >
-      <span class="theme-btn-dot"></span>
-      <span id="theme-btn-label">Warm Ivory</span>
-      <svg class="theme-btn-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 7.5L10 12.5L15 7.5"></path>
-      </svg>
-    </button>
+  <!-- Floating Theme + Background Switcher Dock -->
+  <div class="switcher-dock" id="switcher-dock">
 
-    <div class="theme-menu" id="theme-menu" role="menu">
-      <div class="theme-menu-head">
-        <span class="theme-menu-title">Appearance</span>
-        <span class="theme-menu-badge">10 Themes</span>
-      </div>
-      <div class="theme-grid">
-        <button type="button" class="theme-opt" data-set-theme="ivory">
-          <span class="swatch" style="--s1:#f6f3ee;--s2:#9a7b4f;"></span>
-          <span>Warm Ivory</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="champagne">
-          <span class="swatch" style="--s1:#f1f2f4;--s2:#a88753;"></span>
-          <span>Champagne</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="sage">
-          <span class="swatch" style="--s1:#f0f4f1;--s2:#4f6f5f;"></span>
-          <span>Sage Linen</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="sandstone">
-          <span class="swatch" style="--s1:#f4efe9;--s2:#8c5e3c;"></span>
-          <span>Sandstone</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="forest">
-          <span class="swatch" style="--s1:#f2f4ef;--s2:#264e3d;"></span>
-          <span>Forest</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="merlot">
-          <span class="swatch" style="--s1:#f7f2f3;--s2:#7d3645;"></span>
-          <span>Merlot</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="nordic">
-          <span class="swatch" style="--s1:#f0f3f7;--s2:#4a6482;"></span>
-          <span>Nordic Mist</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="midnight">
-          <span class="swatch" style="--s1:#101622;--s2:#c8a972;"></span>
-          <span>Midnight</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="espresso">
-          <span class="swatch" style="--s1:#161210;--s2:#c49a6c;"></span>
-          <span>Espresso</span>
-        </button>
-        <button type="button" class="theme-opt" data-set-theme="obsidian">
-          <span class="swatch" style="--s1:#121315;--s2:#d2b47c;"></span>
-          <span>Obsidian</span>
-        </button>
+    <!-- Background Picker -->
+    <div class="picker-wrap" id="bg-switcher">
+      <button
+        type="button"
+        id="bg-btn"
+        class="picker-btn"
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-label="Change background"
+      >
+        <svg class="bg-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+          <path d="M3 15l5-5 4 4 3-3 6 6"></path>
+          <circle cx="9" cy="8.5" r="1.2"></circle>
+        </svg>
+        <span id="bg-btn-label">Clean</span>
+        <svg class="picker-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 7.5L10 12.5L15 7.5"></path>
+        </svg>
+      </button>
+
+      <div class="picker-menu" id="bg-menu" role="menu">
+        <div class="picker-menu-head">
+          <span class="picker-menu-title">Background</span>
+          <span class="picker-menu-badge">10 Styles</span>
+        </div>
+        <div class="picker-grid">
+          <button type="button" class="picker-opt" data-set-bg="solid">
+            <span class="bg-swatch"></span>
+            <span>Clean Solid</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-bg="glow">
+            <span class="bg-swatch" style="background-image:radial-gradient(circle at 50% 0%, var(--gold) 0%, transparent 80%);"></span>
+            <span>Soft Glow</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-bg="aurora">
+            <span class="bg-swatch" style="background-image:radial-gradient(at 0% 0%, var(--gold) 0%, transparent 65%), radial-gradient(at 100% 100%, var(--gold) 0%, transparent 65%);"></span>
+            <span>Aurora Silk</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-bg="dots">
+            <span class="bg-swatch" style="background-image:radial-gradient(var(--ink) 1px, transparent 1px);background-size:6px 6px;"></span>
+            <span>Fine Dots</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-bg="ledger">
+            <span class="bg-swatch" style="background-image:linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);background-size:6px 6px;"></span>
+            <span>Ledger Grid</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-bg="pinstripe">
+            <span class="bg-swatch" style="background-image:repeating-linear-gradient(-45deg, var(--line) 0 1.5px, transparent 1.5px 5px);"></span>
+            <span>Silk Stripe</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-bg="linen">
+            <span class="bg-swatch" style="background-image:repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 4px);"></span>
+            <span>Linen Weave</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-bg="rings">
+            <span class="bg-swatch" style="background-image:repeating-radial-gradient(circle at 100% 0%, transparent 0 4px, var(--gold) 4px 5px);"></span>
+            <span>Arch Rings</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-bg="horizon">
+            <span class="bg-swatch" style="background-image:linear-gradient(180deg, var(--gold) 0%, transparent 65%, var(--line) 100%);"></span>
+            <span>Horizon</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-bg="diamonds">
+            <span class="bg-swatch" style="background-image:repeating-linear-gradient(45deg, var(--line) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 6px);"></span>
+            <span>Diamond Tile</span>
+          </button>
+        </div>
       </div>
     </div>
+
+    <!-- Theme Picker -->
+    <div class="picker-wrap" id="theme-switcher">
+      <button
+        type="button"
+        id="theme-btn"
+        class="picker-btn"
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-label="Change theme"
+      >
+        <span class="theme-btn-dot"></span>
+        <span id="theme-btn-label">Warm Ivory</span>
+        <svg class="picker-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 7.5L10 12.5L15 7.5"></path>
+        </svg>
+      </button>
+
+      <div class="picker-menu" id="theme-menu" role="menu">
+        <div class="picker-menu-head">
+          <span class="picker-menu-title">Appearance</span>
+          <span class="picker-menu-badge">10 Themes</span>
+        </div>
+        <div class="picker-grid">
+          <button type="button" class="picker-opt" data-set-theme="ivory">
+            <span class="swatch" style="--s1:#f6f3ee;--s2:#9a7b4f;"></span>
+            <span>Warm Ivory</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-theme="champagne">
+            <span class="swatch" style="--s1:#f1f2f4;--s2:#a88753;"></span>
+            <span>Champagne</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-theme="sage">
+            <span class="swatch" style="--s1:#f0f4f1;--s2:#4f6f5f;"></span>
+            <span>Sage Linen</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-theme="sandstone">
+            <span class="swatch" style="--s1:#f4efe9;--s2:#8c5e3c;"></span>
+            <span>Sandstone</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-theme="forest">
+            <span class="swatch" style="--s1:#f2f4ef;--s2:#264e3d;"></span>
+            <span>Forest</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-theme="merlot">
+            <span class="swatch" style="--s1:#f7f2f3;--s2:#7d3645;"></span>
+            <span>Merlot</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-theme="nordic">
+            <span class="swatch" style="--s1:#f0f3f7;--s2:#4a6482;"></span>
+            <span>Nordic Mist</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-theme="midnight">
+            <span class="swatch" style="--s1:#101622;--s2:#c8a972;"></span>
+            <span>Midnight</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-theme="espresso">
+            <span class="swatch" style="--s1:#161210;--s2:#c49a6c;"></span>
+            <span>Espresso</span>
+          </button>
+          <button type="button" class="picker-opt" data-set-theme="obsidian">
+            <span class="swatch" style="--s1:#121315;--s2:#d2b47c;"></span>
+            <span>Obsidian</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script>
@@ -283,11 +400,88 @@
         obsidian: { label: "Obsidian", vars: { ...DARK_BASE, "--ink": "#f1f0ec", "--paper": "#121315", "--white": "#1c1e22", "--card": "#1c1e22", "--muted": "#9da0a6", "--line": "rgba(241, 240, 236, 0.14)", "--gold": "#d2b47c", "--gold-deep": "#b6975e", "--btn-text": "#121315", "--invite-bg": "#25282e", "--invite-text": "#f1f0ec", "--invite-sub": "#b0b3b8", "--chip-bg": "#d2b47c", "--chip-text": "#121315", "--toast-bg": "#2b2e35", "--toast-text": "#f1f0ec" } }
       };
 
-      const switcher = document.getElementById("theme-switcher");
-      const btn = document.getElementById("theme-btn");
-      const btnLabel = document.getElementById("theme-btn-label");
-      const options = switcher.querySelectorAll(".theme-opt");
+      const BACKGROUNDS = {
+        solid: {
+          label: "Clean",
+          image: "none",
+          size: "auto",
+          pos: "0 0"
+        },
+        glow: {
+          label: "Soft Glow",
+          image: "radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--gold) 28%, transparent) 0%, transparent 62%)",
+          size: "100% 100%",
+          pos: "0 0"
+        },
+        aurora: {
+          label: "Aurora",
+          image: "radial-gradient(at 8% 12%, color-mix(in srgb, var(--gold) 24%, transparent) 0%, transparent 52%), radial-gradient(at 92% 88%, color-mix(in srgb, var(--gold) 20%, transparent) 0%, transparent 52%)",
+          size: "100% 100%",
+          pos: "0 0"
+        },
+        dots: {
+          label: "Fine Dots",
+          image: "radial-gradient(color-mix(in srgb, var(--ink) 18%, transparent) 1.25px, transparent 1.25px)",
+          size: "20px 20px",
+          pos: "0 0"
+        },
+        ledger: {
+          label: "Ledger",
+          image: "linear-gradient(to right, color-mix(in srgb, var(--ink) 8%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--ink) 8%, transparent) 1px, transparent 1px)",
+          size: "26px 26px",
+          pos: "0 0"
+        },
+        pinstripe: {
+          label: "Silk Stripe",
+          image: "repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ink) 6%, transparent) 0 2px, transparent 2px 14px)",
+          size: "auto",
+          pos: "0 0"
+        },
+        linen: {
+          label: "Linen",
+          image: "repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 5%, transparent) 0 1px, transparent 1px 8px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 5%, transparent) 0 1px, transparent 1px 8px)",
+          size: "auto",
+          pos: "0 0"
+        },
+        rings: {
+          label: "Arch Rings",
+          image: "repeating-radial-gradient(circle at 100% 0%, transparent 0 28px, color-mix(in srgb, var(--gold) 15%, transparent) 28px 29.5px)",
+          size: "auto",
+          pos: "0 0"
+        },
+        horizon: {
+          label: "Horizon",
+          image: "linear-gradient(180deg, color-mix(in srgb, var(--gold) 20%, transparent) 0%, transparent 45%, color-mix(in srgb, var(--ink) 9%, transparent) 100%)",
+          size: "100% 100%",
+          pos: "0 0"
+        },
+        diamonds: {
+          label: "Diamond",
+          image: "repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink) 6%, transparent) 0 1px, transparent 1px 22px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ink) 6%, transparent) 0 1px, transparent 1px 22px)",
+          size: "auto",
+          pos: "0 0"
+        }
+      };
+
+      const dock = document.getElementById("switcher-dock");
+      const themeWrap = document.getElementById("theme-switcher");
+      const themeBtn = document.getElementById("theme-btn");
+      const themeLabel = document.getElementById("theme-btn-label");
+      const themeOpts = themeWrap.querySelectorAll(".picker-opt");
+
+      const bgWrap = document.getElementById("bg-switcher");
+      const bgBtn = document.getElementById("bg-btn");
+      const bgLabel = document.getElementById("bg-btn-label");
+      const bgOpts = bgWrap.querySelectorAll(".picker-opt");
+
       const themeMetaTag = document.querySelector('meta[name="theme-color"]');
+
+      function closeAll() {
+        themeWrap.classList.remove("is-open");
+        bgWrap.classList.remove("is-open");
+        themeBtn.setAttribute("aria-expanded", "false");
+        bgBtn.setAttribute("aria-expanded", "false");
+      }
 
       function applyTheme(name) {
         const key = THEMES[name] ? name : "ivory";
@@ -301,46 +495,86 @@
 
         document.body.style.backgroundColor = vars["--paper"];
         document.body.style.color = vars["--ink"];
-        btnLabel.textContent = label;
+        themeLabel.textContent = label;
 
         if (themeMetaTag) themeMetaTag.setAttribute("content", vars["--paper"]);
         try { localStorage.setItem("splitease-theme", key); } catch {}
 
-        options.forEach((opt) => {
+        themeOpts.forEach((opt) => {
           opt.classList.toggle("is-active", opt.dataset.setTheme === key);
         });
       }
 
-      function closeMenu() {
-        switcher.classList.remove("is-open");
-        btn.setAttribute("aria-expanded", "false");
+      function applyBg(name) {
+        const key = BACKGROUNDS[name] ? name : "solid";
+        const bg = BACKGROUNDS[key];
+
+        document.documentElement.setAttribute("data-bg", key);
+        document.body.style.backgroundImage = bg.image;
+        document.body.style.backgroundSize = bg.size;
+        document.body.style.backgroundPosition = bg.pos;
+        bgLabel.textContent = bg.label;
+
+        try { localStorage.setItem("splitease-bg", key); } catch {}
+
+        bgOpts.forEach((opt) => {
+          opt.classList.toggle("is-active", opt.dataset.setBg === key);
+        });
       }
 
-      btn.addEventListener("click", (e) => {
+      themeBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const isOpen = switcher.classList.toggle("is-open");
-        btn.setAttribute("aria-expanded", String(isOpen));
+        const willOpen = !themeWrap.classList.contains("is-open");
+        closeAll();
+        if (willOpen) {
+          themeWrap.classList.add("is-open");
+          themeBtn.setAttribute("aria-expanded", "true");
+        }
       });
 
-      options.forEach((opt) => {
+      bgBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !bgWrap.classList.contains("is-open");
+        closeAll();
+        if (willOpen) {
+          bgWrap.classList.add("is-open");
+          bgBtn.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      themeOpts.forEach((opt) => {
         opt.addEventListener("click", (e) => {
           e.stopPropagation();
           applyTheme(opt.dataset.setTheme);
-          closeMenu();
+          closeAll();
+        });
+      });
+
+      bgOpts.forEach((opt) => {
+        opt.addEventListener("click", (e) => {
+          e.stopPropagation();
+          applyBg(opt.dataset.setBg);
+          closeAll();
         });
       });
 
       document.addEventListener("click", (e) => {
-        if (!switcher.contains(e.target)) closeMenu();
+        if (!dock.contains(e.target)) closeAll();
       });
 
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeMenu();
+        if (e.key === "Escape") closeAll();
       });
 
-      let saved = "ivory";
-      try { saved = localStorage.getItem("splitease-theme") || "ivory"; } catch {}
-      applyTheme(saved);
+      let savedTheme = "ivory";
+      let savedBg = "solid";
+      try {
+        savedTheme = localStorage.getItem("splitease-theme") || "ivory";
+        savedBg = localStorage.getItem("splitease-bg") || "solid";
+      } catch {}
+
+      applyTheme(savedTheme);
+      applyBg(savedBg);
     })();
   </script>
   <script type="module" src="app.js"></script>
