@@ -4,7 +4,8 @@ import {
   EmailAuthProvider, reauthenticateWithCredential, updatePassword
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, doc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, onSnapshot, arrayUnion, arrayRemove
+  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
+  getDocs, onSnapshot, arrayUnion, arrayRemove, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -68,6 +69,11 @@ function makeCode() {
   return [...crypto.getRandomValues(new Uint8Array(6))].map(b => chars[b % chars.length]).join("");
 }
 
+function makePublicUid() {
+  const nums = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b % 10).join("");
+  return "ERB-" + nums;
+}
+
 function toast(msg, type = "") {
   const t = $("toast");
   t.textContent = msg;
@@ -94,7 +100,7 @@ function authError(code) {
 /* ================= state ================= */
 let ready = false;
 let me = null;               // { uid, username }
-let profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0 };
+let profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0, publicUid: "", bio: "" };
 let groups = [];             // groups I belong to
 let expenses = [];           // expenses of the open group
 let currentGroupId = null;
@@ -105,11 +111,19 @@ let unsubGroups = null;
 let unsubExp = null;
 let unsubPersonal = null;
 let unsubMessages = null;
+let unsubFriends = null;
+let unsubFriendReqs = null;
 let messages = [];
 let personal = [];           // my private expenses
+let friends = [];            // my confirmed friends
+let friendRequests = [];     // incoming friend requests
+let friendSearchQuery = "";
+let friendSearchResult = null;
+let friendSearchError = "";
+let ensuringUid = false;
 let chatDraft = "";
 let chatShown = -1;
-let homeTab = "dashboard";   // "dashboard", "groups", or "personal"
+let homeTab = "dashboard";   // "dashboard", "groups", "friends", or "personal"
 let month = thisMonth();
 let expSearch = "";          // search filter for group expenses
 let expCat = "all";          // category filter for group expenses
@@ -181,6 +195,7 @@ function render() {
   const ae = document.activeElement;
   const typingChat = !!(ae && ae.closest && ae.closest("#messageForm"));
   const typingSearch = !!(ae && ae.id === "expSearchInput");
+  const typingUid = !!(ae && ae.id === "uidSearchInput");
   const oldScroll = $("chatScroll");
   const oldTop = oldScroll ? oldScroll.scrollTop : null;
 
@@ -200,6 +215,11 @@ function render() {
   if (searchInput) {
     searchInput.value = expSearch;
     if (typingSearch) { searchInput.focus(); searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length); }
+  }
+  const uidInput = $("uidSearchInput");
+  if (uidInput) {
+    uidInput.value = friendSearchQuery;
+    if (typingUid) { uidInput.focus(); uidInput.setSelectionRange(uidInput.value.length, uidInput.value.length); }
   }
   const sc = $("chatScroll");
   if (sc) {
@@ -256,6 +276,110 @@ function groupsView() {
     ${groups.length
       ? `<div class="list">${groups.map(groupRow).join("")}</div>`
       : `<div class="list">${empty("👥", "No groups yet", "Create a group, or join one with the code your friend shares.")}</div>`}`;
+}
+
+function friendsView() {
+  const myUid = profile.publicUid || "Generating…";
+
+  let searchHtml = "";
+  if (friendSearchError) {
+    searchHtml = `<div class="err" style="margin-top:8px;">${esc(friendSearchError)}</div>`;
+  } else if (friendSearchResult) {
+    const u = friendSearchResult;
+    const isMe = u.uid === me.uid;
+    const isFriend = friends.some(f => f.uid === u.uid);
+    const hasReq = friendRequests.some(r => r.fromUid === u.uid);
+    const uName = u.displayName || u.username || "User";
+
+    let actionBtn = "";
+    if (isMe) actionBtn = `<span class="badge">You</span>`;
+    else if (isFriend) actionBtn = `<span class="badge settled-badge">Friends ✓</span>`;
+    else if (hasReq) actionBtn = `<button type="button" class="settle-btn" style="margin-top:0;" data-act="acceptFriend" data-uid="${esc(u.uid)}">Accept</button>`;
+    else actionBtn = `<button type="button" class="mini neutral" style="margin-top:0;" data-act="sendFriendReq" data-uid="${esc(u.uid)}">＋ Add friend</button>`;
+
+    searchHtml = `
+      <div class="list" style="margin-top:12px;">
+        <div class="item">
+          <span class="l">
+            ${avatar(uName, "", u.avatarEmoji || "")}
+            <span class="txt">
+              <b>${esc(uName)}</b>
+              <small>@${esc(u.username || "user")} · ${esc(u.publicUid || "")}</small>
+            </span>
+          </span>
+          <div class="friend-acts">
+            <button type="button" class="mini neutral" data-act="viewUserProfile" data-uid="${esc(u.uid)}">Profile</button>
+            ${actionBtn}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  const reqRows = friendRequests.map(r => {
+    const rName = r.fromName || r.fromUsername || "User";
+    return `
+      <div class="item">
+        <span class="l">
+          ${avatar(rName, "sm", r.fromEmoji || "")}
+          <span class="txt">
+            <b>${esc(rName)}</b>
+            <small>${esc(r.fromPublicUid || "")}</small>
+          </span>
+        </span>
+        <div class="friend-acts">
+          <button type="button" class="mini neutral" data-act="viewUserProfile" data-uid="${esc(r.fromUid)}">Profile</button>
+          <button type="button" class="settle-btn" style="margin-top:0;" data-act="acceptFriend" data-uid="${esc(r.fromUid)}">Accept</button>
+          <button type="button" class="mini" data-act="declineFriend" data-uid="${esc(r.fromUid)}">Decline</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  const friendRows = friends.map(f => {
+    const fName = f.displayName || f.username || "User";
+    return `
+      <div class="item">
+        <span class="l">
+          ${avatar(fName, "", f.avatarEmoji || "")}
+          <span class="txt">
+            <b>${esc(fName)}</b>
+            <small>@${esc(f.username || "user")} · ${esc(f.publicUid || "")}</small>
+          </span>
+        </span>
+        <div class="friend-acts">
+          <button type="button" class="mini neutral" data-act="viewUserProfile" data-uid="${esc(f.uid)}">Profile</button>
+          <button type="button" class="mini" data-act="removeFriend" data-uid="${esc(f.uid)}">Remove</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="invite uid-card">
+      <small>Your unique Erbium UID. Share it so friends can add you.</small>
+      <div class="code">${esc(myUid)}</div>
+      <div class="row-btns">
+        <button class="btn ghost" data-act="copyMyUid">Copy UID</button>
+        <button class="btn wa" data-act="shareUidWA">Share on WhatsApp</button>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:20px;">
+      <h3 style="margin:0 0 6px;font-family:var(--font-display);font-size:1.15rem;">Find friends by UID</h3>
+      <form id="uidSearchForm" class="uid-search-form">
+        <input id="uidSearchInput" name="uid" placeholder="Enter UID (e.g. ERB-482910)" autocomplete="off" autocapitalize="characters" value="${esc(friendSearchQuery)}" required>
+        <button class="btn primary" type="submit">Search</button>
+      </form>
+      ${searchHtml}
+    </div>
+
+    ${friendRequests.length ? `
+      <h3 class="sub">Friend requests (${friendRequests.length})</h3>
+      <div class="list">${reqRows}</div>
+    ` : ""}
+
+    <h3 class="sub">My friends (${friends.length})</h3>
+    <div class="list">
+      ${friendRows || empty("🤝", "No friends yet", "Share your UID above or search a friend's UID to connect.")}
+    </div>`;
 }
 
 function budgetBlock(spentPaise, compact = false) {
@@ -366,8 +490,8 @@ function dashboardView() {
         <h2>${groups.length}</h2>
       </div>
       <div class="panel">
-        <small>Personal expenses</small>
-        <h2>${monthlyExpenses.length}</h2>
+        <small>Friends</small>
+        <h2>${friends.length}</h2>
       </div>
     </div>
 
@@ -411,14 +535,17 @@ function renderHome() {
     <nav class="tabs">
       <button class="${homeTab === "dashboard" ? "on" : ""}" data-act="homeTab" data-tab="dashboard">Home</button>
       <button class="${homeTab === "groups" ? "on" : ""}" data-act="homeTab" data-tab="groups">Groups</button>
+      <button class="${homeTab === "friends" ? "on" : ""}" data-act="homeTab" data-tab="friends">Friends${friendRequests.length ? `<i>${friendRequests.length}</i>` : ""}</button>
       <button class="${homeTab === "personal" ? "on" : ""}" data-act="homeTab" data-tab="personal">Personal</button>
     </nav>
 
     ${homeTab === "dashboard"
       ? dashboardView()
-      : homeTab === "personal"
-        ? personalView()
-        : groupsView()}`;
+      : homeTab === "friends"
+        ? friendsView()
+        : homeTab === "personal"
+          ? personalView()
+          : groupsView()}`;
 }
 
 function amtHtml(v) {
@@ -590,11 +717,11 @@ function membersTab(g) {
           ${avatar(nameOf(g, u), "", emojiOf(g, u))}
           <span class="txt"><b>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}${badge}</b></span>
         </span>
-        ${(canToggleAdmin || canRemove) ? `
-          <div class="member-acts">
-            ${canToggleAdmin ? `<button class="mini neutral" data-act="toggleAdmin" data-uid="${esc(u)}">${admin ? "Remove admin" : "Make admin"}</button>` : ""}
-            ${canRemove ? `<button class="mini" data-act="removeMember" data-uid="${esc(u)}">Remove</button>` : ""}
-          </div>` : ""}
+        <div class="member-acts">
+          ${u !== me.uid ? `<button class="mini neutral" data-act="viewUserProfile" data-uid="${esc(u)}">Profile</button>` : ""}
+          ${canToggleAdmin ? `<button class="mini neutral" data-act="toggleAdmin" data-uid="${esc(u)}">${admin ? "Remove admin" : "Make admin"}</button>` : ""}
+          ${canRemove ? `<button class="mini" data-act="removeMember" data-uid="${esc(u)}">Remove</button>` : ""}
+        </div>
       </div>`;
   }).join("");
 
@@ -761,11 +888,13 @@ function openBudget() {
 function openProfile(activeTab = "profile") {
   const curName = myName();
   const curEmoji = myEmoji();
+  const curBio = profile.bio || "";
+  const curUid = profile.publicUid || "Generating…";
   const isProf = activeTab !== "password";
 
   openModal(`
     <h3>Profile settings</h3>
-    <p class="help">@${esc(me.username)} · Customise your profile or update your password.</p>
+    <p class="help">@${esc(me.username)} · UID: <b>${esc(curUid)}</b> <button type="button" class="link-btn" style="padding:0 4px;font-size:0.82rem;" data-act="copyMyUid">Copy</button></p>
     <div class="seg" style="margin-top:14px;">
       <button type="button" class="${isProf ? "on" : ""}" data-act="profileTab" data-tab="profile">Profile</button>
       <button type="button" class="${isProf ? "" : "on"}" data-act="profileTab" data-tab="password">Password</button>
@@ -778,11 +907,13 @@ function openProfile(activeTab = "profile") {
           <div id="profPreviewAvatar">${avatar(curName, "", curEmoji)}</div>
           <div>
             <b id="profPreviewName">${esc(curName)}</b>
-            <small>Visible in all your groups</small>
+            <small>Visible in all your groups &amp; friend list</small>
           </div>
         </div>
         <label for="dn">Display name</label>
         <input id="dn" name="displayName" maxlength="24" value="${esc(curName)}" placeholder="Your name" required>
+        <label for="ubio">Bio (optional)</label>
+        <input id="ubio" name="bio" maxlength="80" value="${esc(curBio)}" placeholder="Hey there! I'm on Erbium.">
         <span class="lbl">Avatar emoji</span>
         <div class="emoji-grid">
           ${AVATAR_EMOJIS.map(em => `
@@ -813,6 +944,63 @@ function openProfile(activeTab = "profile") {
         </div>
       </form>
     </div>`);
+}
+
+async function openUserProfile(uid) {
+  openModal(`<div class="splash" style="padding:36px 0;">Loading profile…</div>`);
+  try {
+    const snap = await getDoc(doc(db, "users", uid));
+    const u = snap.exists() ? { uid, ...snap.data() } : { uid, displayName: "Erbium User", username: "user", publicUid: "—" };
+    const uName = u.displayName || u.username || "User";
+    const isMe = uid === me.uid;
+    const isFriend = friends.some(f => f.uid === uid);
+    const hasReq = friendRequests.some(r => r.fromUid === uid);
+    const mutual = groups.filter(g => g.members && g.members.includes(uid));
+
+    let actionRow = `<button type="button" class="btn ghost" data-act="closeModal">Close</button>`;
+    if (!isMe) {
+      if (isFriend) {
+        actionRow = `
+          <div class="row-btns">
+            <button type="button" class="btn ghost" data-act="closeModal">Close</button>
+            <button type="button" class="btn danger" data-act="removeFriendModal" data-uid="${esc(uid)}">Remove friend</button>
+          </div>`;
+      } else if (hasReq) {
+        actionRow = `
+          <div class="row-btns">
+            <button type="button" class="btn ghost" data-act="declineFriendModal" data-uid="${esc(uid)}">Decline</button>
+            <button type="button" class="btn primary" data-act="acceptFriendModal" data-uid="${esc(uid)}">Accept friend</button>
+          </div>`;
+      } else {
+        actionRow = `
+          <div class="row-btns">
+            <button type="button" class="btn ghost" data-act="closeModal">Close</button>
+            <button type="button" class="btn primary" data-act="sendFriendReqModal" data-uid="${esc(uid)}">＋ Add friend</button>
+          </div>`;
+      }
+    }
+
+    openModal(`
+      <div class="profile-modal-head">
+        ${avatar(uName, "lg", u.avatarEmoji || "")}
+        <h3>${esc(uName)}${isFriend ? ` <span class="badge settled-badge">Friend</span>` : ""}</h3>
+        <p class="help">@${esc(u.username || "user")} · <strong style="font-family:var(--font-mono);">${esc(u.publicUid || "No UID")}</strong></p>
+        ${u.bio ? `<p class="profile-bio">${esc(u.bio)}</p>` : `<p class="profile-bio muted">No bio added yet.</p>`}
+      </div>
+
+      <div class="mutual-box">
+        <small>Mutual groups (${mutual.length})</small>
+        ${mutual.length
+          ? `<div class="mutual-tags">${mutual.map(g => `<span class="badge" style="margin:0;">${esc(g.name)}</span>`).join("")}</div>`
+          : `<div class="note" style="margin-top:4px;">No shared groups yet.</div>`}
+      </div>
+
+      ${actionRow}`);
+  } catch (err) {
+    console.error(err);
+    closeModal();
+    toast("Could not load profile.", "bad");
+  }
 }
 
 function openAdd() {
@@ -972,6 +1160,91 @@ function updatePreview() {
   }
 }
 
+/* ================= friend actions ================= */
+async function doSearchUid(form) {
+  let raw = form.elements.uid.value.trim().toUpperCase();
+  friendSearchQuery = raw;
+  friendSearchResult = null;
+  friendSearchError = "";
+
+  if (!raw) return render();
+  if (/^\d{6}$/.test(raw)) raw = "ERB-" + raw;
+
+  try {
+    const q = query(collection(db, "users"), where("publicUid", "==", raw));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      friendSearchError = `No user found with UID "${raw}".`;
+    } else {
+      const d = snap.docs[0];
+      friendSearchResult = { uid: d.id, ...d.data() };
+    }
+  } catch (err) {
+    console.error(err);
+    friendSearchError = "Search failed. Check your Firestore rules.";
+  }
+  render();
+}
+
+async function doSendFriendRequest(targetUid) {
+  if (!targetUid || targetUid === me.uid) return toast("You cannot add yourself.", "bad");
+  if (friends.some(f => f.uid === targetUid)) return toast("Already friends!");
+  try {
+    await setDoc(doc(db, "users", targetUid, "friendRequests", me.uid), {
+      fromUid: me.uid,
+      fromPublicUid: profile.publicUid || "",
+      fromName: myName(),
+      fromUsername: me.username,
+      fromEmoji: myEmoji(),
+      sentAt: Date.now()
+    });
+    toast("Friend request sent! ✨");
+  } catch (err) {
+    console.error(err);
+    toast("Could not send request. Check your Firestore rules.", "bad");
+  }
+}
+
+async function doAcceptFriend(senderUid) {
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, "users", me.uid, "friends", senderUid), { addedAt: Date.now() });
+    batch.set(doc(db, "users", senderUid, "friends", me.uid), { addedAt: Date.now() });
+    batch.delete(doc(db, "users", me.uid, "friendRequests", senderUid));
+    await batch.commit();
+    toast("Friend added! 🤝");
+  } catch (err) {
+    console.error(err);
+    toast("Could not accept request. Check your Firestore rules.", "bad");
+  }
+}
+
+async function doDeclineFriend(senderUid) {
+  try {
+    await deleteDoc(doc(db, "users", me.uid, "friendRequests", senderUid));
+    toast("Request declined.");
+  } catch (err) {
+    console.error(err);
+    toast("Could not decline request.", "bad");
+  }
+}
+
+async function doRemoveFriend(friendUid) {
+  const f = friends.find(x => x.uid === friendUid);
+  const label = f ? (f.displayName || f.username || "this friend") : "this friend";
+  if (!confirm(`Remove ${label} from your friends?`)) return;
+  try {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "users", me.uid, "friends", friendUid));
+    batch.delete(doc(db, "users", friendUid, "friends", me.uid));
+    await batch.commit();
+    toast(`${label} removed.`);
+  } catch (err) {
+    console.error(err);
+    toast("Could not remove friend.", "bad");
+  }
+}
+
 /* ================= actions ================= */
 function openGroup(id) {
   if (unsubExp) unsubExp();
@@ -1128,11 +1401,13 @@ async function doSaveBudget(form, fail) {
 async function doSaveProfile(form, fail) {
   const displayName = form.elements.displayName.value.trim();
   const avatarEmoji = form.elements.avatarEmoji.value || "";
+  const bio = form.elements.bio ? form.elements.bio.value.trim() : "";
   if (displayName.length < 2) return fail("Display name needs at least 2 characters.");
   try {
-    await setDoc(doc(db, "users", me.uid), { displayName, avatarEmoji }, { merge: true });
+    await setDoc(doc(db, "users", me.uid), { displayName, avatarEmoji, bio, username: me.username }, { merge: true });
     profile.displayName = displayName;
     profile.avatarEmoji = avatarEmoji;
+    profile.bio = bio;
     await Promise.allSettled(
       groups.map(g => updateDoc(doc(db, "groups", g.id), {
         ["memberNames." + me.uid]: displayName,
@@ -1352,6 +1627,7 @@ document.addEventListener("submit", async e => {
     else if (form.id === "budgetForm") await doSaveBudget(form, fail);
     else if (form.id === "profileForm") await doSaveProfile(form, fail);
     else if (form.id === "passwordForm") await doChangePassword(form, fail);
+    else if (form.id === "uidSearchForm") await doSearchUid(form);
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -1360,6 +1636,7 @@ document.addEventListener("submit", async e => {
 document.addEventListener("input", e => {
   if (e.target.closest && e.target.closest("#expForm")) updatePreview();
   if (e.target.matches && e.target.matches('#messageForm input[name="text"]')) chatDraft = e.target.value;
+  if (e.target.id === "uidSearchInput") friendSearchQuery = e.target.value;
   if (e.target.id === "expSearchInput") {
     expSearch = e.target.value;
     const g = currentGroup();
@@ -1419,6 +1696,49 @@ document.addEventListener("click", async e => {
     case "monthPrev": month = shiftMonth(month, -1); render(); break;
     case "monthNext": if (month < thisMonth()) { month = shiftMonth(month, 1); render(); } break;
     case "openAddPersonal": openAddPersonal(); break;
+    case "copyMyUid":
+      if (profile.publicUid) {
+        try { await navigator.clipboard.writeText(profile.publicUid); toast("UID copied!"); }
+        catch { toast("Your UID is " + profile.publicUid); }
+      }
+      break;
+    case "shareUidWA":
+      if (profile.publicUid) {
+        const text = `Add me as a friend on Erbium!\nMy UID: ${profile.publicUid}\n${location.origin}${location.pathname}`;
+        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+      }
+      break;
+    case "viewUserProfile":
+      await openUserProfile(el.dataset.uid);
+      break;
+    case "sendFriendReq":
+      await doSendFriendRequest(el.dataset.uid);
+      break;
+    case "sendFriendReqModal":
+      await doSendFriendRequest(el.dataset.uid);
+      closeModal();
+      break;
+    case "acceptFriend":
+      await doAcceptFriend(el.dataset.uid);
+      break;
+    case "acceptFriendModal":
+      await doAcceptFriend(el.dataset.uid);
+      closeModal();
+      break;
+    case "declineFriend":
+      await doDeclineFriend(el.dataset.uid);
+      break;
+    case "declineFriendModal":
+      await doDeclineFriend(el.dataset.uid);
+      closeModal();
+      break;
+    case "removeFriend":
+      await doRemoveFriend(el.dataset.uid);
+      break;
+    case "removeFriendModal":
+      await doRemoveFriend(el.dataset.uid);
+      closeModal();
+      break;
     case "expCat":
       expCat = el.dataset.cat;
       render();
@@ -1543,12 +1863,20 @@ if (configMissing || !auth || !db) {
     if (unsubExp) unsubExp();
     if (unsubMessages) unsubMessages();
     if (unsubPersonal) unsubPersonal();
-    unsubProfile = unsubGroups = unsubExp = unsubMessages = unsubPersonal = null;
+    if (unsubFriends) unsubFriends();
+    if (unsubFriendReqs) unsubFriendReqs();
+    unsubProfile = unsubGroups = unsubExp = unsubMessages = unsubPersonal = unsubFriends = unsubFriendReqs = null;
 
-    profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0 };
+    profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0, publicUid: "", bio: "" };
     messages = [];
     chatDraft = "";
     personal = [];
+    friends = [];
+    friendRequests = [];
+    friendSearchQuery = "";
+    friendSearchResult = null;
+    friendSearchError = "";
+    ensuringUid = false;
     homeTab = "dashboard";
     month = thisMonth();
     groups = [];
@@ -1563,13 +1891,28 @@ if (configMissing || !auth || !db) {
     if (me) {
       unsubProfile = onSnapshot(
         doc(db, "users", me.uid),
-        snap => {
+        async snap => {
           const d = snap.exists() ? snap.data() : {};
           profile = {
             displayName: d.displayName || "",
             avatarEmoji: d.avatarEmoji || "",
-            monthlyBudget: d.monthlyBudget || 0
+            monthlyBudget: d.monthlyBudget || 0,
+            publicUid: d.publicUid || "",
+            bio: d.bio || ""
           };
+          if ((!d.publicUid || !d.username) && !ensuringUid) {
+            ensuringUid = true;
+            try {
+              const nextUid = d.publicUid || makePublicUid();
+              await setDoc(doc(db, "users", me.uid), {
+                publicUid: nextUid,
+                username: me.username,
+                displayName: d.displayName || me.username
+              }, { merge: true });
+            } catch (err) {
+              console.error("Could not assign public UID:", err);
+            }
+          }
           render();
         },
         err => console.error("Profile listener error:", err)
@@ -1592,6 +1935,34 @@ if (configMissing || !auth || !db) {
           render();
         },
         err => { console.error(err); toast("Could not load personal expenses. Check your Firestore rules.", "bad"); }
+      );
+
+      unsubFriendReqs = onSnapshot(
+        collection(db, "users", me.uid, "friendRequests"),
+        snap => {
+          friendRequests = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.sentAt || 0) - (a.sentAt || 0));
+          render();
+        },
+        err => console.error("Friend requests listener error:", err)
+      );
+
+      unsubFriends = onSnapshot(
+        collection(db, "users", me.uid, "friends"),
+        async snap => {
+          const list = await Promise.all(
+            snap.docs.map(async fDoc => {
+              try {
+                const uSnap = await getDoc(doc(db, "users", fDoc.id));
+                return uSnap.exists() ? { uid: fDoc.id, ...uSnap.data() } : { uid: fDoc.id, displayName: "User", username: "user" };
+              } catch {
+                return { uid: fDoc.id, displayName: "User", username: "user" };
+              }
+            })
+          );
+          friends = list.sort((a, b) => (a.displayName || a.username || "").localeCompare(b.displayName || b.username || ""));
+          render();
+        },
+        err => console.error("Friends listener error:", err)
       );
     }
     render();
