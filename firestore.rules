@@ -12,16 +12,29 @@ service cloud.firestore {
       );
     }
 
-    // User profile (displayName, avatarEmoji, monthlyBudget)
+    // User profile (readable by signed-in users for UID search & profile viewing)
     match /users/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
 
-      // Personal expenses: private to the signed-in owner
+      // Personal expenses: strictly private to the signed-in owner
       match /personal/{eid} {
         allow read, delete: if signedIn() && request.auth.uid == uid;
         allow create: if signedIn() && request.auth.uid == uid
           && request.resource.data.paise is int
           && request.resource.data.paise > 0;
+      }
+
+      // Incoming friend requests
+      match /friendRequests/{senderUid} {
+        allow read, delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == senderUid);
+        allow create: if signedIn() && request.auth.uid == senderUid;
+      }
+
+      // Confirmed friends list
+      match /friends/{friendUid} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create, delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == friendUid);
       }
     }
 
