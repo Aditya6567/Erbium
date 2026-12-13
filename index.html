@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f3ee">
   <title>Erbium</title>
+  <!-- Cute Erbium Browser Tab Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%239a7b4f'/%3E%3Ctext x='32' y='37' text-anchor='middle' fill='%23fffdf9' font-family='Georgia,serif' font-size='26' font-weight='bold'%3EEr%3C/text%3E%3Ccircle cx='22' cy='47' r='2.5' fill='%23fffdf9'/%3E%3Ccircle cx='42' cy='47' r='2.5' fill='%23fffdf9'/%3E%3Cpath d='M27 49 Q32 54 37 49' stroke='%23fffdf9' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=6">
   <style>
     html {
       min-height: 100%;
@@ -23,7 +25,7 @@
       z-index: 0;
     }
 
-    /* ===== CUTE ERBIUM INTRO SPLASH SCREEN (2.8s) ===== */
+    /* ===== CUTE INTERACTIVE ERBIUM INTRO SCREEN (2.8s) ===== */
     #intro-screen {
       position: fixed;
       inset: 0;
@@ -34,11 +36,13 @@
       justify-content: center;
       padding: 28px 24px max(28px, env(safe-area-inset-bottom));
       background:
-        radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--gold, #9a7b4f) 20%, transparent) 0%, transparent 58%),
+        radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--gold, #9a7b4f) 24%, transparent) 0%, transparent 58%),
         var(--paper, #f6f3ee);
       color: var(--ink, #1f2421);
       text-align: center;
       overflow: hidden;
+      cursor: pointer;
+      user-select: none;
       transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -52,7 +56,24 @@
       display: none;
     }
 
+    /* Ambient Floating Sparkle Dots */
+    .intro-spark {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--gold, #9a7b4f);
+      opacity: 0.24;
+      pointer-events: none;
+      animation: sparkDrift 3.6s ease-in-out infinite;
+    }
+
+    .intro-spark.s1 { top: 18%; left: 16%; width: 8px; height: 8px; animation-delay: 0s; }
+    .intro-spark.s2 { top: 24%; right: 18%; width: 12px; height: 12px; animation-delay: 0.55s; }
+    .intro-spark.s3 { bottom: 26%; left: 20%; width: 11px; height: 11px; animation-delay: 1.05s; }
+    .intro-spark.s4 { bottom: 20%; right: 16%; width: 7px; height: 7px; animation-delay: 0.3s; }
+
     .intro-center {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -61,11 +82,16 @@
 
     .intro-logo-wrap {
       position: relative;
-      width: 124px;
-      height: 124px;
+      width: 128px;
+      height: 128px;
       display: grid;
       place-items: center;
       animation: introPop 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) both, introFloat 2.6s ease-in-out 0.75s infinite;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .intro-logo-wrap:active {
+      transform: scale(0.9) rotate(-4deg);
     }
 
     .intro-glow {
@@ -73,16 +99,16 @@
       inset: 10px;
       border-radius: 36px;
       background: var(--gold, #9a7b4f);
-      opacity: 0.26;
-      filter: blur(22px);
+      opacity: 0.28;
+      filter: blur(24px);
       animation: introPulse 2.2s ease-in-out infinite;
     }
 
     .erbium-svg {
       position: relative;
-      width: 118px;
-      height: 118px;
-      filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.16));
+      width: 120px;
+      height: 120px;
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.18));
     }
 
     .erbium-eye {
@@ -105,7 +131,7 @@
 
     .intro-title {
       font-family: "Fraunces", Georgia, serif;
-      font-size: clamp(2.2rem, 9vw, 2.9rem);
+      font-size: clamp(2.3rem, 9vw, 3rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       margin: 14px 0 6px;
@@ -125,7 +151,7 @@
     }
 
     .intro-loader {
-      width: 132px;
+      width: 136px;
       height: 5px;
       border-radius: 999px;
       background: color-mix(in srgb, var(--ink, #1f2421) 12%, transparent);
@@ -143,13 +169,26 @@
       animation: introProgress 2.55s cubic-bezier(0.25, 0.8, 0.25, 1) 0.15s both;
     }
 
+    .intro-skip {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted, #666c68);
+      opacity: 0.72;
+      animation: introRise 0.6s ease 0.5s both;
+    }
+
     .intro-note {
+      position: relative;
+      z-index: 2;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
       padding: 9px 16px;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--card, #fffdf9) 82%, transparent);
+      background: color-mix(in srgb, var(--card, #fffdf9) 86%, transparent);
       border: 1px solid var(--line, rgba(31, 36, 33, 0.12));
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -179,6 +218,11 @@
       50% { transform: scale(1.08); opacity: 0.36; }
     }
 
+    @keyframes sparkDrift {
+      0%, 100% { transform: translateY(0) scale(0.85); opacity: 0.18; }
+      50% { transform: translateY(-14px) scale(1.2); opacity: 0.42; }
+    }
+
     @keyframes cuteBlink {
       0%, 44%, 52%, 100% { transform: scaleY(1); }
       48% { transform: scaleY(0.12); }
@@ -199,16 +243,46 @@
       to { transform: scaleX(1); }
     }
 
-    /* Full-screen aesthetic photo layer */
+    @keyframes rippleExpand {
+      to { transform: scale(3.4); opacity: 0; }
+    }
+
+    @keyframes confettiPop {
+      0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.35) rotate(var(--rot)); }
+    }
+
+    /* Self-contained ripple & confetti effects */
+    .tap-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.2;
+      transform: scale(0);
+      pointer-events: none;
+      animation: rippleExpand 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .fx-confetti {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 100002;
+      animation: confettiPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ===== FULL-SCREEN AESTHETIC PHOTO LAYER + MOOD MODES ===== */
     #bg-layer {
       position: fixed;
-      inset: 0;
+      inset: -12px;
       z-index: -2;
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
       pointer-events: none;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease;
     }
 
     #bg-tint {
@@ -218,23 +292,57 @@
       background-color: var(--paper, #f6f3ee);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease, background-color 0.25s ease;
+      transition: opacity 0.28s ease, background-color 0.25s ease;
     }
 
-    html.has-bg-photo #bg-tint {
-      opacity: 0.42;
-    }
+    html.has-bg-photo[data-bg-mood="clear"] #bg-tint { opacity: 0.22; }
+    html.has-bg-photo[data-bg-mood="clear"] #bg-layer { filter: blur(0px); transform: scale(1); }
+
+    html.has-bg-photo[data-bg-mood="soft"] #bg-tint { opacity: 0.42; }
+    html.has-bg-photo[data-bg-mood="soft"] #bg-layer { filter: blur(1.5px); transform: scale(1.02); }
+
+    html.has-bg-photo[data-bg-mood="dreamy"] #bg-tint { opacity: 0.56; }
+    html.has-bg-photo[data-bg-mood="dreamy"] #bg-layer { filter: blur(7px); transform: scale(1.06); }
 
     html.has-bg-photo .panel,
     html.has-bg-photo .list,
     html.has-bg-photo .ticket,
     html.has-bg-photo .sheet {
-      background: color-mix(in srgb, var(--card, #fffdf9) 84%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--card, #fffdf9) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
 
-    /* ===== FLOATING SWITCHER DOCK (BG + THEME) ===== */
+    /* ===== CUSTOMISABLE UI CARD STYLES (Soft / Glass / Crisp) ===== */
+    html[data-ui-style="glass"] .panel,
+    html[data-ui-style="glass"] .list,
+    html[data-ui-style="glass"] .ticket,
+    html[data-ui-style="glass"] .sheet {
+      background: color-mix(in srgb, var(--card, #fffdf9) 74%, transparent) !important;
+      backdrop-filter: blur(20px) saturate(1.25);
+      -webkit-backdrop-filter: blur(20px) saturate(1.25);
+      border-color: color-mix(in srgb, var(--gold, #9a7b4f) 28%, var(--line, rgba(0, 0, 0, 0.12)));
+    }
+
+    html[data-ui-style="crisp"] .panel,
+    html[data-ui-style="crisp"] .list,
+    html[data-ui-style="crisp"] .invite,
+    html[data-ui-style="crisp"] .tabs {
+      border-radius: 12px;
+    }
+
+    html[data-ui-style="crisp"] .ticket {
+      border-radius: 12px 12px 0 0;
+    }
+
+    html[data-ui-style="crisp"] .btn,
+    html[data-ui-style="crisp"] input,
+    html[data-ui-style="crisp"] select,
+    html[data-ui-style="crisp"] .tabs button {
+      border-radius: 10px;
+    }
+
+    /* ===== FLOATING SWITCHER DOCK (WALLPAPER + THEME) ===== */
     .switcher-dock {
       position: fixed;
       top: max(14px, env(safe-area-inset-top));
@@ -251,6 +359,8 @@
     }
 
     .picker-btn {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -314,11 +424,11 @@
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
-      width: 288px;
+      width: 294px;
       max-width: calc(100vw - 28px);
       padding: 14px;
       border-radius: 20px;
-      background: color-mix(in srgb, var(--card, #fffdf9) 94%, transparent);
+      background: color-mix(in srgb, var(--card, #fffdf9) 95%, transparent);
       color: var(--ink, #1f2421);
       border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
       box-shadow: 0 20px 48px rgba(0, 0, 0, 0.26);
@@ -427,7 +537,45 @@
       border: 1.5px solid var(--line, rgba(0, 0, 0, 0.2));
     }
 
-    .upload-bg-btn {
+    /* Segmented toggle bars inside menus */
+    .menu-sublabel {
+      margin: 11px 2px 5px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted, #666c68);
+    }
+
+    .mood-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--paper, #f6f3ee) 85%, var(--ink) 5%);
+    }
+
+    .mood-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted, #666c68);
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .mood-btn.is-active {
+      background: var(--card, #fffdf9);
+      color: var(--ink, #1f2421);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .menu-action-btn {
       margin-top: 10px;
       width: 100%;
       display: flex;
@@ -437,7 +585,7 @@
       padding: 9px 12px;
       border-radius: 12px;
       border: 1.5px dashed var(--gold, #9a7b4f);
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 10%, transparent);
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 11%, transparent);
       color: var(--ink, #1f2421);
       font-family: inherit;
       font-size: 0.78rem;
@@ -446,8 +594,12 @@
       transition: background-color 0.15s ease, transform 0.15s ease;
     }
 
-    .upload-bg-btn:hover {
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 18%, transparent);
+    .menu-action-btn:hover {
+      background: color-mix(in srgb, var(--gold, #9a7b4f) 20%, transparent);
+    }
+
+    .menu-action-btn:active {
+      transform: scale(0.97);
     }
 
     @media (max-width: 420px) {
@@ -464,10 +616,15 @@
   </style>
 </head>
 <body>
-  <!-- Cute Erbium Intro Screen (2.8 seconds) -->
+  <!-- Cute Interactive Erbium Intro Screen (2.8 seconds) -->
   <div id="intro-screen" role="status" aria-label="Welcome to Erbium">
+    <span class="intro-spark s1" aria-hidden="true"></span>
+    <span class="intro-spark s2" aria-hidden="true"></span>
+    <span class="intro-spark s3" aria-hidden="true"></span>
+    <span class="intro-spark s4" aria-hidden="true"></span>
+
     <div class="intro-center">
-      <div class="intro-logo-wrap">
+      <div class="intro-logo-wrap" title="Erbium">
         <div class="intro-glow"></div>
         <!-- Custom Cute Erbium Mascot Logo (Element 68 + ₹ + Kawaii Smile) -->
         <svg class="erbium-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -478,7 +635,7 @@
             </linearGradient>
           </defs>
 
-          <!-- Cute orbiting sparkles -->
+          <!-- Orbiting sparkles -->
           <path class="erbium-star-1" d="M104 12 L106.5 18.5 L113 21 L106.5 23.5 L104 30 L101.5 23.5 L95 21 L101.5 18.5 Z" fill="var(--gold, #9a7b4f)" />
           <path class="erbium-star-2" d="M14 86 L15.8 90.5 L20.5 92.3 L15.8 94.1 L14 98.8 L12.2 94.1 L7.5 92.3 L12.2 90.5 Z" fill="var(--gold, #9a7b4f)" />
 
@@ -487,17 +644,17 @@
           <rect x="20" y="20" width="80" height="80" rx="24" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
 
           <!-- Atomic Number 68 & Rupee Spark -->
-          <text x="30" y="36" fill="var(--btn-text, #fffdf9)" opacity="0.8" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">68</text>
-          <text x="89" y="36" text-anchor="end" fill="var(--btn-text, #fffdf9)" opacity="0.9" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">₹</text>
+          <text x="30" y="36" fill="var(--btn-text, #fffdf9)" opacity="0.82" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">68</text>
+          <text x="89" y="36" text-anchor="end" fill="var(--btn-text, #fffdf9)" opacity="0.92" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">₹</text>
 
           <!-- Erbium Symbol -->
           <text x="60" y="64" text-anchor="middle" fill="var(--btn-text, #fffdf9)" font-family="Fraunces, Georgia, serif" font-size="33" font-weight="800" letter-spacing="-1">Er</text>
 
-          <!-- Cute Rosy Cheeks -->
+          <!-- Rosy Cheeks -->
           <ellipse cx="38" cy="81" rx="5.2" ry="3.1" fill="#ff9ebb" opacity="0.58" />
           <ellipse cx="82" cy="81" rx="5.2" ry="3.1" fill="#ff9ebb" opacity="0.58" />
 
-          <!-- Cute Blinking Eyes -->
+          <!-- Blinking Eyes -->
           <g class="erbium-eye">
             <circle cx="46" cy="76" r="3.4" fill="var(--btn-text, #fffdf9)" />
             <circle cx="47.2" cy="74.8" r="1.1" fill="var(--gold-deep, #7d623b)" />
@@ -507,7 +664,7 @@
             <circle cx="75.2" cy="74.8" r="1.1" fill="var(--gold-deep, #7d623b)" />
           </g>
 
-          <!-- Cute Happy Smile -->
+          <!-- Happy Smile -->
           <path d="M54 78.5 Q60 84.5 66 78.5" stroke="var(--btn-text, #fffdf9)" stroke-width="2.6" stroke-linecap="round" fill="none" />
         </svg>
       </div>
@@ -515,6 +672,7 @@
       <h1 class="intro-title">Erbium</h1>
       <p class="intro-sub">split bills effortlessly, keep the vibe ✨</p>
       <div class="intro-loader" aria-hidden="true"><span></span></div>
+      <span class="intro-skip">tap anywhere to enter</span>
     </div>
 
     <div class="intro-note">
@@ -523,9 +681,11 @@
     </div>
   </div>
 
+  <!-- Background Layers -->
   <div id="bg-layer" aria-hidden="true"></div>
   <div id="bg-tint" aria-hidden="true"></div>
 
+  <!-- Main App Containers (Used by app.js) -->
   <div id="app"><div class="splash">Loading…</div></div>
   <div id="modal" class="modal hidden"></div>
   <div id="toast" role="status"></div>
@@ -602,14 +762,21 @@
           </button>
         </div>
 
+        <div class="menu-sublabel">Photo softness</div>
+        <div class="mood-bar" aria-label="Wallpaper softness">
+          <button type="button" class="mood-btn" data-set-mood="clear">Clear</button>
+          <button type="button" class="mood-btn" data-set-mood="soft">Soft</button>
+          <button type="button" class="mood-btn" data-set-mood="dreamy">Dreamy</button>
+        </div>
+
         <input type="file" id="bg-file-input" accept="image/*" hidden>
-        <button type="button" id="upload-bg-btn" class="upload-bg-btn">
+        <button type="button" id="upload-bg-btn" class="menu-action-btn">
           + Upload Your Own Photo
         </button>
       </div>
     </div>
 
-    <!-- Theme Picker -->
+    <!-- Theme + Card Style Picker -->
     <div class="picker-wrap" id="theme-switcher">
       <button
         type="button"
@@ -673,11 +840,23 @@
             <span>Obsidian</span>
           </button>
         </div>
+
+        <div class="menu-sublabel">Card style</div>
+        <div class="mood-bar" aria-label="UI card style">
+          <button type="button" class="mood-btn" data-set-style="soft">Soft</button>
+          <button type="button" class="mood-btn" data-set-style="glass">Glass</button>
+          <button type="button" class="mood-btn" data-set-style="crisp">Crisp</button>
+        </div>
+
+        <button type="button" id="surprise-vibe-btn" class="menu-action-btn">
+          ✨ Surprise Vibe (Theme + Photo)
+        </button>
       </div>
     </div>
 
   </div>
 
+  <!-- Theme, Wallpaper, Style & Intro Controller -->
   <script>
     (() => {
       const LIGHT_BASE = {
@@ -694,8 +873,8 @@
       const DARK_BASE = {
         "--pos": "#4ade80",
         "--neg": "#f87171",
-        "--pos-bg": "rgba(74, 222, 128, 0.12)",
-        "--neg-bg": "rgba(248, 113, 113, 0.12)"
+        "--pos-bg": "rgba(74, 222, 128, 0.13)",
+        "--neg-bg": "rgba(248, 113, 113, 0.13)"
       };
 
       const THEMES = {
@@ -724,6 +903,19 @@
         sanctuary: { label: "Sanctuary", url: "https://images.unsplash.com/photo-1528728329032-2972f65dfb3f?auto=format&fit=crop&w=1600&q=80" }
       };
 
+      const CURATED_VIBES = [
+        { theme: "ivory", bg: "beige", mood: "soft", style: "soft" },
+        { theme: "champagne", bg: "studio", mood: "soft", style: "crisp" },
+        { theme: "sage", bg: "pines", mood: "soft", style: "glass" },
+        { theme: "sandstone", bg: "dawn", mood: "soft", style: "soft" },
+        { theme: "forest", bg: "sanctuary", mood: "soft", style: "glass" },
+        { theme: "merlot", bg: "autumn", mood: "dreamy", style: "soft" },
+        { theme: "nordic", bg: "cliffs", mood: "soft", style: "crisp" },
+        { theme: "midnight", bg: "lake", mood: "dreamy", style: "glass" },
+        { theme: "espresso", bg: "swirl", mood: "soft", style: "soft" },
+        { theme: "obsidian", bg: "swirl", mood: "dreamy", style: "glass" }
+      ];
+
       const introScreen = document.getElementById("intro-screen");
       const dock = document.getElementById("switcher-dock");
       const bgLayer = document.getElementById("bg-layer");
@@ -732,11 +924,14 @@
       const themeBtn = document.getElementById("theme-btn");
       const themeLabel = document.getElementById("theme-btn-label");
       const themeOpts = themeWrap.querySelectorAll(".picker-opt");
+      const styleBtns = themeWrap.querySelectorAll("[data-set-style]");
+      const surpriseBtn = document.getElementById("surprise-vibe-btn");
 
       const bgWrap = document.getElementById("bg-switcher");
       const bgBtn = document.getElementById("bg-btn");
       const bgLabel = document.getElementById("bg-btn-label");
       const bgOpts = bgWrap.querySelectorAll(".picker-opt");
+      const moodBtns = bgWrap.querySelectorAll("[data-set-mood]");
       const uploadBtn = document.getElementById("upload-bg-btn");
       const fileInput = document.getElementById("bg-file-input");
 
@@ -768,6 +963,24 @@
 
         themeOpts.forEach((opt) => {
           opt.classList.toggle("is-active", opt.dataset.setTheme === key);
+        });
+      }
+
+      function applyStyle(style) {
+        const valid = ["soft", "glass", "crisp"].includes(style) ? style : "soft";
+        document.documentElement.setAttribute("data-ui-style", valid);
+        try { localStorage.setItem("splitease-ui-style", valid); } catch {}
+        styleBtns.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.setStyle === valid);
+        });
+      }
+
+      function applyMood(mood) {
+        const valid = ["clear", "soft", "dreamy"].includes(mood) ? mood : "soft";
+        document.documentElement.setAttribute("data-bg-mood", valid);
+        try { localStorage.setItem("splitease-bg-mood", valid); } catch {}
+        moodBtns.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.setMood === valid);
         });
       }
 
@@ -867,6 +1080,32 @@
         });
       });
 
+      styleBtns.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          applyStyle(btn.dataset.setStyle);
+        });
+      });
+
+      moodBtns.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          applyMood(btn.dataset.setMood);
+        });
+      });
+
+      surpriseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const current = document.documentElement.getAttribute("data-theme");
+        const pool = CURATED_VIBES.filter((v) => v.theme !== current);
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        applyTheme(pick.theme);
+        applyBg(pick.bg);
+        applyMood(pick.mood);
+        applyStyle(pick.style);
+        closeAll();
+      });
+
       uploadBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         fileInput.click();
@@ -887,27 +1126,118 @@
 
       let savedTheme = "ivory";
       let savedBg = "beige";
+      let savedMood = "soft";
+      let savedStyle = "soft";
       let savedCustom = "";
       try {
         savedTheme = localStorage.getItem("splitease-theme") || "ivory";
         savedBg = localStorage.getItem("splitease-bg-photo") || "beige";
+        savedMood = localStorage.getItem("splitease-bg-mood") || "soft";
+        savedStyle = localStorage.getItem("splitease-ui-style") || "soft";
         savedCustom = localStorage.getItem("splitease-bg-custom") || "";
       } catch {}
 
       applyTheme(savedTheme);
+      applyStyle(savedStyle);
+      applyMood(savedMood);
       applyBg(savedBg, savedCustom);
 
-      /* Keep intro screen visible for 2.8 seconds, then fade out cleanly */
-      const INTRO_DURATION = 2800;
-      setTimeout(() => {
-        if (!introScreen) return;
+      /* Smooth 2.8s Intro Exit + Tap-to-Skip */
+      let introDismissed = false;
+      function dismissIntro() {
+        if (introDismissed || !introScreen) return;
+        introDismissed = true;
         introScreen.classList.add("is-leaving");
         setTimeout(() => {
           introScreen.classList.add("is-gone");
         }, 560);
-      }, INTRO_DURATION);
+      }
+
+      if (introScreen) {
+        introScreen.addEventListener("click", dismissIntro);
+        setTimeout(dismissIntro, 2800);
+      }
     })();
   </script>
+
   <script type="module" src="app.js"></script>
+
+  <!-- Tactile Micro-Interactions: Tap Ripples, Sparkle Burst & ₹ Count-Up -->
+  <script>
+    (() => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      /* 1. Tap Ripple on buttons, picker pills & clickable rows */
+      document.addEventListener("pointerdown", (e) => {
+        const target = e.target.closest(".btn, .fab, button.item, .picker-btn");
+        if (!target || target.disabled) return;
+        const rect = target.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 0.55;
+        const ripple = document.createElement("span");
+        ripple.className = "tap-ripple";
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        target.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 550);
+      });
+
+      /* 2. Celebration Sparkle Burst on success toasts */
+      const toastEl = document.getElementById("toast");
+      if (toastEl) {
+        let wasShown = false;
+        new MutationObserver(() => {
+          const isSuccess = toastEl.classList.contains("show") && !toastEl.classList.contains("bad");
+          if (isSuccess && !wasShown) {
+            const gold = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#9a7b4f";
+            const colors = [gold, "#0b8a5f", "#f5a524", "#ffffff"];
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight - 110;
+            for (let i = 0; i < 16; i++) {
+              const p = document.createElement("span");
+              p.className = "fx-confetti";
+              const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.4;
+              const dist = 48 + Math.random() * 72;
+              p.style.left = `${cx}px`;
+              p.style.top = `${cy}px`;
+              p.style.background = colors[i % colors.length];
+              p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+              p.style.setProperty("--dy", `${Math.sin(angle) * dist - 28}px`);
+              p.style.setProperty("--rot", `${(Math.random() - 0.5) * 320}deg`);
+              document.body.appendChild(p);
+              setTimeout(() => p.remove(), 880);
+            }
+          }
+          wasShown = isSuccess;
+        }).observe(toastEl, { attributes: true, attributeFilter: ["class"] });
+      }
+
+      /* 3. Smooth ₹ Count-Up on Receipt Summary Totals */
+      const appEl = document.getElementById("app");
+      let lastMoneyStr = "";
+      if (appEl) {
+        new MutationObserver(() => {
+          const numEl = appEl.querySelector(".ticket strong");
+          if (!numEl) { lastMoneyStr = ""; return; }
+          const finalText = numEl.textContent.trim();
+          if (finalText === lastMoneyStr || !finalText.startsWith("₹")) return;
+          lastMoneyStr = finalText;
+          const targetVal = parseFloat(finalText.replace(/[₹,]/g, ""));
+          if (!(targetVal > 0)) return;
+          const start = performance.now();
+          const duration = 420;
+          const tick = (now) => {
+            const t = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            const cur = targetVal * eased;
+            numEl.textContent = "₹" + cur.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (t < 1) requestAnimationFrame(tick);
+            else numEl.textContent = finalText;
+          };
+          requestAnimationFrame(tick);
+        }).observe(appEl, { childList: true });
+      }
+    })();
+  </script>
 </body>
 </html>
