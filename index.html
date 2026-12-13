@@ -8,14 +8,182 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
+  <style>
+    /* Cool Glassmorphic Theme Switcher (Overrides older button styles) */
+    .theme-switcher {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: 14px;
+      z-index: 99999;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px 8px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold, #9a7b4f);
+      background: var(--card, #fffdf9);
+      color: var(--ink, #1f2421);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+    }
+
+    .theme-btn:active {
+      transform: scale(0.95);
+    }
+
+    .theme-btn-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--paper, #f6f3ee) 48%, var(--gold, #9a7b4f) 52%);
+      border: 1.5px solid var(--line, rgba(0, 0, 0, 0.18));
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+      transition: transform 0.35s ease;
+    }
+
+    .theme-switcher.is-open .theme-btn-dot {
+      transform: rotate(180deg);
+    }
+
+    .theme-btn-chevron {
+      width: 14px;
+      height: 14px;
+      opacity: 0.7;
+      transition: transform 0.25s ease;
+    }
+
+    .theme-switcher.is-open .theme-btn-chevron {
+      transform: rotate(180deg);
+    }
+
+    .theme-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 276px;
+      max-width: calc(100vw - 28px);
+      padding: 14px;
+      border-radius: 20px;
+      background: var(--card, #fffdf9);
+      color: var(--ink, #1f2421);
+      border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-8px) scale(0.96);
+      transform-origin: top right;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s;
+    }
+
+    .theme-switcher.is-open .theme-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .theme-menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .theme-menu-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted, #666c68);
+    }
+
+    .theme-menu-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--paper, #f6f3ee);
+      color: var(--gold, #9a7b4f);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .theme-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--ink, #1f2421);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .theme-opt:hover {
+      background: rgba(128, 128, 128, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .theme-opt.is-active {
+      border-color: var(--gold, #9a7b4f);
+      background: rgba(128, 128, 128, 0.12);
+      font-weight: 700;
+    }
+
+    .theme-opt.is-active::after {
+      content: "✓";
+      margin-left: auto;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--gold, #9a7b4f);
+    }
+
+    .swatch {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--s1) 50%, var(--s2) 50%);
+      border: 1.5px solid rgba(128, 128, 128, 0.35);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+    }
+  </style>
 </head>
 <body>
   <div id="app"><div class="splash">Loading…</div></div>
   <div id="modal" class="modal hidden"></div>
   <div id="toast" role="status"></div>
 
-  <!-- Floating Theme Switcher Button -->
+  <!-- Floating Cool Theme Switcher -->
   <div class="theme-switcher" id="theme-switcher">
     <button
       type="button"
@@ -26,11 +194,17 @@
       aria-label="Change theme"
     >
       <span class="theme-btn-dot"></span>
-      <span>Theme</span>
+      <span id="theme-btn-label">Warm Ivory</span>
+      <svg class="theme-btn-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 7.5L10 12.5L15 7.5"></path>
+      </svg>
     </button>
 
-    <div class="theme-menu" id="theme-menu" role="menu" hidden>
-      <div class="theme-menu-title">Choose theme</div>
+    <div class="theme-menu" id="theme-menu" role="menu">
+      <div class="theme-menu-head">
+        <span class="theme-menu-title">Appearance</span>
+        <span class="theme-menu-badge">10 Themes</span>
+      </div>
       <div class="theme-grid">
         <button type="button" class="theme-opt" data-set-theme="ivory">
           <span class="swatch" style="--s1:#f6f3ee;--s2:#9a7b4f;"></span>
@@ -78,48 +252,79 @@
 
   <script>
     (() => {
-      const THEME_META = {
-        ivory: "#f6f3ee",
-        champagne: "#f1f2f4",
-        sage: "#f0f4f1",
-        sandstone: "#f4efe9",
-        forest: "#f2f4ef",
-        merlot: "#f7f2f3",
-        nordic: "#f0f3f7",
-        midnight: "#101622",
-        espresso: "#161210",
-        obsidian: "#121315"
+      const LIGHT_BASE = {
+        "--pos": "#0b8a5f",
+        "--neg": "#cf3f2e",
+        "--pos-bg": "#e3f4ec",
+        "--neg-bg": "#fbe9e6",
+        "--invite-text": "#fffdf9",
+        "--invite-sub": "rgba(255, 253, 249, 0.72)",
+        "--chip-text": "#fffdf9",
+        "--toast-text": "#fffdf9"
+      };
+
+      const DARK_BASE = {
+        "--pos": "#4ade80",
+        "--neg": "#f87171",
+        "--pos-bg": "rgba(74, 222, 128, 0.12)",
+        "--neg-bg": "rgba(248, 113, 113, 0.12)"
+      };
+
+      const THEMES = {
+        ivory: { label: "Warm Ivory", vars: { ...LIGHT_BASE, "--ink": "#1f2421", "--paper": "#f6f3ee", "--white": "#fffdf9", "--card": "#fffdf9", "--muted": "#666c68", "--line": "rgba(31, 36, 33, 0.12)", "--gold": "#9a7b4f", "--gold-deep": "#7d623b", "--btn-text": "#fffdf9", "--invite-bg": "#1f2421", "--chip-bg": "#1f2421", "--toast-bg": "#1f2421" } },
+        champagne: { label: "Champagne", vars: { ...LIGHT_BASE, "--ink": "#1b2432", "--paper": "#f1f2f4", "--white": "#ffffff", "--card": "#ffffff", "--muted": "#647082", "--line": "rgba(27, 36, 50, 0.12)", "--gold": "#a88753", "--gold-deep": "#8c6e3f", "--btn-text": "#ffffff", "--invite-bg": "#1b2432", "--chip-bg": "#1b2432", "--toast-bg": "#1b2432" } },
+        sage: { label: "Sage Linen", vars: { ...LIGHT_BASE, "--ink": "#1b2a24", "--paper": "#f0f4f1", "--white": "#fbfdfb", "--card": "#fbfdfb", "--muted": "#5d7067", "--line": "rgba(27, 42, 36, 0.12)", "--gold": "#4f6f5f", "--gold-deep": "#3c584a", "--btn-text": "#ffffff", "--invite-bg": "#1b2a24", "--chip-bg": "#1b2a24", "--toast-bg": "#1b2a24" } },
+        sandstone: { label: "Sandstone", vars: { ...LIGHT_BASE, "--ink": "#2b211c", "--paper": "#f4efe9", "--white": "#fcfaf7", "--card": "#fcfaf7", "--muted": "#75655c", "--line": "rgba(43, 33, 28, 0.12)", "--gold": "#8c5e3c", "--gold-deep": "#70492d", "--btn-text": "#fcfaf7", "--invite-bg": "#2b211c", "--chip-bg": "#2b211c", "--toast-bg": "#2b211c" } },
+        forest: { label: "Forest", vars: { ...LIGHT_BASE, "--ink": "#14281d", "--paper": "#f2f4ef", "--white": "#fcfdfa", "--card": "#fcfdfa", "--muted": "#5a6d62", "--line": "rgba(20, 40, 29, 0.12)", "--gold": "#264e3d", "--gold-deep": "#1b3a2d", "--btn-text": "#f7f9f5", "--invite-bg": "#14281d", "--chip-bg": "#14281d", "--toast-bg": "#14281d" } },
+        merlot: { label: "Merlot", vars: { ...LIGHT_BASE, "--ink": "#2b181d", "--paper": "#f7f2f3", "--white": "#fdfbfb", "--card": "#fdfbfb", "--muted": "#755b62", "--line": "rgba(43, 24, 29, 0.12)", "--gold": "#7d3645", "--gold-deep": "#622835", "--btn-text": "#fdfbfb", "--invite-bg": "#2b181d", "--chip-bg": "#2b181d", "--toast-bg": "#2b181d" } },
+        nordic: { label: "Nordic Mist", vars: { ...LIGHT_BASE, "--ink": "#1e293b", "--paper": "#f0f3f7", "--white": "#fbfcfd", "--card": "#fbfcfd", "--muted": "#617185", "--line": "rgba(30, 41, 59, 0.12)", "--gold": "#4a6482", "--gold-deep": "#384e68", "--btn-text": "#ffffff", "--invite-bg": "#1e293b", "--chip-bg": "#1e293b", "--toast-bg": "#1e293b" } },
+        midnight: { label: "Midnight", vars: { ...DARK_BASE, "--ink": "#ebeef2", "--paper": "#101622", "--white": "#192233", "--card": "#192233", "--muted": "#98a4b8", "--line": "rgba(235, 238, 242, 0.14)", "--gold": "#c8a972", "--gold-deep": "#ad8d56", "--btn-text": "#101622", "--invite-bg": "#1f2b40", "--invite-text": "#ebeef2", "--invite-sub": "#a5b1c7", "--chip-bg": "#c8a972", "--chip-text": "#101622", "--toast-bg": "#24314a", "--toast-text": "#ebeef2" } },
+        espresso: { label: "Espresso", vars: { ...DARK_BASE, "--ink": "#f0eae1", "--paper": "#161210", "--white": "#221c18", "--card": "#221c18", "--muted": "#ab9f93", "--line": "rgba(240, 234, 225, 0.14)", "--gold": "#c49a6c", "--gold-deep": "#a67f53", "--btn-text": "#161210", "--invite-bg": "#2c241f", "--invite-text": "#f0eae1", "--invite-sub": "#bcae9f", "--chip-bg": "#c49a6c", "--chip-text": "#161210", "--toast-bg": "#322822", "--toast-text": "#f0eae1" } },
+        obsidian: { label: "Obsidian", vars: { ...DARK_BASE, "--ink": "#f1f0ec", "--paper": "#121315", "--white": "#1c1e22", "--card": "#1c1e22", "--muted": "#9da0a6", "--line": "rgba(241, 240, 236, 0.14)", "--gold": "#d2b47c", "--gold-deep": "#b6975e", "--btn-text": "#121315", "--invite-bg": "#25282e", "--invite-text": "#f1f0ec", "--invite-sub": "#b0b3b8", "--chip-bg": "#d2b47c", "--chip-text": "#121315", "--toast-bg": "#2b2e35", "--toast-text": "#f1f0ec" } }
       };
 
       const switcher = document.getElementById("theme-switcher");
       const btn = document.getElementById("theme-btn");
-      const menu = document.getElementById("theme-menu");
-      const options = menu.querySelectorAll(".theme-opt");
+      const btnLabel = document.getElementById("theme-btn-label");
+      const options = switcher.querySelectorAll(".theme-opt");
       const themeMetaTag = document.querySelector('meta[name="theme-color"]');
 
       function applyTheme(name) {
-        const theme = THEME_META[name] ? name : "ivory";
-        document.documentElement.setAttribute("data-theme", theme);
-        localStorage.setItem("splitease-theme", theme);
-        if (themeMetaTag) themeMetaTag.setAttribute("content", THEME_META[theme]);
+        const key = THEMES[name] ? name : "ivory";
+        const { label, vars } = THEMES[key];
+        const root = document.documentElement;
+
+        root.setAttribute("data-theme", key);
+        Object.entries(vars).forEach(([prop, val]) => {
+          root.style.setProperty(prop, val);
+        });
+
+        document.body.style.backgroundColor = vars["--paper"];
+        document.body.style.color = vars["--ink"];
+        btnLabel.textContent = label;
+
+        if (themeMetaTag) themeMetaTag.setAttribute("content", vars["--paper"]);
+        try { localStorage.setItem("splitease-theme", key); } catch {}
+
         options.forEach((opt) => {
-          opt.classList.toggle("is-active", opt.dataset.setTheme === theme);
+          opt.classList.toggle("is-active", opt.dataset.setTheme === key);
         });
       }
 
       function closeMenu() {
-        menu.hidden = true;
+        switcher.classList.remove("is-open");
         btn.setAttribute("aria-expanded", "false");
       }
 
-      btn.addEventListener("click", () => {
-        const opening = menu.hidden;
-        menu.hidden = !opening;
-        btn.setAttribute("aria-expanded", String(opening));
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = switcher.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", String(isOpen));
       });
 
       options.forEach((opt) => {
-        opt.addEventListener("click", () => {
+        opt.addEventListener("click", (e) => {
+          e.stopPropagation();
           applyTheme(opt.dataset.setTheme);
           closeMenu();
         });
@@ -133,7 +338,9 @@
         if (e.key === "Escape") closeMenu();
       });
 
-      applyTheme(localStorage.getItem("splitease-theme") || "ivory");
+      let saved = "ivory";
+      try { saved = localStorage.getItem("splitease-theme") || "ivory"; } catch {}
+      applyTheme(saved);
     })();
   </script>
   <script type="module" src="app.js"></script>
