@@ -3,17 +3,139 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14213d">
+  <meta name="theme-color" content="#f6f3ee">
   <title>SplitEase</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app"><div class="splash">Loading…</div></div>
   <div id="modal" class="modal hidden"></div>
   <div id="toast" role="status"></div>
+
+  <!-- Floating Theme Switcher Button -->
+  <div class="theme-switcher" id="theme-switcher">
+    <button
+      type="button"
+      id="theme-btn"
+      class="theme-btn"
+      aria-haspopup="true"
+      aria-expanded="false"
+      aria-label="Change theme"
+    >
+      <span class="theme-btn-dot"></span>
+      <span>Theme</span>
+    </button>
+
+    <div class="theme-menu" id="theme-menu" role="menu" hidden>
+      <div class="theme-menu-title">Choose theme</div>
+      <div class="theme-grid">
+        <button type="button" class="theme-opt" data-set-theme="ivory">
+          <span class="swatch" style="--s1:#f6f3ee;--s2:#9a7b4f;"></span>
+          <span>Warm Ivory</span>
+        </button>
+        <button type="button" class="theme-opt" data-set-theme="champagne">
+          <span class="swatch" style="--s1:#f1f2f4;--s2:#a88753;"></span>
+          <span>Champagne</span>
+        </button>
+        <button type="button" class="theme-opt" data-set-theme="sage">
+          <span class="swatch" style="--s1:#f0f4f1;--s2:#4f6f5f;"></span>
+          <span>Sage Linen</span>
+        </button>
+        <button type="button" class="theme-opt" data-set-theme="sandstone">
+          <span class="swatch" style="--s1:#f4efe9;--s2:#8c5e3c;"></span>
+          <span>Sandstone</span>
+        </button>
+        <button type="button" class="theme-opt" data-set-theme="forest">
+          <span class="swatch" style="--s1:#f2f4ef;--s2:#264e3d;"></span>
+          <span>Forest</span>
+        </button>
+        <button type="button" class="theme-opt" data-set-theme="merlot">
+          <span class="swatch" style="--s1:#f7f2f3;--s2:#7d3645;"></span>
+          <span>Merlot</span>
+        </button>
+        <button type="button" class="theme-opt" data-set-theme="nordic">
+          <span class="swatch" style="--s1:#f0f3f7;--s2:#4a6482;"></span>
+          <span>Nordic Mist</span>
+        </button>
+        <button type="button" class="theme-opt" data-set-theme="midnight">
+          <span class="swatch" style="--s1:#101622;--s2:#c8a972;"></span>
+          <span>Midnight</span>
+        </button>
+        <button type="button" class="theme-opt" data-set-theme="espresso">
+          <span class="swatch" style="--s1:#161210;--s2:#c49a6c;"></span>
+          <span>Espresso</span>
+        </button>
+        <button type="button" class="theme-opt" data-set-theme="obsidian">
+          <span class="swatch" style="--s1:#121315;--s2:#d2b47c;"></span>
+          <span>Obsidian</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const THEME_META = {
+        ivory: "#f6f3ee",
+        champagne: "#f1f2f4",
+        sage: "#f0f4f1",
+        sandstone: "#f4efe9",
+        forest: "#f2f4ef",
+        merlot: "#f7f2f3",
+        nordic: "#f0f3f7",
+        midnight: "#101622",
+        espresso: "#161210",
+        obsidian: "#121315"
+      };
+
+      const switcher = document.getElementById("theme-switcher");
+      const btn = document.getElementById("theme-btn");
+      const menu = document.getElementById("theme-menu");
+      const options = menu.querySelectorAll(".theme-opt");
+      const themeMetaTag = document.querySelector('meta[name="theme-color"]');
+
+      function applyTheme(name) {
+        const theme = THEME_META[name] ? name : "ivory";
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("splitease-theme", theme);
+        if (themeMetaTag) themeMetaTag.setAttribute("content", THEME_META[theme]);
+        options.forEach((opt) => {
+          opt.classList.toggle("is-active", opt.dataset.setTheme === theme);
+        });
+      }
+
+      function closeMenu() {
+        menu.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+      }
+
+      btn.addEventListener("click", () => {
+        const opening = menu.hidden;
+        menu.hidden = !opening;
+        btn.setAttribute("aria-expanded", String(opening));
+      });
+
+      options.forEach((opt) => {
+        opt.addEventListener("click", () => {
+          applyTheme(opt.dataset.setTheme);
+          closeMenu();
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!switcher.contains(e.target)) closeMenu();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+
+      applyTheme(localStorage.getItem("splitease-theme") || "ivory");
+    })();
+  </script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
