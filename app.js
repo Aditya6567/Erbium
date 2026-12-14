@@ -1162,11 +1162,57 @@ function upiQuery(upi, name, paise, note) {
   return q;
 }
 
-// Android opens the link itself (the phone shows its UPI apps). This runs for iPhone and computers.
+// Which kind of device is this? It decides how "Pay via UPI" opens the payment app.
+function payPlatform() {
+  const ua = navigator.userAgent || "";
+  const touch = navigator.maxTouchPoints || 0;
+  if (/Android/i.test(ua)) return "android";
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && touch > 1)) return "ios";   // iPad in "desktop site" mode
+  if (/Linux|X11/i.test(ua) && touch > 1) return "android";                                  // Android in "desktop site" mode
+  return "desktop";
+}
+
+// QR code library, loaded only when a computer needs it
+function loadQrLib() {
+  if (window.QRCode) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+    sc.onload = resolve;
+    sc.onerror = reject;
+    document.head.appendChild(sc);
+  });
+}
+
+// On a computer there is no UPI app, so show a QR code that the person scans with their phone
+async function showUpiQr(upi, paise, link) {
+  openModal(`
+    <h3>Scan to pay</h3>
+    <p class="help">Open any UPI app (Google Pay, PhonePe, Paytm...) on your phone and scan this code${paise > 0 ? ` to pay ${money(paise)}` : ""}.</p>
+    <div style="display:grid;place-items:center;margin:14px 0;">
+      <div id="upiQr" style="background:#fff;padding:12px;border-radius:14px;min-width:200px;min-height:200px;display:grid;place-items:center;">
+        <small style="color:#667085;">Making QR code…</small>
+      </div>
+    </div>
+    <div class="upi-row"><code>${esc(upi)}</code><button type="button" class="mini neutral" style="margin-top:0;" data-act="copyUpi" data-upi="${esc(upi)}">Copy</button></div>
+    <div style="margin-top:14px;"><button type="button" class="btn ghost" data-act="closeModal">Close</button></div>`);
+  try {
+    await loadQrLib();
+    const box = $("upiQr");
+    if (!box) return;                       // the person closed the window meanwhile
+    box.innerHTML = "";
+    new window.QRCode(box, { text: link, width: 200, height: 200, colorDark: "#000000", colorLight: "#ffffff", correctLevel: window.QRCode.CorrectLevel.M });
+  } catch (err) {
+    console.error(err);
+    const box = $("upiQr");
+    if (box) box.innerHTML = `<small style="color:#667085;text-align:center;">Could not make the QR code. Copy the UPI ID and pay from your phone.</small>`;
+  }
+}
+
+// Android opens the link itself (its UPI app picker). This runs for iPhone and computers.
 function payViaUpi(upi, name, paise) {
   const q = upiQuery(upi, name, paise, upiNote(currentGroup()));
-  const ua = navigator.userAgent || "";
-  if (/iPhone|iPad|iPod/i.test(ua)) {
+  if (payPlatform() === "ios") {
     const href = scheme => esc(scheme + q);
     openModal(`
       <h3>Pay with</h3>
@@ -1179,8 +1225,7 @@ function payViaUpi(upi, name, paise) {
       </div>`);
     return;
   }
-  try { if (navigator.clipboard) navigator.clipboard.writeText(upi); } catch { /* ignore */ }
-  toast("Open this on your phone to pay with a UPI app. UPI ID copied.");
+  showUpiQr(upi, paise, "upi://pay?" + q);
 }
 
 function openReceiptModal(expId) {
@@ -2064,7 +2109,7 @@ document.addEventListener("click", async e => {
       if (g) await openPaymentHub(g, el.dataset.to || null, Number(el.dataset.paise || 0));
       break;
     case "payUpi": {
-      if (/Android/i.test(navigator.userAgent || "")) break;   // the link opens the payment app by itself
+      if (payPlatform() === "android") break;   // the link opens the payment app by itself
       e.preventDefault();
       payViaUpi(el.dataset.upi, el.dataset.name, Number(el.dataset.paise || 0));
       break;
