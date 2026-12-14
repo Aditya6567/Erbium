@@ -1267,32 +1267,41 @@ async function showUpiQr(upi, paise, link) {
 }
 
 // The "Pay with" window: pick Google Pay, PhonePe, Paytm ... (computers get a QR code instead)
+
+// Pay via UPI: Android opens the phone's standard UPI app chooser;
+// desktop shows a scannable QR; iPhone keeps the available app links.
 function payViaUpi(upi, name, paise) {
   const q = upiQuery(upi, name, paise, upiNote(currentGroup()));
   const platform = payPlatform();
-  if (platform === "desktop") { showUpiQr(upi, paise, "upi://pay?" + q); return; }
+  const link = "upi://pay?" + q;
 
-  const android = platform === "android";
+  if (platform === "desktop") {
+    showUpiQr(upi, paise, link);
+    return;
+  }
+
+  if (platform === "android") {
+    // Open Android's standard UPI app chooser.
+    window.location.href = link;
+    return;
+  }
+
   const apps = UPI_APPS
-    .filter(a => android || a.ios)
-    .map(a => `<a class="btn primary" style="text-decoration:none;" href="${esc(android ? androidIntent(q, a.pkg) : a.ios + q)}">${a.name}</a>`)
+    .filter(a => a.ios)
+    .map(a => `<a class="btn primary" style="text-decoration:none;" href="${esc(a.ios + q)}">${a.name}</a>`)
     .join("");
-  const other = android
-    ? `<a class="btn ghost" style="text-decoration:none;" data-act="payOtherUpi" data-upi="${esc(upi)}" data-paise="${paise}" href="${esc("upi://pay?" + q)}">Other UPI app</a>`
-    : "";
+
   openModal(`
     <h3>Pay with</h3>
-    <p class="help">Choose your payment app${paise > 0 ? ` to pay ${money(paise)}` : ""}.</p>
+    <p class="help">Choose a payment app${paise > 0 ? ` to pay ${money(paise)}` : ""}.</p>
     <div class="upi-row" style="margin-top:12px;">
-      <div><code>${esc(upi)}</code><br><small id="upiCopyState" class="note" style="margin:0;">${upiCopied ? "UPI ID copied" : "Copying UPI ID…"}</small></div>
+      <div><code>${esc(upi)}</code></div>
       <button type="button" class="mini neutral" style="margin-top:0;" data-act="copyUpi" data-upi="${esc(upi)}">Copy</button>
     </div>
     <div style="display:grid;gap:10px;margin-top:14px;">
-      ${apps}
-      ${other}
+      ${apps || `<p class="help">No compatible payment app link is available on this device. Copy the UPI ID and pay from your UPI app.</p>`}
       <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
-    </div>
-    ${android ? `<p class="note" style="margin-top:12px;">App not installed? Tapping it opens its Play Store page so you can install it.</p>` : ""}`);
+    </div>`);
 }
 
 function openReceiptModal(expId) {
