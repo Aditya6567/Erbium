@@ -1115,10 +1115,8 @@ async function openPaymentHub(g, focusUid = null, amountPaise = 0) {
 
     const cards = list.map(m => {
       const isFocused = focusUid && m.uid === focusUid;
-      const amtRupees = amountPaise > 0 ? (amountPaise / 100).toFixed(2) : "";
-      const upiLink = m.upiId
-        ? `upi://pay?pa=${encodeURIComponent(m.upiId)}&pn=${encodeURIComponent(m.name)}${amtRupees && isFocused ? `&am=${amtRupees}` : ""}&cu=INR`
-        : "";
+      const payPaise = isFocused ? amountPaise : 0;
+      const upiQ = m.upiId ? upiQuery(m.upiId, m.name, payPaise, upiNote(g)) : "";
 
       return `
         <div class="qr-member-card ${isFocused ? "highlight" : ""}">
@@ -1134,7 +1132,7 @@ async function openPaymentHub(g, focusUid = null, amountPaise = 0) {
               <code>${esc(m.upiId)}</code>
               <div class="upi-acts">
                 <button type="button" class="mini neutral" style="margin-top:0;" data-act="copyUpi" data-upi="${esc(m.upiId)}">Copy</button>
-                <a class="settle-btn" style="margin-top:0;text-decoration:none;" href="${upiLink}">Pay via UPI</a>
+                <a class="settle-btn" style="margin-top:0;text-decoration:none;" href="upi://pay?${esc(upiQ)}" data-act="payUpi" data-upi="${esc(m.upiId)}" data-name="${esc(m.name)}" data-paise="${payPaise}">Pay via UPI</a>
               </div>
             </div>` : ""}
         </div>`;
@@ -1152,6 +1150,37 @@ async function openPaymentHub(g, focusUid = null, amountPaise = 0) {
     closeModal();
     toast("Could not load Payment QRs.", "bad");
   }
+}
+
+// --- Pay via UPI: opens the user's payment app (Google Pay, PhonePe, Paytm, BHIM ...) ---
+const upiNote = g => ("Settle up: " + (g && g.name ? g.name : "group")).slice(0, 50);
+
+function upiQuery(upi, name, paise, note) {
+  let q = `pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(name)}&cu=INR`;
+  if (paise > 0) q += `&am=${(paise / 100).toFixed(2)}`;
+  if (note) q += `&tn=${encodeURIComponent(note)}`;
+  return q;
+}
+
+// Android opens the link itself (the phone shows its UPI apps). This runs for iPhone and computers.
+function payViaUpi(upi, name, paise) {
+  const q = upiQuery(upi, name, paise, upiNote(currentGroup()));
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    const href = scheme => esc(scheme + q);
+    openModal(`
+      <h3>Pay with</h3>
+      <p class="help">Choose your payment app.</p>
+      <div style="display:grid;gap:10px;margin-top:12px;">
+        <a class="btn primary" style="text-decoration:none;" href="${href("gpay://upi/pay?")}">Google Pay</a>
+        <a class="btn primary" style="text-decoration:none;" href="${href("phonepe://pay?")}">PhonePe</a>
+        <a class="btn primary" style="text-decoration:none;" href="${href("paytmmp://pay?")}">Paytm</a>
+        <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
+      </div>`);
+    return;
+  }
+  try { if (navigator.clipboard) navigator.clipboard.writeText(upi); } catch { /* ignore */ }
+  toast("Open this on your phone to pay with a UPI app. UPI ID copied.");
 }
 
 function openReceiptModal(expId) {
@@ -2034,6 +2063,12 @@ document.addEventListener("click", async e => {
     case "openPayHub":
       if (g) await openPaymentHub(g, el.dataset.to || null, Number(el.dataset.paise || 0));
       break;
+    case "payUpi": {
+      if (/Android/i.test(navigator.userAgent || "")) break;   // the link opens the payment app by itself
+      e.preventDefault();
+      payViaUpi(el.dataset.upi, el.dataset.name, Number(el.dataset.paise || 0));
+      break;
+    }
     case "copyUpi":
       if (el.dataset.upi) {
         try { await navigator.clipboard.writeText(el.dataset.upi); toast("UPI ID copied!"); }
