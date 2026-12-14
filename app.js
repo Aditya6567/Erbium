@@ -2186,13 +2186,19 @@ document.addEventListener("click", async e => {
       break;
     
     
-case "payUpi": {
-  copyUpiId(el.dataset.upi);
 
-  if (payPlatform() === "android") {
-    // Let the browser open the actual UPI link from the anchor.
-    break;
-  }
+case "payUpi": {
+  e.preventDefault();
+
+  payViaUpi(
+    el.dataset.upi,
+    el.dataset.name,
+    Number(el.dataset.paise || 0)
+  );
+
+  break;
+}
+
 
   e.preventDefault();
   payViaUpi(
