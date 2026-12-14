@@ -1116,10 +1116,9 @@ async function openPaymentHub(g, focusUid = null, amountPaise = 0) {
     const cards = list.map(m => {
       const isFocused = focusUid && m.uid === focusUid;
       const payPaise = isFocused ? amountPaise : 0;
-      const upiQ = m.upiId ? upiQuery(m.upiId, m.name, payPaise, upiNote(g)) : "";
-      const payControl = !m.upiId ? "" : payPlatform() === "desktop"
-  ? `<button type="button" class="settle-btn" style="margin-top:0;" data-act="showUpiQr" data-upi="${esc(m.upiId)}" data-paise="${payPaise}" data-link="upi://pay?${esc(upiQ)}">Pay via UPI</button>`
-  : `<a class="settle-btn" style="margin-top:0;text-decoration:none;" href="upi://pay?${esc(upiQ)}">Pay via UPI</a>`;
+      const payControl = !m.upiId
+        ? ""
+        : `<button type="button" class="settle-btn" style="margin-top:0;" data-act="payUpi" data-upi="${esc(m.upiId)}" data-name="${esc(m.name)}" data-paise="${payPaise}">Pay via UPI</button>`;
 
       return `
         <div class="qr-member-card ${isFocused ? "highlight" : ""}">
@@ -1159,7 +1158,9 @@ async function openPaymentHub(g, focusUid = null, amountPaise = 0) {
 const upiNote = g => ("Settle up: " + (g && g.name ? g.name : "group")).slice(0, 50);
 
 function upiQuery(upi, name, paise, note) {
-  let q = `pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(name)}&cu=INR`;
+  const cleanUpi = encodeURIComponent(String(upi || "").trim()).replace(/%40/g, "@");
+  const cleanName = encodeURIComponent(String(name || "Friend").trim());
+  let q = `pa=${cleanUpi}&pn=${cleanName}&cu=INR`;
   if (paise > 0) q += `&am=${(paise / 100).toFixed(2)}`;
   if (note) q += `&tn=${encodeURIComponent(note)}`;
   return q;
@@ -1185,6 +1186,7 @@ const UPI_APPS = [
 const playUrl = pkg => `https://play.google.com/store/apps/details?id=${pkg}`;
 // Opens the app if it is installed, otherwise Chrome takes the person to that app's Play Store page
 const androidIntent = (q, pkg) => `intent://pay?${q}#Intent;scheme=upi;package=${pkg};S.browser_fallback_url=${encodeURIComponent(playUrl(pkg))};end`;
+const androidAnyIntent = q => `intent://pay?${q}#Intent;scheme=upi;end`;
 
 // Copy the UPI ID whenever someone taps Pay via UPI, so it can be pasted into any payment app
 let upiCopied = false;
@@ -1196,7 +1198,7 @@ async function copyUpiId(upi) {
   return upiCopied;
 }
 
-// If "Other UPI app" opens nothing, this device probably has no payment app: show the install popup
+// If "Choose Any Installed UPI App" opens nothing, this device probably has no payment app: show the install popup
 let upiWatchTimer = null;
 function watchUpiOpen(upi, paise, link) {
   clearTimeout(upiWatchTimer);
@@ -1269,10 +1271,8 @@ async function showUpiQr(upi, paise, link) {
   }
 }
 
-// The "Pay with" window: pick Google Pay, PhonePe, Paytm ... (computers get a QR code instead)
-
-// Pay via UPI: Android opens the phone's standard UPI app chooser;
-// desktop shows a scannable QR; iPhone keeps the available app links.
+// Pay via UPI: Android uses Chrome-compatible intent:// links,
+// desktop shows a scannable QR, iPhone shows the available app links.
 function payViaUpi(upi, name, paise) {
   const q = upiQuery(upi, name, paise, upiNote(currentGroup()));
   const platform = payPlatform();
@@ -1283,9 +1283,26 @@ function payViaUpi(upi, name, paise) {
     return;
   }
 
+  copyUpiId(upi);
+
   if (platform === "android") {
-    // Open Android's standard UPI app chooser.
-    window.location.href = link;
+    const appBtns = UPI_APPS.map(a =>
+      `<a class="btn primary" style="text-decoration:none;" href="${esc(androidIntent(q, a.pkg))}">${a.name}</a>`
+    ).join("");
+
+    openModal(`
+      <h3>Pay with</h3>
+      <p class="help">Choose a UPI app${paise > 0 ? ` to pay ${money(paise)}` : ""}.</p>
+      <div class="upi-row" style="margin-top:12px;">
+        <div><code>${esc(upi)}</code><br><small id="upiCopyState" class="note" style="margin:0;">UPI ID copied</small></div>
+        <button type="button" class="mini neutral" style="margin-top:0;" data-act="copyUpi" data-upi="${esc(upi)}">Copy</button>
+      </div>
+      <div style="display:grid;gap:10px;margin-top:14px;">
+        <a class="btn primary" style="text-decoration:none;" data-act="payOtherUpi" data-upi="${esc(upi)}" data-paise="${paise}" data-link="${esc(link)}" href="${esc(androidAnyIntent(q))}">Choose Any Installed UPI App</a>
+        ${appBtns}
+        <button type="button" class="btn ghost" data-act="showUpiQr" data-upi="${esc(upi)}" data-paise="${paise}" data-link="${esc(link)}">Show QR Code</button>
+        <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
+      </div>`);
     return;
   }
 
@@ -1303,6 +1320,7 @@ function payViaUpi(upi, name, paise) {
     </div>
     <div style="display:grid;gap:10px;margin-top:14px;">
       ${apps || `<p class="help">No compatible payment app link is available on this device. Copy the UPI ID and pay from your UPI app.</p>`}
+      <button type="button" class="btn ghost" data-act="showUpiQr" data-upi="${esc(upi)}" data-paise="${paise}" data-link="${esc(link)}">Show QR Code</button>
       <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
     </div>`);
 }
@@ -2187,13 +2205,14 @@ document.addEventListener("click", async e => {
     case "openPayHub":
       if (g) await openPaymentHub(g, el.dataset.to || null, Number(el.dataset.paise || 0));
       break;
-    
-     case "payUpi": {
-     break;
-   }
+    case "payUpi":
+      if (el.dataset.upi) {
+        payViaUpi(el.dataset.upi, el.dataset.name || "Friend", Number(el.dataset.paise || 0));
+      }
+      break;
     case "payOtherUpi":   // the link itself opens the phone's own app picker; we only watch whether anything opened
       copyUpiId(el.dataset.upi);
-      watchUpiOpen(el.dataset.upi, Number(el.dataset.paise || 0), el.getAttribute("href"));
+      watchUpiOpen(el.dataset.upi, Number(el.dataset.paise || 0), el.dataset.link || el.getAttribute("href"));
       break;
     case "showUpiQr":
       showUpiQr(el.dataset.upi, Number(el.dataset.paise || 0), el.dataset.link);
