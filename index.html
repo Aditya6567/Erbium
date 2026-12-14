@@ -2339,5 +2339,811 @@
       }
     })();
   </script>
+  <!-- ===== ERBIUM ANIMATED ONBOARDING (FIRST-TIME & WELCOME BACK) ===== -->
+<style>
+  #erb-ob-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100006;
+    background: rgba(15, 18, 24, 0.48);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    font-family: var(--font-sans, "Plus Jakarta Sans", system-ui, sans-serif);
+  }
+
+  #erb-ob-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .ob-card {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 30px;
+    padding: 20px 20px 22px;
+    background: color-mix(in srgb, var(--card, #ffffff) 95%, transparent);
+    color: var(--ink, #1f2e24);
+    border: 1.5px solid color-mix(in srgb, var(--gold, #5c8d6b) 36%, var(--line, rgba(0, 0, 0, 0.1)));
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transform: translateY(30px) scale(0.94);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  #erb-ob-modal.is-open .ob-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .ob-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .ob-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ob-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink, #1f2e24) 16%, transparent);
+    transition: width 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.24s ease;
+  }
+
+  .ob-dot.is-active {
+    width: 24px;
+    background: var(--gold, #5c8d6b);
+  }
+
+  .ob-dot.is-done {
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 55%, transparent);
+  }
+
+  .ob-skip {
+    border: 0;
+    background: none;
+    color: var(--muted, #5c6e62);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 5px 8px;
+    border-radius: 999px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .ob-skip:hover {
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 14%, transparent);
+    color: var(--ink, #1f2e24);
+  }
+
+  /* Cute Character Stage */
+  .ob-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 2px 0 12px;
+  }
+
+  .ob-mascot-wrap {
+    position: relative;
+    width: 108px;
+    height: 104px;
+    display: grid;
+    place-items: center;
+    animation: obFloat 2.8s ease-in-out infinite;
+  }
+
+  .ob-mascot-wrap.is-hop {
+    animation: obHop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), obFloat 2.8s ease-in-out 0.48s infinite;
+  }
+
+  .ob-mascot-glow {
+    position: absolute;
+    inset: 12px;
+    border-radius: 32px;
+    background: var(--gold, #5c8d6b);
+    opacity: 0.24;
+    filter: blur(20px);
+  }
+
+  .ob-svg {
+    position: relative;
+    width: 104px;
+    height: 104px;
+    overflow: visible;
+    filter: drop-shadow(0 12px 22px color-mix(in srgb, var(--gold, #5c8d6b) 32%, rgba(0, 0, 0, 0.14)));
+  }
+
+  .ob-arm-left {
+    transform-box: fill-box;
+    transform-origin: right center;
+    animation: obWaveL 1.8s ease-in-out infinite;
+  }
+
+  .ob-arm-right {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: obWaveR 1.4s ease-in-out infinite;
+  }
+
+  .ob-eye-group {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: obBlink 3s ease-in-out infinite;
+  }
+
+  .ob-sparkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: obTwinkle 1.6s ease-in-out infinite;
+  }
+
+  .ob-bubble {
+    position: relative;
+    margin-top: 4px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 14%, var(--paper, #f5f8f2));
+    border: 1px solid color-mix(in srgb, var(--gold, #5c8d6b) 28%, transparent);
+    color: var(--ink, #1f2e24);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    animation: obPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .ob-bubble::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 10px;
+    height: 10px;
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 14%, var(--paper, #f5f8f2));
+    border-left: 1px solid color-mix(in srgb, var(--gold, #5c8d6b) 28%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--gold, #5c8d6b) 28%, transparent);
+  }
+
+  /* Slide Content */
+  .ob-body {
+    animation: obSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ob-title {
+    font-family: var(--font-display, "Fraunces", Georgia, serif);
+    font-size: 1.48rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin: 4px 0 6px;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .ob-sub {
+    margin: 0 0 15px;
+    color: var(--muted, #5c6e62);
+    font-size: 0.86rem;
+    text-align: center;
+    line-height: 1.45;
+  }
+
+  .ob-options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+
+  .ob-opt {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 18px;
+    border: 1.5px solid var(--line, rgba(0, 0, 0, 0.1));
+    background: color-mix(in srgb, var(--paper, #f5f8f2) 65%, var(--card, #ffffff));
+    color: var(--ink, #1f2e24);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.2s ease;
+  }
+
+  .ob-opt:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold, #5c8d6b);
+  }
+
+  .ob-opt:active {
+    transform: scale(0.97);
+  }
+
+  .ob-opt.is-selected {
+    border-color: var(--gold, #5c8d6b);
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 16%, var(--card, #ffffff));
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--gold, #5c8d6b) 22%, transparent);
+  }
+
+  .ob-opt-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 16%, var(--card, #ffffff));
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .ob-opt-txt {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ob-opt-txt b {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .ob-opt-txt small {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--muted, #5c6e62);
+    margin-top: 1px;
+  }
+
+  .ob-opt-tick {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line, rgba(0, 0, 0, 0.16));
+    display: grid;
+    place-items: center;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: transparent;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    flex-shrink: 0;
+  }
+
+  .ob-opt.is-selected .ob-opt-tick {
+    background: var(--gold, #5c8d6b);
+    border-color: var(--gold, #5c8d6b);
+    color: var(--btn-text, #ffffff);
+    transform: scale(1.08);
+  }
+
+  /* Founders Story & Letter Cards */
+  .ob-founders-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .ob-founder-chip {
+    padding: 12px 10px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--paper, #f5f8f2) 72%, var(--card, #ffffff));
+    border: 1.5px solid var(--line, rgba(0, 0, 0, 0.1));
+    text-align: center;
+  }
+
+  .ob-founder-av {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 7px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold, #5c8d6b), var(--gold-deep, #457153));
+    color: var(--btn-text, #ffffff);
+    font-size: 1.25rem;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--gold, #5c8d6b) 28%, transparent);
+  }
+
+  .ob-founder-chip b {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+
+  .ob-founder-chip small {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted, #5c6e62);
+    margin-top: 2px;
+  }
+
+  .ob-note-box {
+    padding: 15px 16px;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 10%, var(--paper, #f5f8f2));
+    border: 1.5px dashed color-mix(in srgb, var(--gold, #5c8d6b) 42%, transparent);
+    font-size: 0.87rem;
+    line-height: 1.58;
+    color: var(--ink, #1f2e24);
+    margin-bottom: 14px;
+    text-align: left;
+  }
+
+  .ob-note-box p {
+    margin: 0 0 9px;
+  }
+
+  .ob-note-box p:last-child {
+    margin-bottom: 0;
+  }
+
+  .ob-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .ob-tag {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 14%, transparent);
+    color: var(--ink, #1f2e24);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .ob-sign {
+    margin-top: 10px;
+    font-family: var(--font-display, "Fraunces", Georgia, serif);
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--gold-deep, #457153);
+    text-align: right;
+  }
+
+  [data-theme="nightlilac"] .ob-sign,
+  [data-theme="mocha"] .ob-sign,
+  [data-theme="matchanight"] .ob-sign {
+    color: var(--gold, #b69cff);
+  }
+
+  .ob-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .ob-actions .btn {
+    padding: 13px 16px;
+    font-size: 0.92rem;
+  }
+
+  .ob-actions .btn.back-btn {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 13px 16px;
+  }
+
+  @keyframes obFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  @keyframes obHop {
+    0% { transform: scale(0.88) translateY(6px); }
+    45% { transform: scale(1.08) translateY(-10px) rotate(-3deg); }
+    100% { transform: scale(1) translateY(0) rotate(0deg); }
+  }
+
+  @keyframes obWaveL {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-16deg); }
+  }
+
+  @keyframes obWaveR {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(22deg); }
+  }
+
+  @keyframes obBlink {
+    0%, 45%, 51%, 100% { transform: scaleY(1); }
+    48% { transform: scaleY(0.12); }
+  }
+
+  @keyframes obTwinkle {
+    0%, 100% { transform: scale(0.78) rotate(0deg); opacity: 0.55; }
+    50% { transform: scale(1.22) rotate(24deg); opacity: 1; }
+  }
+
+  @keyframes obPop {
+    from { opacity: 0; transform: scale(0.86) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes obSlideIn {
+    from { opacity: 0; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+</style>
+
+<div id="erb-ob-modal" role="dialog" aria-modal="true" aria-label="Welcome to Erbium">
+  <div class="ob-card">
+    <div class="ob-topbar">
+      <div class="ob-dots" id="ob-dots"></div>
+      <button type="button" class="ob-skip" id="ob-skip-btn">Skip</button>
+    </div>
+
+    <div class="ob-stage">
+      <div class="ob-mascot-wrap" id="ob-mascot-wrap">
+        <div class="ob-mascot-glow"></div>
+        <!-- Cute Animated Character: Erbi -->
+        <svg class="ob-svg" viewBox="0 0 130 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="obErGrad" x1="20" y1="16" x2="110" y2="106" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" style="stop-color: var(--gold, #5c8d6b);" />
+              <stop offset="100%" style="stop-color: var(--gold-deep, #457153);" />
+            </linearGradient>
+          </defs>
+
+          <!-- Orbiting Sparkles -->
+          <path class="ob-sparkle" d="M114 14 L116.4 20 L122.4 22.4 L116.4 24.8 L114 30.8 L111.6 24.8 L105.6 22.4 L111.6 20 Z" fill="var(--gold, #5c8d6b)" />
+          <path class="ob-sparkle" style="animation-delay:0.55s" d="M14 82 L15.7 86.2 L20 88 L15.7 89.8 L14 94 L12.3 89.8 L8 88 L12.3 86.2 Z" fill="var(--accent-soft, #f7b2c4)" />
+
+          <!-- Cute Little Waving Arms -->
+          <path class="ob-arm-left" d="M23 68 Q10 64 11 54" stroke="var(--gold-deep, #457153)" stroke-width="7" stroke-linecap="round" />
+          <path class="ob-arm-right" d="M107 66 Q121 56 118 44" stroke="var(--gold, #5c8d6b)" stroke-width="7" stroke-linecap="round" />
+
+          <!-- Cute Feet -->
+          <ellipse cx="48" cy="108" rx="9" ry="5" fill="var(--gold-deep, #457153)" />
+          <ellipse cx="82" cy="108" rx="9" ry="5" fill="var(--gold-deep, #457153)" />
+
+          <!-- Mascot Body -->
+          <rect x="21" y="18" width="88" height="88" rx="30" fill="url(#obErGrad)" />
+          <rect x="25" y="22" width="80" height="80" rx="26" stroke="rgba(255,255,255,0.34)" stroke-width="1.5" />
+
+          <!-- 68 & Rupee Tag -->
+          <text x="35" y="37" fill="var(--btn-text, #ffffff)" opacity="0.84" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">68</text>
+          <text x="94" y="37" text-anchor="end" fill="var(--btn-text, #ffffff)" opacity="0.94" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">₹</text>
+          <text x="65" y="61" text-anchor="middle" fill="var(--btn-text, #ffffff)" font-family="Fraunces, Georgia, serif" font-size="29" font-weight="800" letter-spacing="-1">Er</text>
+
+          <!-- Rosy Cheeks -->
+          <ellipse cx="42" cy="81" rx="6" ry="3.6" fill="#ff9ebb" opacity="0.78" />
+          <ellipse cx="88" cy="81" rx="6" ry="3.6" fill="#ff9ebb" opacity="0.78" />
+
+          <!-- Dynamic Face Container (changes per slide!) -->
+          <g id="ob-face"></g>
+        </svg>
+      </div>
+      <div class="ob-bubble" id="ob-bubble">Hey! I'm Erbi 👋</div>
+    </div>
+
+    <div class="ob-body" id="ob-body"></div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const obModal = document.getElementById("erb-ob-modal");
+    const obDots = document.getElementById("ob-dots");
+    const obBody = document.getElementById("ob-body");
+    const obBubble = document.getElementById("ob-bubble");
+    const obFace = document.getElementById("ob-face");
+    const obMascot = document.getElementById("ob-mascot-wrap");
+    const obSkip = document.getElementById("ob-skip-btn");
+
+    const FACES = {
+      curious: `
+        <g class="ob-eye-group">
+          <circle cx="51" cy="75" r="3.8" fill="var(--btn-text, #ffffff)" />
+          <circle cx="52.3" cy="73.6" r="1.2" fill="var(--gold-deep, #457153)" />
+          <circle cx="79" cy="75" r="3.8" fill="var(--btn-text, #ffffff)" />
+          <circle cx="80.3" cy="73.6" r="1.2" fill="var(--gold-deep, #457153)" />
+        </g>
+        <path d="M59 80 Q65 85 71 80" stroke="var(--btn-text, #ffffff)" stroke-width="2.6" stroke-linecap="round" fill="none" />`,
+      excited: `
+        <path d="M46 76 Q51 70 56 76" stroke="var(--btn-text, #ffffff)" stroke-width="2.8" stroke-linecap="round" fill="none" />
+        <path d="M74 76 Q79 70 84 76" stroke="var(--btn-text, #ffffff)" stroke-width="2.8" stroke-linecap="round" fill="none" />
+        <path d="M57 79 Q65 88 73 79" stroke="var(--btn-text, #ffffff)" stroke-width="2.8" stroke-linecap="round" fill="none" />`,
+      proud: `
+        <rect x="42" y="70" width="17" height="11" rx="5" stroke="var(--btn-text, #ffffff)" stroke-width="2.1" fill="rgba(255,255,255,0.16)" />
+        <rect x="71" y="70" width="17" height="11" rx="5" stroke="var(--btn-text, #ffffff)" stroke-width="2.1" fill="rgba(255,255,255,0.16)" />
+        <line x1="59" y1="75" x2="71" y2="75" stroke="var(--btn-text, #ffffff)" stroke-width="2" />
+        <path d="M58 84 Q65 89 72 84" stroke="var(--btn-text, #ffffff)" stroke-width="2.4" stroke-linecap="round" fill="none" />`,
+      love: `
+        <path d="M46 76 Q51 70 56 76" stroke="var(--btn-text, #ffffff)" stroke-width="2.8" stroke-linecap="round" fill="none" />
+        <path d="M74 76 Q79 70 84 76" stroke="var(--btn-text, #ffffff)" stroke-width="2.8" stroke-linecap="round" fill="none" />
+        <path d="M58 80 Q65 88 72 80 Z" fill="var(--btn-text, #ffffff)" />
+        <text x="65" y="13" text-anchor="middle" font-size="14">💛</text>`
+    };
+
+    const FOCUS_OPTIONS = [
+      { id: "control", icon: "🛡️", title: "Control my expenses", sub: "Stay inside budget & save smarter every month" },
+      { id: "split", icon: "🤝", title: "Split bills with friends", sub: "Trips, flatmates, café hangouts — zero awkwardness" },
+      { id: "track", icon: "📊", title: "Track my daily spending", sub: "See where every rupee goes with clean charts" },
+      { id: "all", icon: "✨", title: "All of the above!", sub: "Give me the full Erbium superpower" }
+    ];
+
+    const FIRST_TIME_SLIDES = [
+      {
+        id: "source",
+        mood: "curious",
+        bubble: "Hiii! I'm Erbi 👋 Quick question!",
+        title: "Where did you hear about us?",
+        sub: "Helps us know how you found our little corner of the internet.",
+        options: [
+          { id: "friend", icon: "👯", title: "A Friend", sub: "Someone awesome recommended Erbium" },
+          { id: "insta", icon: "📸", title: "Instagram", sub: "Saw a reel, story, or post on Insta" },
+          { id: "youtube", icon: "▶️", title: "YouTube", sub: "Found us through a YouTube video or short" }
+        ]
+      },
+      {
+        id: "focus",
+        mood: "excited",
+        bubble: "Ooh nice!! Tell me one more thing ✨",
+        title: "What's your primary focus?",
+        sub: "Pick what matters most to you right now.",
+        options: FOCUS_OPTIONS
+      },
+      {
+        id: "founders",
+        mood: "proud",
+        bubble: "Meet the two humans who built me! ☕",
+        title: "Built by 11th-Grade Aspirants",
+        sub: "Just two students learning real-world skills side by side.",
+        type: "founders"
+      },
+      {
+        id: "letter",
+        mood: "love",
+        bubble: "A little welcome note for you 💌",
+        title: "Welcome to Erbium!",
+        sub: "From Aditya & Priyanshu",
+        type: "letter-first"
+      }
+    ];
+
+    const WELCOME_BACK_SLIDES = [
+      {
+        id: "comeback",
+        mood: "excited",
+        bubble: "Yaaay, you're back!! Missed you 🥳",
+        title: "What brings you back today?",
+        sub: "Pick your mission for today's session.",
+        options: FOCUS_OPTIONS
+      },
+      {
+        id: "founders",
+        mood: "proud",
+        bubble: "Still grinding & improving every day 🚀",
+        title: "A Quick Note About Us",
+        sub: "Two 11th-grade aspirants building & learning side by side.",
+        type: "founders"
+      },
+      {
+        id: "letter",
+        mood: "love",
+        bubble: "Thank you for coming back! 💛",
+        title: "So Good to See You Again!",
+        sub: "From Aditya & Priyanshu",
+        type: "letter-back"
+      }
+    ];
+
+    let mode = "first";
+    let slides = FIRST_TIME_SLIDES;
+    let idx = 0;
+    const answers = {};
+
+    function triggerHop() {
+      obMascot.classList.remove("is-hop");
+      void obMascot.offsetWidth;
+      obMascot.classList.add("is-hop");
+    }
+
+    function celebrateBurst() {
+      const gold = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#5c8d6b";
+      const colors = [gold, "#16986d", "#ffb3c6", "#ffe08c"];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement("span");
+        p.className = "fx-confetti";
+        const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.3;
+        const dist = 60 + Math.random() * 90;
+        p.style.left = `${cx}px`;
+        p.style.top = `${cy}px`;
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        p.style.setProperty("--dy", `${Math.sin(angle) * dist - 20}px`);
+        p.style.setProperty("--rot", `${(Math.random() - 0.5) * 340}deg`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 900);
+      }
+    }
+
+    function renderSlide() {
+      const s = slides[idx];
+      const isLast = idx === slides.length - 1;
+
+      obDots.innerHTML = slides.map((_, i) =>
+        `<span class="ob-dot ${i === idx ? "is-active" : i < idx ? "is-done" : ""}"></span>`
+      ).join("");
+
+      obFace.innerHTML = FACES[s.mood] || FACES.curious;
+      obBubble.textContent = s.bubble;
+      triggerHop();
+
+      let inner = `
+        <h2 class="ob-title">${s.title}</h2>
+        <p class="ob-sub">${s.sub}</p>`;
+
+      if (s.options) {
+        const picked = answers[s.id];
+        inner += `
+          <div class="ob-options">
+            ${s.options.map(o => `
+              <button type="button" class="ob-opt ${picked === o.id ? "is-selected" : ""}" data-ob-pick="${o.id}">
+                <span class="ob-opt-ico">${o.icon}</span>
+                <span class="ob-opt-txt"><b>${o.title}</b><small>${o.sub}</small></span>
+                <span class="ob-opt-tick">✓</span>
+              </button>`).join("")}
+          </div>`;
+      } else if (s.type === "founders") {
+        inner += `
+          <div class="ob-founders-row">
+            <div class="ob-founder-chip">
+              <div class="ob-founder-av">🧑‍💻</div>
+              <b>Aditya</b>
+              <small>Co-Founder · Class 11</small>
+            </div>
+            <div class="ob-founder-chip">
+              <div class="ob-founder-av">🎨</div>
+              <b>Priyanshu</b>
+              <small>Co-Founder · Class 11</small>
+            </div>
+          </div>
+          <div class="ob-tags">
+            <span class="ob-tag">📚 11th-Grade Aspirants</span>
+            <span class="ob-tag">⚡ Learning Side-by-Side</span>
+            <span class="ob-tag">☕ Powered by Chai</span>
+          </div>
+          <div class="ob-note-box">
+            <p>We’re <b>Aditya &amp; Priyanshu</b> — two 11th-grade aspirants balancing exam prep while learning coding, UI design, and real-world product building side by side.</p>
+            <p>Erbium started as a small late-night experiment to solve everyday friend bill-splits, and every single feature here is something we learned, broke, fixed, and crafted ourselves! ✨</p>
+          </div>`;
+      } else if (s.type === "letter-first") {
+        inner += `
+          <div class="ob-note-box">
+            <p>Hey there! 👋</p>
+            <p>Thank you so much for giving <b>Erbium</b> a try — seriously, seeing a new person join something we built from scratch makes our whole day.</p>
+            <p>Whether you're splitting café bills with friends, tracking pocket money, or keeping a monthly budget, we hope Erbium keeps your money clear and your friendships stress-free. Enjoy the vibe! 🌱</p>
+            <div class="ob-sign">— Aditya &amp; Priyanshu ✨</div>
+          </div>`;
+      } else if (s.type === "letter-back") {
+        inner += `
+          <div class="ob-note-box">
+            <p>Welcome back, legend! 💛</p>
+            <p>You have no idea how happy it makes two 11th-graders when someone actually comes back to use what they built. You're literally our biggest motivation to keep learning and shipping cooler updates.</p>
+            <p>Everything's right where you left it — let's crush today's expenses and keep the vibe going! 🚀</p>
+            <div class="ob-sign">— Always cheering for you, Aditya &amp; Priyanshu ☕</div>
+          </div>`;
+      }
+
+      const needsPick = !!s.options && !answers[s.id];
+      inner += `
+        <div class="ob-actions">
+          ${idx > 0 ? `<button type="button" class="btn ghost back-btn" id="ob-back">‹ Back</button>` : ""}
+          <button type="button" class="btn primary" id="ob-next" ${needsPick ? "disabled" : ""}>
+            ${isLast ? (mode === "first" ? "Let's Start Splitting ✨" : "Back to My Dashboard 🚀") : "Continue →"}
+          </button>
+        </div>`;
+
+      // Re-trigger slide animation cleanly
+      obBody.style.animation = "none";
+      obBody.innerHTML = inner;
+      void obBody.offsetWidth;
+      obBody.style.animation = "";
+
+      obBody.querySelectorAll("[data-ob-pick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          answers[s.id] = btn.dataset.obPick;
+          obBody.querySelectorAll("[data-ob-pick]").forEach(b => b.classList.toggle("is-selected", b === btn));
+          const nextBtn = document.getElementById("ob-next");
+          if (nextBtn) nextBtn.disabled = false;
+          triggerHop();
+          // Smooth auto-advance after short beat so it feels lively
+          setTimeout(() => {
+            if (slides[idx] && slides[idx].id === s.id) goNext();
+          }, 340);
+        });
+      });
+
+      const backBtn = document.getElementById("ob-back");
+      const nextBtn = document.getElementById("ob-next");
+      if (backBtn) backBtn.addEventListener("click", () => { if (idx > 0) { idx--; renderSlide(); } });
+      if (nextBtn) nextBtn.addEventListener("click", goNext);
+    }
+
+    function goNext() {
+      if (idx < slides.length - 1) {
+        idx++;
+        renderSlide();
+      } else {
+        finishOnboarding();
+      }
+    }
+
+    function finishOnboarding() {
+      try {
+        localStorage.setItem("erbium-onboarded-v1", "1");
+        localStorage.setItem("erbium-ob-answers", JSON.stringify({ ...answers, mode, at: Date.now() }));
+        sessionStorage.setItem("erbium-ob-shown", "1");
+      } catch {}
+      obModal.classList.remove("is-open");
+      celebrateBurst();
+    }
+
+    function openOnboarding(forcedMode) {
+      let seenBefore = false;
+      try { seenBefore = localStorage.getItem("erbium-onboarded-v1") === "1"; } catch {}
+      mode = forcedMode || (seenBefore ? "back" : "first");
+      slides = mode === "first" ? FIRST_TIME_SLIDES : WELCOME_BACK_SLIDES;
+      idx = 0;
+      renderSlide();
+      obModal.classList.add("is-open");
+    }
+
+    obSkip.addEventListener("click", finishOnboarding);
+    obModal.addEventListener("click", e => {
+      if (e.target === obModal) finishOnboarding();
+    });
+
+    // Global helper so you can preview either flow anytime from Console:
+    // openErbiumOnboarding('first') or openErbiumOnboarding('back')
+    window.openErbiumOnboarding = openOnboarding;
+
+    /* Wait until Intro Screen + Welcome Theme Picker finish, then launch cleanly */
+    function startWhenClear() {
+      let alreadyShownThisSession = false;
+      try { alreadyShownThisSession = sessionStorage.getItem("erbium-ob-shown") === "1"; } catch {}
+      if (alreadyShownThisSession) return;
+
+      const check = () => {
+        const intro = document.getElementById("intro-screen");
+        const themePop = document.getElementById("welcome-theme-modal");
+        const introActive = intro && !intro.classList.contains("is-gone");
+        const themeActive = themePop && themePop.classList.contains("is-open");
+        if (introActive || themeActive) {
+          setTimeout(check, 260);
+        } else {
+          setTimeout(() => openOnboarding(), 220);
+        }
+      };
+      setTimeout(check, 600);
+    }
+
+    startWhenClear();
+  })();
+</script>
+<!-- ===== END ERBIUM ANIMATED ONBOARDING ===== -->
 </body>
 </html>
