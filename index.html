@@ -2,24 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="google-site-verification" content="iUA2LyNkk4LKIId4diQjWnVgxuI23XxdNH1LGNitbIM" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f3ee">
+  <meta name="theme-color" content="#f5f8f2">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Erbium">
   <title>Erbium</title>
   <!-- Cute Erbium Browser Tab Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%239a7b4f'/%3E%3Ctext x='32' y='37' text-anchor='middle' fill='%23fffdf9' font-family='Georgia,serif' font-size='26' font-weight='bold'%3EEr%3C/text%3E%3Ccircle cx='22' cy='47' r='2.5' fill='%23fffdf9'/%3E%3Ccircle cx='42' cy='47' r='2.5' fill='%23fffdf9'/%3E%3Cpath d='M27 49 Q32 54 37 49' stroke='%23fffdf9' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%235c8d6b'/%3E%3Ctext x='32' y='37' text-anchor='middle' fill='%23ffffff' font-family='Georgia,serif' font-size='26' font-weight='bold'%3EEr%3C/text%3E%3Ccircle cx='22' cy='47' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='42' cy='47' r='2.5' fill='%23ffffff'/%3E%3Cpath d='M27 49 Q32 54 37 49' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <style>
     html {
       min-height: 100%;
-      background-color: var(--paper, #f6f3ee);
-      transition: background-color 0.25s ease;
+      background-color: var(--paper, #f5f8f2);
+      transition: background-color 0.28s ease;
     }
 
     body {
@@ -29,7 +30,7 @@
       z-index: 0;
     }
 
-    /* ===== TOP GOLDEN SCROLL PROGRESS HAIRLINE ===== */
+    /* ===== TOP SCROLL PROGRESS HAIRLINE ===== */
     #scroll-progress {
       position: fixed;
       top: 0;
@@ -37,15 +38,15 @@
       width: 100%;
       height: 3px;
       z-index: 100003;
-      background: linear-gradient(90deg, var(--gold, #9a7b4f), color-mix(in srgb, var(--gold, #9a7b4f) 65%, #fff));
+      background: linear-gradient(90deg, var(--gold, #5c8d6b), color-mix(in srgb, var(--gold, #5c8d6b) 55%, #fff));
       transform: scaleX(0);
       transform-origin: left center;
       pointer-events: none;
-      opacity: 0.9;
+      opacity: 0.92;
       transition: transform 0.08s linear;
     }
 
-    /* ===== LIVING AMBIENT AURORA ORBS ===== */
+    /* ===== LIVING PASTEL AURORA ORBS ===== */
     #ambient-orbs {
       position: fixed;
       inset: 0;
@@ -57,39 +58,39 @@
     .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(78px);
-      opacity: 0.22;
+      filter: blur(82px);
+      opacity: 0.25;
       will-change: transform;
-      transition: background-color 0.4s ease;
+      transition: background-color 0.45s ease;
     }
 
     .orb.o1 {
-      width: 340px;
-      height: 340px;
-      top: -90px;
-      left: -80px;
-      background: var(--gold, #9a7b4f);
+      width: 360px;
+      height: 360px;
+      top: -100px;
+      left: -85px;
+      background: var(--gold, #5c8d6b);
       animation: orbFloatA 16s ease-in-out infinite alternate;
     }
 
     .orb.o2 {
-      width: 300px;
-      height: 300px;
-      bottom: -80px;
-      right: -70px;
-      background: var(--pos, #0b8a5f);
-      opacity: 0.14;
+      width: 320px;
+      height: 320px;
+      bottom: -85px;
+      right: -75px;
+      background: var(--accent-soft, #f7b2c4);
+      opacity: 0.22;
       animation: orbFloatB 19s ease-in-out infinite alternate;
     }
 
     @keyframes orbFloatA {
       from { transform: translate(0, 0) scale(1); }
-      to { transform: translate(60px, 50px) scale(1.16); }
+      to { transform: translate(62px, 50px) scale(1.16); }
     }
 
     @keyframes orbFloatB {
       from { transform: translate(0, 0) scale(1); }
-      to { transform: translate(-55px, -45px) scale(1.14); }
+      to { transform: translate(-55px, -45px) scale(1.15); }
     }
 
     /* ===== CUTE INTERACTIVE ERBIUM INTRO SCREEN (2.8s) ===== */
@@ -103,14 +104,14 @@
       justify-content: center;
       padding: 28px 24px max(28px, env(safe-area-inset-bottom));
       background:
-        radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--gold, #9a7b4f) 24%, transparent) 0%, transparent 58%),
-        var(--paper, #f6f3ee);
-      color: var(--ink, #1f2421);
+        radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--gold, #5c8d6b) 24%, transparent) 0%, transparent 58%),
+        var(--paper, #f5f8f2);
+      color: var(--ink, #1f2e24);
       text-align: center;
       overflow: hidden;
       cursor: pointer;
       user-select: none;
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #intro-screen.is-leaving {
@@ -126,16 +127,16 @@
     .intro-spark {
       position: absolute;
       border-radius: 50%;
-      background: var(--gold, #9a7b4f);
-      opacity: 0.24;
+      background: var(--gold, #5c8d6b);
+      opacity: 0.28;
       pointer-events: none;
       animation: sparkDrift 3.6s ease-in-out infinite;
     }
 
-    .intro-spark.s1 { top: 18%; left: 16%; width: 8px; height: 8px; animation-delay: 0s; }
-    .intro-spark.s2 { top: 24%; right: 18%; width: 12px; height: 12px; animation-delay: 0.55s; }
+    .intro-spark.s1 { top: 18%; left: 16%; width: 9px; height: 9px; animation-delay: 0s; }
+    .intro-spark.s2 { top: 24%; right: 18%; width: 13px; height: 13px; animation-delay: 0.55s; }
     .intro-spark.s3 { bottom: 26%; left: 20%; width: 11px; height: 11px; animation-delay: 1.05s; }
-    .intro-spark.s4 { bottom: 20%; right: 16%; width: 7px; height: 7px; animation-delay: 0.3s; }
+    .intro-spark.s4 { bottom: 20%; right: 16%; width: 8px; height: 8px; animation-delay: 0.3s; }
 
     .intro-center {
       position: relative;
@@ -164,8 +165,8 @@
       position: absolute;
       inset: 10px;
       border-radius: 36px;
-      background: var(--gold, #9a7b4f);
-      opacity: 0.28;
+      background: var(--gold, #5c8d6b);
+      opacity: 0.3;
       filter: blur(24px);
       animation: introPulse 2.2s ease-in-out infinite;
     }
@@ -174,7 +175,7 @@
       position: relative;
       width: 120px;
       height: 120px;
-      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.18));
+      filter: drop-shadow(0 16px 28px color-mix(in srgb, var(--gold, #5c8d6b) 34%, rgba(0, 0, 0, 0.14)));
     }
 
     .erbium-eye {
@@ -202,7 +203,7 @@
       letter-spacing: -0.03em;
       margin: 14px 0 6px;
       line-height: 1.05;
-      color: var(--ink, #1f2421);
+      color: var(--ink, #1f2e24);
       animation: introRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
     }
 
@@ -210,7 +211,7 @@
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
       font-size: 0.94rem;
       font-weight: 600;
-      color: var(--muted, #666c68);
+      color: var(--muted, #5c6e62);
       margin: 0 0 22px;
       letter-spacing: 0.01em;
       animation: introRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
@@ -218,9 +219,9 @@
 
     .intro-loader {
       width: 136px;
-      height: 5px;
+      height: 6px;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--ink, #1f2421) 12%, transparent);
+      background: color-mix(in srgb, var(--ink, #1f2e24) 10%, transparent);
       overflow: hidden;
       animation: introRise 0.5s ease 0.35s both;
     }
@@ -230,7 +231,7 @@
       width: 100%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--gold, #9a7b4f), var(--gold-deep, #7d623b));
+      background: linear-gradient(90deg, var(--gold, #5c8d6b), var(--gold-deep, #467254));
       transform-origin: left center;
       animation: introProgress 2.55s cubic-bezier(0.25, 0.8, 0.25, 1) 0.15s both;
     }
@@ -239,7 +240,7 @@
       margin-top: 12px;
       font-size: 0.72rem;
       font-weight: 600;
-      color: var(--muted, #666c68);
+      color: var(--muted, #5c6e62);
       opacity: 0.72;
       animation: introRise 0.6s ease 0.5s both;
     }
@@ -254,18 +255,18 @@
       gap: 6px;
       padding: 9px 16px;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--card, #fffdf9) 86%, transparent);
-      border: 1px solid var(--line, rgba(31, 36, 33, 0.12));
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+      background: color-mix(in srgb, var(--card, #ffffff) 88%, transparent);
+      border: 1px solid var(--line, rgba(31, 46, 36, 0.1));
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--gold, #5c8d6b) 12%, rgba(0, 0, 0, 0.05));
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
       font-size: 0.8rem;
       font-weight: 600;
-      color: var(--muted, #666c68);
+      color: var(--muted, #5c6e62);
       animation: introRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
     }
 
     .intro-note strong {
-      color: var(--ink, #1f2421);
+      color: var(--ink, #1f2e24);
       font-weight: 800;
     }
 
@@ -281,12 +282,12 @@
 
     @keyframes introPulse {
       0%, 100% { transform: scale(0.95); opacity: 0.22; }
-      50% { transform: scale(1.08); opacity: 0.36; }
+      50% { transform: scale(1.08); opacity: 0.38; }
     }
 
     @keyframes sparkDrift {
       0%, 100% { transform: translateY(0) scale(0.85); opacity: 0.18; }
-      50% { transform: translateY(-14px) scale(1.2); opacity: 0.42; }
+      50% { transform: translateY(-14px) scale(1.22); opacity: 0.44; }
     }
 
     @keyframes cuteBlink {
@@ -309,7 +310,7 @@
       to { transform: scaleX(1); }
     }
 
-    /* ===== FULL-SCREEN AESTHETIC PHOTO LAYER + MOOD MODES ===== */
+    /* ===== FULL-SCREEN AESTHETIC WALLPAPER LAYER (CSS ART + PHOTOS) ===== */
     #bg-layer {
       position: fixed;
       inset: -12px;
@@ -318,1842 +319,73 @@
       background-position: center;
       background-repeat: no-repeat;
       pointer-events: none;
-      transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease;
+      transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease, background 0.35s ease;
     }
 
     #bg-tint {
       position: fixed;
       inset: 0;
       z-index: -1;
-      background-color: var(--paper, #f6f3ee);
+      background-color: var(--paper, #f5f8f2);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.28s ease, background-color 0.25s ease;
     }
 
-    html.has-bg-photo[data-bg-mood="clear"] #bg-tint { opacity: 0.22; }
-    html.has-bg-photo[data-bg-mood="clear"] #bg-layer { filter: blur(0px); transform: scale(1); }
-
-    html.has-bg-photo[data-bg-mood="soft"] #bg-tint { opacity: 0.42; }
-    html.has-bg-photo[data-bg-mood="soft"] #bg-layer { filter: blur(1.5px); transform: scale(1.02); }
-
-    html.has-bg-photo[data-bg-mood="dreamy"] #bg-tint { opacity: 0.56; }
-    html.has-bg-photo[data-bg-mood="dreamy"] #bg-layer { filter: blur(7px); transform: scale(1.06); }
-
-    html.has-bg-photo .panel,
-    html.has-bg-photo .list,
-    html.has-bg-photo .ticket,
-    html.has-bg-photo .sheet,
-    html.has-bg-photo .group-spend-strip,
-    html.has-bg-photo .calc-card {
-      background: color-mix(in srgb, var(--card, #fffdf9) 88%, transparent);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-
-    /* ===== CUSTOMISABLE UI CARD STYLES (Soft / Glass / Crisp) ===== */
-    html[data-ui-style="glass"] .panel,
-    html[data-ui-style="glass"] .list,
-    html[data-ui-style="glass"] .ticket,
-    html[data-ui-style="glass"] .sheet,
-    html[data-ui-style="glass"] .group-spend-strip,
-    html[data-ui-style="glass"] .calc-card {
-      background: color-mix(in srgb, var(--card, #fffdf9) 76%, transparent) !important;
-      backdrop-filter: blur(22px) saturate(1.28);
-      -webkit-backdrop-filter: blur(22px) saturate(1.28);
-      border-color: color-mix(in srgb, var(--gold, #9a7b4f) 30%, var(--line, rgba(0, 0, 0, 0.12)));
-    }
-
-    html[data-ui-style="crisp"] .panel,
-    html[data-ui-style="crisp"] .list,
-    html[data-ui-style="crisp"] .invite,
-    html[data-ui-style="crisp"] .tabs,
-    html[data-ui-style="crisp"] .budget-card,
-    html[data-ui-style="crisp"] .budget-empty,
-    html[data-ui-style="crisp"] .group-spend-strip,
-    html[data-ui-style="crisp"] .profile-preview,
-    html[data-ui-style="crisp"] .calc-card {
-      border-radius: 12px;
-    }
-
-    html[data-ui-style="crisp"] .ticket {
-      border-radius: 12px 12px 0 0;
-    }
-
-    html[data-ui-style="crisp"] .btn,
-    html[data-ui-style="crisp"] input,
-    html[data-ui-style="crisp"] select,
-    html[data-ui-style="crisp"] .tabs button,
-    html[data-ui-style="crisp"] .split-row,
-    html[data-ui-style="crisp"] .emoji-opt,
-    html[data-ui-style="crisp"] .calc-key {
-      border-radius: 10px;
-    }
-
-    /* ===== FLOATING SWITCHER DOCK (CALC + SOUND + WALLPAPER + THEME) ===== */
-    .switcher-dock {
-      position: fixed;
-      top: max(14px, env(safe-area-inset-top));
-      right: 14px;
-      z-index: 99999;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-    }
-
-    .picker-wrap {
-      position: relative;
-    }
-
-    .picker-btn {
-      position: relative;
-      overflow: hidden;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 11px 8px 9px;
-      border-radius: 999px;
-      border: 1.5px solid var(--gold, #9a7b4f);
-      background: color-mix(in srgb, var(--card, #fffdf9) 88%, transparent);
-      color: var(--ink, #1f2421);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.2s ease;
-    }
-
-    .picker-btn.icon-only {
-      width: 35px;
-      height: 35px;
-      padding: 0;
-      justify-content: center;
-      font-size: 0.92rem;
-    }
-
-    .picker-btn.is-muted {
-      opacity: 0.65;
-    }
-
-    .picker-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
-    }
-
-    .picker-btn:active {
-      transform: scale(0.94);
-    }
-
-    .theme-btn-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--paper, #f6f3ee) 48%, var(--gold, #9a7b4f) 52%);
-      border: 1.5px solid var(--line, rgba(0, 0, 0, 0.18));
-      transition: transform 0.35s ease;
-      flex-shrink: 0;
-    }
-
-    .picker-wrap.is-open .theme-btn-dot {
-      transform: rotate(180deg);
-    }
-
-    .bg-btn-icon {
-      width: 15px;
-      height: 15px;
-      color: var(--gold, #9a7b4f);
-      flex-shrink: 0;
-    }
-
-    .picker-chevron {
-      width: 12px;
-      height: 12px;
-      opacity: 0.7;
-      transition: transform 0.25s ease;
-      flex-shrink: 0;
-    }
-
-    .picker-wrap.is-open .picker-chevron {
-      transform: rotate(180deg);
-    }
-
-    .picker-menu {
-      position: absolute;
-      top: calc(100% + 10px);
-      right: 0;
-      width: 294px;
-      max-width: calc(100vw - 28px);
-      padding: 14px;
-      border-radius: 20px;
-      background: color-mix(in srgb, var(--card, #fffdf9) 95%, transparent);
-      color: var(--ink, #1f2421);
-      border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
-      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.28);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: translateY(-8px) scale(0.96);
-      transform-origin: top right;
-      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s;
-    }
-
-    .picker-wrap.is-open .picker-menu {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translateY(0) scale(1);
-    }
-
-    .picker-menu-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      padding: 0 2px;
-    }
-
-    .picker-menu-title {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted, #666c68);
-    }
-
-    .picker-menu-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--paper, #f6f3ee);
-      color: var(--gold, #9a7b4f);
-    }
-
-    .picker-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .picker-opt {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      padding: 8px 9px;
-      border-radius: 12px;
-      border: 1.5px solid transparent;
-      background: transparent;
-      color: var(--ink, #1f2421);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .picker-opt:hover {
-      background: rgba(128, 128, 128, 0.12);
-      transform: translateY(-1px);
-    }
-
-    .picker-opt.is-active {
-      border-color: var(--gold, #9a7b4f);
-      background: rgba(128, 128, 128, 0.14);
-      font-weight: 700;
-    }
-
-    .picker-opt.is-active::after {
-      content: "✓";
-      margin-left: auto;
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--gold, #9a7b4f);
-    }
-
-    .swatch {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--s1) 50%, var(--s2) 50%);
-      border: 1.5px solid rgba(128, 128, 128, 0.35);
-    }
-
-    .bg-thumb {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-      border-radius: 7px;
-      background-color: var(--paper, #f6f3ee);
-      background-size: cover;
-      background-position: center;
-      border: 1.5px solid var(--line, rgba(0, 0, 0, 0.2));
-    }
-
-    .menu-sublabel {
-      margin: 11px 2px 5px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted, #666c68);
-    }
-
-    .mood-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 4px;
-      border-radius: 12px;
-      background: color-mix(in srgb, var(--paper, #f6f3ee) 85%, var(--ink) 5%);
-    }
-
-    .mood-btn {
-      border: 0;
-      background: transparent;
-      color: var(--muted, #666c68);
-      font-family: inherit;
-      font-size: 0.73rem;
-      font-weight: 700;
-      padding: 6px 4px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .mood-btn.is-active {
-      background: var(--card, #fffdf9);
-      color: var(--ink, #1f2421);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    .menu-action-btn {
-      margin-top: 10px;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      border: 1.5px dashed var(--gold, #9a7b4f);
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 11%, transparent);
-      color: var(--ink, #1f2421);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .menu-action-btn:hover {
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 20%, transparent);
-    }
-
-    .menu-action-btn:active {
-      transform: scale(0.97);
-    }
-
-    /* ===== INLINE AMOUNT CALCULATOR CONTROLS ===== */
-    .amt-calc-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .amt-calc-wrap input {
-      padding-right: 48px !important;
-      font-family: var(--font-mono, "JetBrains Mono", monospace);
-    }
-
-    .amt-calc-trigger {
-      position: absolute;
-      right: 7px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 16%, var(--card, #fffdf9));
-      color: var(--ink, #1f2421);
-      display: grid;
-      place-items: center;
-      font-size: 1rem;
-      cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, background-color 0.18s ease;
-    }
-
-    .amt-calc-trigger:hover {
-      border-color: var(--gold, #9a7b4f);
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 26%, var(--card, #fffdf9));
-      transform: translateY(-50%) scale(1.06);
-    }
-
-    .amt-calc-trigger:active {
-      transform: translateY(-50%) scale(0.92);
-    }
-
-    .calc-inline-preview {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 7px;
-      padding: 7px 11px;
-      border-radius: 12px;
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 13%, var(--card, #fffdf9));
-      border: 1px solid color-mix(in srgb, var(--gold, #9a7b4f) 34%, transparent);
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--ink, #1f2421);
-    }
-
-    .calc-inline-preview.is-visible {
-      display: flex;
-    }
-
-    .calc-inline-preview .val {
-      font-family: var(--font-mono, "JetBrains Mono", monospace);
-      color: var(--pos, #0b8a5f);
-    }
-
-    .calc-inline-apply {
-      border: 0;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--gold, #9a7b4f);
-      color: var(--btn-text, #fffdf9);
-      font-size: 0.74rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* ===== BUILT-IN MINI CALCULATOR MODAL ===== */
-    #calc-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 100005;
-      background: rgba(0, 0, 0, 0.54);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 14px;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.22s ease, visibility 0.22s ease;
-    }
-
-    #calc-modal.is-open {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
-
-    .calc-card {
-      width: 100%;
-      max-width: 368px;
-      border-radius: 26px;
-      padding: 16px 16px max(16px, env(safe-area-inset-bottom));
-      background: var(--card, #fffdf9);
-      color: var(--ink, #1f2421);
-      border: 1px solid color-mix(in srgb, var(--gold, #9a7b4f) 32%, var(--line, rgba(0, 0, 0, 0.14)));
-      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.36);
-      transform: translateY(34px) scale(0.96);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    #calc-modal.is-open .calc-card {
-      transform: translateY(0) scale(1);
-    }
-
-    @media (min-width: 640px) {
-      #calc-modal {
-        align-items: center;
-      }
-    }
-
-    .calc-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      padding: 0 2px;
-    }
-
-    .calc-head-title {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-family: "Fraunces", Georgia, serif;
-      font-size: 1.08rem;
-      font-weight: 700;
-    }
-
-    .calc-close {
-      width: 30px;
-      height: 30px;
-      border: 1px solid var(--line, rgba(0, 0, 0, 0.14));
-      border-radius: 50%;
-      background: transparent;
-      color: var(--muted, #666c68);
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
-    }
-
-    .calc-close:hover {
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 16%, transparent);
-      color: var(--ink, #1f2421);
-      transform: rotate(90deg);
-    }
-
-    .calc-screen {
-      padding: 14px 15px 12px;
-      border-radius: 18px;
-      background: color-mix(in srgb, var(--paper, #f6f3ee) 82%, var(--ink, #1f2421) 4%);
-      border: 1px solid var(--line, rgba(0, 0, 0, 0.1));
-      text-align: right;
-      margin-bottom: 10px;
-      min-height: 82px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .calc-expr {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.85rem;
-      color: var(--muted, #666c68);
-      min-height: 1.25em;
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
-    }
-
-    .calc-expr::-webkit-scrollbar { display: none; }
-
-    .calc-result {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 1.85rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--ink, #1f2421);
-      line-height: 1.15;
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
-    }
-
-    .calc-result::-webkit-scrollbar { display: none; }
-
-    .calc-quicks {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .calc-quicks::-webkit-scrollbar { display: none; }
-
-    .calc-quick {
-      position: relative;
-      overflow: hidden;
-      flex: 1 0 auto;
-      border: 1px solid var(--line, rgba(0, 0, 0, 0.14));
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 10%, var(--card, #fffdf9));
-      color: var(--ink, #1f2421);
-      border-radius: 999px;
-      padding: 6px 9px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s ease, background-color 0.16s ease;
-    }
-
-    .calc-quick:hover {
-      border-color: var(--gold, #9a7b4f);
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 20%, var(--card, #fffdf9));
-      transform: translateY(-1px);
-    }
-
-    .calc-quick:active { transform: scale(0.94); }
-
-    .calc-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .calc-key {
-      position: relative;
-      overflow: hidden;
-      height: 50px;
-      border-radius: 14px;
-      border: 1px solid var(--line, rgba(0, 0, 0, 0.1));
-      background: color-mix(in srgb, var(--paper, #f6f3ee) 68%, var(--card, #fffdf9));
-      color: var(--ink, #1f2421);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 1.08rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.14s ease, border-color 0.14s ease;
-    }
-
-    .calc-key:hover {
-      border-color: color-mix(in srgb, var(--gold, #9a7b4f) 55%, var(--line, rgba(0, 0, 0, 0.1)));
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 10%, var(--card, #fffdf9));
-    }
-
-    .calc-key:active {
-      transform: scale(0.92);
-    }
-
-    .calc-key.op {
-      background: color-mix(in srgb, var(--gold, #9a7b4f) 17%, var(--card, #fffdf9));
-      color: var(--gold-deep, #7d623b);
-      font-size: 1.2rem;
-    }
-
-    [data-theme="midnight"] .calc-key.op,
-    [data-theme="espresso"] .calc-key.op,
-    [data-theme="obsidian"] .calc-key.op {
-      color: var(--gold, #d2b47c);
-    }
-
-    .calc-key.clr {
-      color: var(--neg, #cf3f2e);
-      background: var(--neg-bg, #fbe9e6);
-      border-color: color-mix(in srgb, var(--neg, #cf3f2e) 22%, transparent);
-    }
-
-    .calc-key.eq {
-      background: linear-gradient(135deg, var(--gold, #9a7b4f), var(--gold-deep, #7d623b));
-      color: var(--btn-text, #fffdf9);
-      border-color: transparent;
-      font-size: 1.28rem;
-      box-shadow: 0 8px 18px color-mix(in srgb, var(--gold, #9a7b4f) 34%, transparent);
-    }
-
-    .calc-footer {
-      margin-top: 11px;
-      display: flex;
-      gap: 8px;
-    }
-
-    .calc-footer .btn {
-      padding: 12px 14px;
-      font-size: 0.9rem;
-    }
-
-    @media (max-width: 420px) {
-      .switcher-dock {
-        right: 10px;
-        gap: 5px;
-      }
-      .picker-btn {
-        padding: 7px 8px 7px 7px;
-        font-size: 0.72rem;
-      }
-      #bg-btn-label,
-      #theme-btn-label {
-        max-width: 74px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .picker-btn.icon-only {
-        width: 31px;
-        height: 31px;
-        font-size: 0.85rem;
-      }
-      .picker-menu {
-        position: fixed;
-        top: calc(max(14px, env(safe-area-inset-top)) + 44px);
-        right: 12px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <!-- Top Scroll Progress Hairline -->
-  <div id="scroll-progress" aria-hidden="true"></div>
-
-  <!-- Living Ambient Aurora Orbs -->
-  <div id="ambient-orbs" aria-hidden="true">
-    <span class="orb o1"></span>
-    <span class="orb o2"></span>
-  </div>
-
-  <!-- Cute Interactive Erbium Intro Screen (2.8 seconds) -->
-  <div id="intro-screen" role="status" aria-label="Welcome to Erbium">
-    <span class="intro-spark s1" aria-hidden="true"></span>
-    <span class="intro-spark s2" aria-hidden="true"></span>
-    <span class="intro-spark s3" aria-hidden="true"></span>
-    <span class="intro-spark s4" aria-hidden="true"></span>
-
-    <div class="intro-center">
-      <div class="intro-logo-wrap" title="Erbium">
-        <div class="intro-glow"></div>
-        <!-- Custom Cute Erbium Mascot Logo (Element 68 + ₹ + Kawaii Smile) -->
-        <svg class="erbium-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="erGrad" x1="16" y1="16" x2="104" y2="104" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" style="stop-color: var(--gold, #9a7b4f);" />
-              <stop offset="100%" style="stop-color: var(--gold-deep, #7d623b);" />
-            </linearGradient>
-          </defs>
-
-          <path class="erbium-star-1" d="M104 12 L106.5 18.5 L113 21 L106.5 23.5 L104 30 L101.5 23.5 L95 21 L101.5 18.5 Z" fill="var(--gold, #9a7b4f)" />
-          <path class="erbium-star-2" d="M14 86 L15.8 90.5 L20.5 92.3 L15.8 94.1 L14 98.8 L12.2 94.1 L7.5 92.3 L12.2 90.5 Z" fill="var(--gold, #9a7b4f)" />
-
-          <rect x="16" y="16" width="88" height="88" rx="28" fill="url(#erGrad)" />
-          <rect x="20" y="20" width="80" height="80" rx="24" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
-
-          <text x="30" y="36" fill="var(--btn-text, #fffdf9)" opacity="0.82" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">68</text>
-          <text x="89" y="36" text-anchor="end" fill="var(--btn-text, #fffdf9)" opacity="0.92" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">₹</text>
-
-          <text x="60" y="64" text-anchor="middle" fill="var(--btn-text, #fffdf9)" font-family="Fraunces, Georgia, serif" font-size="33" font-weight="800" letter-spacing="-1">Er</text>
-
-          <ellipse cx="38" cy="81" rx="5.2" ry="3.1" fill="#ff9ebb" opacity="0.58" />
-          <ellipse cx="82" cy="81" rx="5.2" ry="3.1" fill="#ff9ebb" opacity="0.58" />
-
-          <g class="erbium-eye">
-            <circle cx="46" cy="76" r="3.4" fill="var(--btn-text, #fffdf9)" />
-            <circle cx="47.2" cy="74.8" r="1.1" fill="var(--gold-deep, #7d623b)" />
-          </g>
-          <g class="erbium-eye">
-            <circle cx="74" cy="76" r="3.4" fill="var(--btn-text, #fffdf9)" />
-            <circle cx="75.2" cy="74.8" r="1.1" fill="var(--gold-deep, #7d623b)" />
-          </g>
-
-          <path d="M54 78.5 Q60 84.5 66 78.5" stroke="var(--btn-text, #fffdf9)" stroke-width="2.6" stroke-linecap="round" fill="none" />
-        </svg>
-      </div>
-
-      <h1 class="intro-title">Erbium</h1>
-      <p class="intro-sub">split bills effortlessly, keep the vibe ✨</p>
-      <div class="intro-loader" aria-hidden="true"><span></span></div>
-      <span class="intro-skip">tap anywhere to enter</span>
-    </div>
-
-    <div class="intro-note">
-      <span>crafted with ☕ &amp; ✨ by rookies</span>
-      <strong>Aditya &amp; Priyanshu</strong>
-    </div>
-  </div>
-
-  <!-- Background Layers -->
-  <div id="bg-layer" aria-hidden="true"></div>
-  <div id="bg-tint" aria-hidden="true"></div>
-
-  <!-- Main App Containers (Used by app.js) -->
-  <div id="app"><div class="splash">Loading…</div></div>
-  <div id="modal" class="modal hidden"></div>
-  <div id="toast" role="status"></div>
-
-  <!-- Built-in Mini Calculator Modal -->
-  <div id="calc-modal" role="dialog" aria-modal="true" aria-label="Mini Calculator">
-    <div class="calc-card">
-      <div class="calc-head">
-        <span class="calc-head-title">🧮 Mini Calculator</span>
-        <button type="button" id="calc-close" class="calc-close" aria-label="Close calculator">✕</button>
-      </div>
-
-      <div class="calc-screen">
-        <div id="calc-expr" class="calc-expr">0</div>
-        <div id="calc-result" class="calc-result">₹0</div>
-      </div>
-
-      <div class="calc-quicks" aria-label="Quick bill shortcuts">
-        <button type="button" class="calc-quick" data-calc-quick="gst5">+5% GST</button>
-        <button type="button" class="calc-quick" data-calc-quick="gst18">+18% GST</button>
-        <button type="button" class="calc-quick" data-calc-quick="div2">÷2</button>
-        <button type="button" class="calc-quick" data-calc-quick="div3">÷3</button>
-        <button type="button" class="calc-quick" data-calc-quick="div4">÷4</button>
-      </div>
-
-      <div class="calc-grid">
-        <button type="button" class="calc-key clr" data-calc="C">C</button>
-        <button type="button" class="calc-key op" data-calc="BACK" aria-label="Backspace">⌫</button>
-        <button type="button" class="calc-key op" data-calc="PAREN">( )</button>
-        <button type="button" class="calc-key op" data-calc="÷">÷</button>
-
-        <button type="button" class="calc-key" data-calc="7">7</button>
-        <button type="button" class="calc-key" data-calc="8">8</button>
-        <button type="button" class="calc-key" data-calc="9">9</button>
-        <button type="button" class="calc-key op" data-calc="×">×</button>
-
-        <button type="button" class="calc-key" data-calc="4">4</button>
-        <button type="button" class="calc-key" data-calc="5">5</button>
-        <button type="button" class="calc-key" data-calc="6">6</button>
-        <button type="button" class="calc-key op" data-calc="-">−</button>
-
-        <button type="button" class="calc-key" data-calc="1">1</button>
-        <button type="button" class="calc-key" data-calc="2">2</button>
-        <button type="button" class="calc-key" data-calc="3">3</button>
-        <button type="button" class="calc-key op" data-calc="+">+</button>
-
-        <button type="button" class="calc-key" data-calc="00">00</button>
-        <button type="button" class="calc-key" data-calc="0">0</button>
-        <button type="button" class="calc-key" data-calc=".">.</button>
-        <button type="button" class="calc-key eq" data-calc="=">=</button>
-      </div>
-
-      <div class="calc-footer">
-        <button type="button" id="calc-action-btn" class="btn primary">Copy ₹0</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Floating Calculator + Sound + Background + Theme Switcher Dock -->
-  <div class="switcher-dock" id="switcher-dock">
-
-    <!-- Mini Calculator Launch Button -->
-    <button
-      type="button"
-      id="calc-open-btn"
-      class="picker-btn icon-only"
-      aria-label="Open Mini Calculator"
-      title="Mini Calculator"
-    >
-      <span aria-hidden="true">🧮</span>
-    </button>
-
-    <!-- Subtle Micro-Sound Toggle -->
-    <button
-      type="button"
-      id="sound-btn"
-      class="picker-btn icon-only"
-      aria-label="Toggle UI sounds"
-      title="UI sounds on/off"
-    >
-      <span id="sound-icon" aria-hidden="true">🔊</span>
-    </button>
-
-    <!-- Aesthetic Background Photo Picker -->
-    <div class="picker-wrap" id="bg-switcher">
-      <button
-        type="button"
-        id="bg-btn"
-        class="picker-btn"
-        aria-haspopup="true"
-        aria-expanded="false"
-        aria-label="Change background picture"
-      >
-        <svg class="bg-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="4"></rect>
-          <path d="M3 15l5-5 4 4 3-3 6 6"></path>
-          <circle cx="9" cy="8.5" r="1.2"></circle>
-        </svg>
-        <span id="bg-btn-label">Sunlit Beige</span>
-        <svg class="picker-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 7.5L10 12.5L15 7.5"></path>
-        </svg>
-      </button>
-
-      <div class="picker-menu" id="bg-menu" role="menu">
-        <div class="picker-menu-head">
-          <span class="picker-menu-title">Wallpapers</span>
-          <span class="picker-menu-badge">Aesthetic</span>
-        </div>
-        <div class="picker-grid">
-          <button type="button" class="picker-opt" data-set-bg="solid">
-            <span class="bg-thumb"></span>
-            <span>Clean Solid</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="beige">
-            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/3284980/pexels-photo-3284980.png?auto=compress&cs=tinysrgb&w=120');"></span>
-            <span>Sunlit Beige</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="studio">
-            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/709767/pexels-photo-709767.png?auto=compress&cs=tinysrgb&w=120');"></span>
-            <span>Minimal Room</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="dawn">
-            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=160&q=60');"></span>
-            <span>Golden Dawn</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="lake">
-            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/458810/pexels-photo-458810.png?auto=compress&cs=tinysrgb&w=120');"></span>
-            <span>Lake Sunset</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="cliffs">
-            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1601823984263-b87b59798b70?auto=format&fit=crop&w=160&q=60');"></span>
-            <span>Sea Cliffs</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="pines">
-            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/746759/pexels-photo-746759.png?auto=compress&cs=tinysrgb&w=120');"></span>
-            <span>Misty Pines</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="autumn">
-            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1465146633011-14f8e0781093?auto=format&fit=crop&w=160&q=60');"></span>
-            <span>Autumn Mood</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="swirl">
-            <span class="bg-thumb" style="background-image:url('https://images.pexels.com/photos/2832397/pexels-photo-2832397.png?auto=compress&cs=tinysrgb&w=120');"></span>
-            <span>Gold Swirl</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-bg="sanctuary">
-            <span class="bg-thumb" style="background-image:url('https://images.unsplash.com/photo-1528728329032-2972f65dfb3f?auto=format&fit=crop&w=160&q=60');"></span>
-            <span>Sanctuary</span>
-          </button>
-        </div>
-
-        <div class="menu-sublabel">Photo softness</div>
-        <div class="mood-bar" aria-label="Wallpaper softness">
-          <button type="button" class="mood-btn" data-set-mood="clear">Clear</button>
-          <button type="button" class="mood-btn" data-set-mood="soft">Soft</button>
-          <button type="button" class="mood-btn" data-set-mood="dreamy">Dreamy</button>
-        </div>
-
-        <input type="file" id="bg-file-input" accept="image/*" hidden>
-        <button type="button" id="upload-bg-btn" class="menu-action-btn">
-          + Upload Your Own Photo
-        </button>
-      </div>
-    </div>
-
-    <!-- Theme + Card Style Picker -->
-    <div class="picker-wrap" id="theme-switcher">
-      <button
-        type="button"
-        id="theme-btn"
-        class="picker-btn"
-        aria-haspopup="true"
-        aria-expanded="false"
-        aria-label="Change theme"
-      >
-        <span class="theme-btn-dot"></span>
-        <span id="theme-btn-label">Warm Ivory</span>
-        <svg class="picker-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 7.5L10 12.5L15 7.5"></path>
-        </svg>
-      </button>
-
-      <div class="picker-menu" id="theme-menu" role="menu">
-        <div class="picker-menu-head">
-          <span class="picker-menu-title">Appearance</span>
-          <span class="picker-menu-badge">10 Themes</span>
-        </div>
-        <div class="picker-grid">
-          <button type="button" class="picker-opt" data-set-theme="ivory">
-            <span class="swatch" style="--s1:#f6f3ee;--s2:#9a7b4f;"></span>
-            <span>Warm Ivory</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="champagne">
-            <span class="swatch" style="--s1:#f1f2f4;--s2:#a88753;"></span>
-            <span>Champagne</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="sage">
-            <span class="swatch" style="--s1:#f0f4f1;--s2:#4f6f5f;"></span>
-            <span>Sage Linen</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="sandstone">
-            <span class="swatch" style="--s1:#f4efe9;--s2:#8c5e3c;"></span>
-            <span>Sandstone</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="forest">
-            <span class="swatch" style="--s1:#f2f4ef;--s2:#264e3d;"></span>
-            <span>Forest</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="merlot">
-            <span class="swatch" style="--s1:#f7f2f3;--s2:#7d3645;"></span>
-            <span>Merlot</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="nordic">
-            <span class="swatch" style="--s1:#f0f3f7;--s2:#4a6482;"></span>
-            <span>Nordic Mist</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="midnight">
-            <span class="swatch" style="--s1:#101622;--s2:#c8a972;"></span>
-            <span>Midnight</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="espresso">
-            <span class="swatch" style="--s1:#161210;--s2:#c49a6c;"></span>
-            <span>Espresso</span>
-          </button>
-          <button type="button" class="picker-opt" data-set-theme="obsidian">
-            <span class="swatch" style="--s1:#121315;--s2:#d2b47c;"></span>
-            <span>Obsidian</span>
-          </button>
-        </div>
-
-        <div class="menu-sublabel">Card style</div>
-        <div class="mood-bar" aria-label="UI card style">
-          <button type="button" class="mood-btn" data-set-style="soft">Soft</button>
-          <button type="button" class="mood-btn" data-set-style="glass">Glass</button>
-          <button type="button" class="mood-btn" data-set-style="crisp">Crisp</button>
-        </div>
-
-        <button type="button" id="surprise-vibe-btn" class="menu-action-btn">
-          ✨ Surprise Vibe (Theme + Photo)
-        </button>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Theme, Wallpaper, Style & Intro Controller -->
-  <script>
-    (() => {
-      const LIGHT_BASE = {
-        "--pos": "#0b8a5f",
-        "--neg": "#cf3f2e",
-        "--warn": "#d97706",
-        "--pos-bg": "#e3f4ec",
-        "--neg-bg": "#fbe9e6",
-        "--invite-text": "#fffdf9",
-        "--invite-sub": "rgba(255, 253, 249, 0.72)",
-        "--chip-text": "#fffdf9",
-        "--toast-text": "#fffdf9"
-      };
-
-      const DARK_BASE = {
-        "--pos": "#4ade80",
-        "--neg": "#f87171",
-        "--warn": "#fbbf24",
-        "--pos-bg": "rgba(74, 222, 128, 0.13)",
-        "--neg-bg": "rgba(248, 113, 113, 0.13)"
-      };
-
-      const THEMES = {
-        ivory: { label: "Warm Ivory", vars: { ...LIGHT_BASE, "--ink": "#1f2421", "--paper": "#f6f3ee", "--white": "#fffdf9", "--card": "#fffdf9", "--muted": "#666c68", "--line": "rgba(31, 36, 33, 0.12)", "--gold": "#9a7b4f", "--gold-deep": "#7d623b", "--btn-text": "#fffdf9", "--invite-bg": "#1f2421", "--chip-bg": "#1f2421", "--toast-bg": "#1f2421" } },
-        champagne: { label: "Champagne", vars: { ...LIGHT_BASE, "--ink": "#1b2432", "--paper": "#f1f2f4", "--white": "#ffffff", "--card": "#ffffff", "--muted": "#647082", "--line": "rgba(27, 36, 50, 0.12)", "--gold": "#a88753", "--gold-deep": "#8c6e3f", "--btn-text": "#ffffff", "--invite-bg": "#1b2432", "--chip-bg": "#1b2432", "--toast-bg": "#1b2432" } },
-        sage: { label: "Sage Linen", vars: { ...LIGHT_BASE, "--ink": "#1b2a24", "--paper": "#f0f4f1", "--white": "#fbfdfb", "--card": "#fbfdfb", "--muted": "#5d7067", "--line": "rgba(27, 42, 36, 0.12)", "--gold": "#4f6f5f", "--gold-deep": "#3c584a", "--btn-text": "#ffffff", "--invite-bg": "#1b2a24", "--chip-bg": "#1b2a24", "--toast-bg": "#1b2a24" } },
-        sandstone: { label: "Sandstone", vars: { ...LIGHT_BASE, "--ink": "#2b211c", "--paper": "#f4efe9", "--white": "#fcfaf7", "--card": "#fcfaf7", "--muted": "#75655c", "--line": "rgba(43, 33, 28, 0.12)", "--gold": "#8c5e3c", "--gold-deep": "#70492d", "--btn-text": "#fcfaf7", "--invite-bg": "#2b211c", "--chip-bg": "#2b211c", "--toast-bg": "#2b211c" } },
-        forest: { label: "Forest", vars: { ...LIGHT_BASE, "--ink": "#14281d", "--paper": "#f2f4ef", "--white": "#fcfdfa", "--card": "#fcfdfa", "--muted": "#5a6d62", "--line": "rgba(20, 40, 29, 0.12)", "--gold": "#264e3d", "--gold-deep": "#1b3a2d", "--btn-text": "#f7f9f5", "--invite-bg": "#14281d", "--chip-bg": "#14281d", "--toast-bg": "#14281d" } },
-        merlot: { label: "Merlot", vars: { ...LIGHT_BASE, "--ink": "#2b181d", "--paper": "#f7f2f3", "--white": "#fdfbfb", "--card": "#fdfbfb", "--muted": "#755b62", "--line": "rgba(43, 24, 29, 0.12)", "--gold": "#7d3645", "--gold-deep": "#622835", "--btn-text": "#fdfbfb", "--invite-bg": "#2b181d", "--chip-bg": "#2b181d", "--toast-bg": "#2b181d" } },
-        nordic: { label: "Nordic Mist", vars: { ...LIGHT_BASE, "--ink": "#1e293b", "--paper": "#f0f3f7", "--white": "#fbfcfd", "--card": "#fbfcfd", "--muted": "#617185", "--line": "rgba(30, 41, 59, 0.12)", "--gold": "#4a6482", "--gold-deep": "#384e68", "--btn-text": "#ffffff", "--invite-bg": "#1e293b", "--chip-bg": "#1e293b", "--toast-bg": "#1e293b" } },
-        midnight: { label: "Midnight", vars: { ...DARK_BASE, "--ink": "#ebeef2", "--paper": "#101622", "--white": "#192233", "--card": "#192233", "--muted": "#98a4b8", "--line": "rgba(235, 238, 242, 0.14)", "--gold": "#c8a972", "--gold-deep": "#ad8d56", "--btn-text": "#101622", "--invite-bg": "#1f2b40", "--invite-text": "#ebeef2", "--invite-sub": "#a5b1c7", "--chip-bg": "#c8a972", "--chip-text": "#101622", "--toast-bg": "#24314a", "--toast-text": "#ebeef2" } },
-        espresso: { label: "Espresso", vars: { ...DARK_BASE, "--ink": "#f0eae1", "--paper": "#161210", "--white": "#221c18", "--card": "#221c18", "--muted": "#ab9f93", "--line": "rgba(240, 234, 225, 0.14)", "--gold": "#c49a6c", "--gold-deep": "#a67f53", "--btn-text": "#161210", "--invite-bg": "#2c241f", "--invite-text": "#f0eae1", "--invite-sub": "#bcae9f", "--chip-bg": "#c49a6c", "--chip-text": "#161210", "--toast-bg": "#322822", "--toast-text": "#f0eae1" } },
-        obsidian: { label: "Obsidian", vars: { ...DARK_BASE, "--ink": "#f1f0ec", "--paper": "#121315", "--white": "#1c1e22", "--card": "#1c1e22", "--muted": "#9da0a6", "--line": "rgba(241, 240, 236, 0.14)", "--gold": "#d2b47c", "--gold-deep": "#b6975e", "--btn-text": "#121315", "--invite-bg": "#25282e", "--invite-text": "#f1f0ec", "--invite-sub": "#b0b3b8", "--chip-bg": "#d2b47c", "--chip-text": "#121315", "--toast-bg": "#2b2e35", "--toast-text": "#f1f0ec" } }
-      };
-
-      const BG_PHOTOS = {
-        solid: { label: "Clean", url: "" },
-        beige: { label: "Sunlit Beige", url: "https://images.pexels.com/photos/3284980/pexels-photo-3284980.png?auto=compress&cs=tinysrgb&w=1600" },
-        studio: { label: "Minimal Room", url: "https://images.pexels.com/photos/709767/pexels-photo-709767.png?auto=compress&cs=tinysrgb&w=1600" },
-        dawn: { label: "Golden Dawn", url: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1600&q=80" },
-        lake: { label: "Lake Sunset", url: "https://images.pexels.com/photos/458810/pexels-photo-458810.png?auto=compress&cs=tinysrgb&w=1600" },
-        cliffs: { label: "Sea Cliffs", url: "https://images.unsplash.com/photo-1601823984263-b87b59798b70?auto=format&fit=crop&w=1600&q=80" },
-        pines: { label: "Misty Pines", url: "https://images.pexels.com/photos/746759/pexels-photo-746759.png?auto=compress&cs=tinysrgb&w=1600" },
-        autumn: { label: "Autumn Mood", url: "https://images.unsplash.com/photo-1465146633011-14f8e0781093?auto=format&fit=crop&w=1600&q=80" },
-        swirl: { label: "Gold Swirl", url: "https://images.pexels.com/photos/2832397/pexels-photo-2832397.png?auto=compress&cs=tinysrgb&w=1600" },
-        sanctuary: { label: "Sanctuary", url: "https://images.unsplash.com/photo-1528728329032-2972f65dfb3f?auto=format&fit=crop&w=1600&q=80" }
-      };
-
-      const CURATED_VIBES = [
-        { theme: "ivory", bg: "beige", mood: "soft", style: "soft" },
-        { theme: "champagne", bg: "studio", mood: "soft", style: "crisp" },
-        { theme: "sage", bg: "pines", mood: "soft", style: "glass" },
-        { theme: "sandstone", bg: "dawn", mood: "soft", style: "soft" },
-        { theme: "forest", bg: "sanctuary", mood: "soft", style: "glass" },
-        { theme: "merlot", bg: "autumn", mood: "dreamy", style: "soft" },
-        { theme: "nordic", bg: "cliffs", mood: "soft", style: "crisp" },
-        { theme: "midnight", bg: "lake", mood: "dreamy", style: "glass" },
-        { theme: "espresso", bg: "swirl", mood: "soft", style: "soft" },
-        { theme: "obsidian", bg: "swirl", mood: "dreamy", style: "glass" }
-      ];
-
-      const introScreen = document.getElementById("intro-screen");
-      const dock = document.getElementById("switcher-dock");
-      const bgLayer = document.getElementById("bg-layer");
-      const modalEl = document.getElementById("modal");
-      const calcModalEl = document.getElementById("calc-modal");
-
-      const themeWrap = document.getElementById("theme-switcher");
-      const themeBtn = document.getElementById("theme-btn");
-      const themeLabel = document.getElementById("theme-btn-label");
-      const themeOpts = themeWrap.querySelectorAll(".picker-opt");
-      const styleBtns = themeWrap.querySelectorAll("[data-set-style]");
-      const surpriseBtn = document.getElementById("surprise-vibe-btn");
-
-      const bgWrap = document.getElementById("bg-switcher");
-      const bgBtn = document.getElementById("bg-btn");
-      const bgLabel = document.getElementById("bg-btn-label");
-      const bgOpts = bgWrap.querySelectorAll(".picker-opt");
-      const moodBtns = bgWrap.querySelectorAll("[data-set-mood]");
-      const uploadBtn = document.getElementById("upload-bg-btn");
-      const fileInput = document.getElementById("bg-file-input");
-
-      const themeMetaTag = document.querySelector('meta[name="theme-color"]');
-
-      function closeAll() {
-        themeWrap.classList.remove("is-open");
-        bgWrap.classList.remove("is-open");
-        themeBtn.setAttribute("aria-expanded", "false");
-        bgBtn.setAttribute("aria-expanded", "false");
-      }
-
-      function applyTheme(name) {
-        const key = THEMES[name] ? name : "ivory";
-        const { label, vars } = THEMES[key];
-        const root = document.documentElement;
-
-        root.setAttribute("data-theme", key);
-        Object.entries(vars).forEach(([prop, val]) => {
-          root.style.setProperty(prop, val);
-        });
-
-        root.style.backgroundColor = vars["--paper"];
-        document.body.style.color = vars["--ink"];
-        themeLabel.textContent = label;
-
-        if (themeMetaTag) themeMetaTag.setAttribute("content", vars["--paper"]);
-        try { localStorage.setItem("splitease-theme", key); } catch {}
-
-        themeOpts.forEach((opt) => {
-          opt.classList.toggle("is-active", opt.dataset.setTheme === key);
-        });
-      }
-
-      function applyStyle(style) {
-        const valid = ["soft", "glass", "crisp"].includes(style) ? style : "soft";
-        document.documentElement.setAttribute("data-ui-style", valid);
-        try { localStorage.setItem("splitease-ui-style", valid); } catch {}
-        styleBtns.forEach((btn) => {
-          btn.classList.toggle("is-active", btn.dataset.setStyle === valid);
-        });
-      }
-
-      function applyMood(mood) {
-        const valid = ["clear", "soft", "dreamy"].includes(mood) ? mood : "soft";
-        document.documentElement.setAttribute("data-bg-mood", valid);
-        try { localStorage.setItem("splitease-bg-mood", valid); } catch {}
-        moodBtns.forEach((btn) => {
-          btn.classList.toggle("is-active", btn.dataset.setMood === valid);
-        });
-      }
-
-      function applyBg(name, customDataUrl) {
-        const root = document.documentElement;
-
-        if (name === "custom" && customDataUrl) {
-          bgLayer.style.backgroundImage = `url("${customDataUrl}")`;
-          root.classList.add("has-bg-photo");
-          bgLabel.textContent = "Custom Photo";
-          try {
-            localStorage.setItem("splitease-bg-photo", "custom");
-            localStorage.setItem("splitease-bg-custom", customDataUrl);
-          } catch {}
-          bgOpts.forEach((opt) => opt.classList.remove("is-active"));
-          return;
-        }
-
-        const key = BG_PHOTOS[name] ? name : "beige";
-        const item = BG_PHOTOS[key];
-
-        if (item.url) {
-          bgLayer.style.backgroundImage = `url("${item.url}")`;
-          root.classList.add("has-bg-photo");
-        } else {
-          bgLayer.style.backgroundImage = "none";
-          root.classList.remove("has-bg-photo");
-        }
-
-        bgLabel.textContent = item.label;
-        try { localStorage.setItem("splitease-bg-photo", key); } catch {}
-
-        bgOpts.forEach((opt) => {
-          opt.classList.toggle("is-active", opt.dataset.setBg === key);
-        });
-      }
-
-      function handlePhotoUpload(file) {
-        if (!file || !file.type.startsWith("image/")) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const maxDim = 1400;
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              const ratio = Math.min(maxDim / width, maxDim / height);
-              width = Math.round(width * ratio);
-              height = Math.round(height * ratio);
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-            const compressed = canvas.toDataURL("image/jpeg", 0.78);
-            applyBg("custom", compressed);
-            closeAll();
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-
-      themeBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const willOpen = !themeWrap.classList.contains("is-open");
-        closeAll();
-        if (willOpen) {
-          themeWrap.classList.add("is-open");
-          themeBtn.setAttribute("aria-expanded", "true");
-        }
-      });
-
-      bgBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const willOpen = !bgWrap.classList.contains("is-open");
-        closeAll();
-        if (willOpen) {
-          bgWrap.classList.add("is-open");
-          bgBtn.setAttribute("aria-expanded", "true");
-        }
-      });
-
-      themeOpts.forEach((opt) => {
-        opt.addEventListener("click", (e) => {
-          e.stopPropagation();
-          applyTheme(opt.dataset.setTheme);
-          closeAll();
-        });
-      });
-
-      bgOpts.forEach((opt) => {
-        opt.addEventListener("click", (e) => {
-          e.stopPropagation();
-          applyBg(opt.dataset.setBg);
-          closeAll();
-        });
-      });
-
-      styleBtns.forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          applyStyle(btn.dataset.setStyle);
-        });
-      });
-
-      moodBtns.forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          applyMood(btn.dataset.setMood);
-        });
-      });
-
-      surpriseBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const current = document.documentElement.getAttribute("data-theme");
-        const pool = CURATED_VIBES.filter((v) => v.theme !== current);
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        applyTheme(pick.theme);
-        applyBg(pick.bg);
-        applyMood(pick.mood);
-        applyStyle(pick.style);
-        closeAll();
-      });
-
-      uploadBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        fileInput.click();
-      });
-
-      fileInput.addEventListener("change", (e) => {
-        handlePhotoUpload(e.target.files[0]);
-        fileInput.value = "";
-      });
-
-      document.addEventListener("click", (e) => {
-        if (!dock.contains(e.target)) closeAll();
-      });
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          closeAll();
-          if (calcModalEl && calcModalEl.classList.contains("is-open")) {
-            calcModalEl.classList.remove("is-open");
-            return;
-          }
-          if (modalEl && !modalEl.classList.contains("hidden")) {
-            modalEl.classList.add("hidden");
-            modalEl.innerHTML = "";
-          }
-        }
-      });
-
-      let savedTheme = "ivory";
-      let savedBg = "beige";
-      let savedMood = "soft";
-      let savedStyle = "soft";
-      let savedCustom = "";
-      try {
-        savedTheme = localStorage.getItem("splitease-theme") || "ivory";
-        savedBg = localStorage.getItem("splitease-bg-photo") || "beige";
-        savedMood = localStorage.getItem("splitease-bg-mood") || "soft";
-        savedStyle = localStorage.getItem("splitease-ui-style") || "soft";
-        savedCustom = localStorage.getItem("splitease-bg-custom") || "";
-      } catch {}
-
-      applyTheme(savedTheme);
-      applyStyle(savedStyle);
-      applyMood(savedMood);
-      applyBg(savedBg, savedCustom);
-
-      /* Smooth 2.8s Intro Exit + Tap-to-Skip */
-      let introDismissed = false;
-      function dismissIntro() {
-        if (introDismissed || !introScreen) return;
-        introDismissed = true;
-        introScreen.classList.add("is-leaving");
-        setTimeout(() => {
-          introScreen.classList.add("is-gone");
-        }, 560);
-      }
-
-      if (introScreen) {
-        introScreen.addEventListener("click", dismissIntro);
-        setTimeout(dismissIntro, 2800);
-      }
-    })();
-  </script>
-
-  <script type="module" src="app.js?v=10"></script>
-
-  <!-- Built-in Mini Calculator + Inline Expense Expression Engine -->
-  <script>
-    (() => {
-      /* Safe Recursive-Descent Math Parser (no eval) */
-      function evalMath(raw) {
-        const s = String(raw || "")
-          .replace(/×/g, "*")
-          .replace(/÷/g, "/")
-          .replace(/−/g, "-")
-          .replace(/,/g, "")
-          .replace(/\s+/g, "");
-        if (!s || !/^[0-9+\-*/().]+$/.test(s)) return NaN;
-
-        let i = 0;
-        function parseExpr() {
-          let val = parseTerm();
-          while (i < s.length && (s[i] === "+" || s[i] === "-")) {
-            const op = s[i++];
-            const rhs = parseTerm();
-            val = op === "+" ? val + rhs : val - rhs;
-          }
-          return val;
-        }
-        function parseTerm() {
-          let val = parseFactor();
-          while (i < s.length && (s[i] === "*" || s[i] === "/")) {
-            const op = s[i++];
-            const rhs = parseFactor();
-            if (op === "/") {
-              if (rhs === 0) return NaN;
-              val /= rhs;
-            } else {
-              val *= rhs;
-            }
-          }
-          return val;
-        }
-        function parseFactor() {
-          if (s[i] === "+") { i++; return parseFactor(); }
-          if (s[i] === "-") { i++; return -parseFactor(); }
-          if (s[i] === "(") {
-            i++;
-            const val = parseExpr();
-            if (s[i] !== ")") return NaN;
-            i++;
-            return val;
-          }
-          const start = i;
-          let dot = false;
-          while (i < s.length && ((s[i] >= "0" && s[i] <= "9") || (s[i] === "." && !dot))) {
-            if (s[i] === ".") dot = true;
-            i++;
-          }
-          if (i === start || (i === start + 1 && s[start] === ".")) return NaN;
-          return parseFloat(s.slice(start, i));
-        }
-
-        const out = parseExpr();
-        return i === s.length && Number.isFinite(out) ? out : NaN;
-      }
-
-      function cleanNum(n) {
-        const rounded = Math.round(n * 100) / 100;
-        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0$/, "");
-      }
-
-      function fmtINR(n) {
-        if (!Number.isFinite(n)) return "₹0";
-        const sign = n < 0 ? "-" : "";
-        const abs = Math.abs(Math.round(n * 100) / 100);
-        const hasDec = !Number.isInteger(abs);
-        return sign + "₹" + abs.toLocaleString("en-IN", {
-          minimumFractionDigits: hasDec ? 2 : 0,
-          maximumFractionDigits: 2
-        });
-      }
-
-      function showToast(msg) {
-        const t = document.getElementById("toast");
-        if (!t) return;
-        t.textContent = msg;
-        t.className = "show";
-        clearTimeout(t._calcTimer);
-        t._calcTimer = setTimeout(() => { t.className = ""; }, 2200);
-      }
-
-      const calcModal = document.getElementById("calc-modal");
-      const calcOpenBtn = document.getElementById("calc-open-btn");
-      const calcCloseBtn = document.getElementById("calc-close");
-      const calcExprEl = document.getElementById("calc-expr");
-      const calcResEl = document.getElementById("calc-result");
-      const calcActionBtn = document.getElementById("calc-action-btn");
-      const modalEl = document.getElementById("modal");
-
-      let expr = "";
-      let activeTargetInput = null;
-
-      function getCurrentTarget() {
-        if (activeTargetInput && document.body.contains(activeTargetInput)) return activeTargetInput;
-        return document.querySelector("#modal #ea, #modal #pa, #modal #bm");
-      }
-
-      function getEvaluatedValue() {
-        if (!expr) return 0;
-        let v = evalMath(expr);
-        if (Number.isNaN(v)) {
-          const trimmed = expr.replace(/[+\-×÷*/.(]+$/, "");
-          v = trimmed ? evalMath(trimmed) : 0;
-        }
-        return Number.isFinite(v) ? v : 0;
-      }
-
-      function syncCalc() {
-        const val = getEvaluatedValue();
-        calcExprEl.textContent = expr || "0";
-        calcResEl.textContent = fmtINR(val);
-        const target = getCurrentTarget();
-        calcActionBtn.textContent = target
-          ? `Use ${fmtINR(val)} in Expense`
-          : `Copy ${fmtINR(val)}`;
-      }
-
-      function openCalc(targetInput = null) {
-        activeTargetInput = targetInput || document.querySelector("#modal #ea, #modal #pa, #modal #bm");
-        if (activeTargetInput && activeTargetInput.value.trim()) {
-          expr = activeTargetInput.value.trim().replace(/\*/g, "×").replace(/\//g, "÷");
-        } else if (!expr) {
-          expr = "";
-        }
-        syncCalc();
-        calcModal.classList.add("is-open");
-      }
-
-      function closeCalc() {
-        calcModal.classList.remove("is-open");
-        activeTargetInput = null;
-      }
-
-      function pressKey(key) {
-        const ops = ["+", "-", "×", "÷"];
-        if (key === "C") {
-          expr = "";
-        } else if (key === "BACK") {
-          expr = expr.slice(0, -1);
-        } else if (key === "PAREN") {
-          const opens = (expr.match(/\(/g) || []).length;
-          const closes = (expr.match(/\)/g) || []).length;
-          const last = expr.slice(-1);
-          if (opens > closes && /[0-9)]/.test(last)) expr += ")";
-          else if (/[0-9)]/.test(last)) expr += "×(";
-          else expr += "(";
-        } else if (key === "=") {
-          const val = evalMath(expr);
-          if (Number.isFinite(val)) expr = cleanNum(val);
-        } else if (ops.includes(key)) {
-          if (!expr) {
-            if (key === "-") expr = "-";
-          } else if (ops.includes(expr.slice(-1))) {
-            expr = expr.slice(0, -1) + key;
-          } else {
-            expr += key;
-          }
-        } else if (key === ".") {
-          const seg = expr.split(/[+\-×÷()]/).pop();
-          if (!seg.includes(".")) expr += seg ? "." : "0.";
-        } else {
-          if (expr === "0" && key !== "00") expr = key;
-          else if (expr === "0" && key === "00") expr = "0";
-          else expr += key;
-        }
-        syncCalc();
-      }
-
-      function applyQuick(type) {
-        const val = getEvaluatedValue();
-        if (!(val > 0)) return;
-        let next = val;
-        if (type === "gst5") next = val * 1.05;
-        else if (type === "gst18") next = val * 1.18;
-        else if (type === "div2") next = val / 2;
-        else if (type === "div3") next = val / 3;
-        else if (type === "div4") next = val / 4;
-        expr = cleanNum(next);
-        syncCalc();
-      }
-
-      calcOpenBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openCalc();
-      });
-
-      calcCloseBtn.addEventListener("click", closeCalc);
-      calcModal.addEventListener("click", (e) => {
-        if (e.target === calcModal) closeCalc();
-      });
-
-      calcModal.querySelectorAll("[data-calc]").forEach((btn) => {
-        btn.addEventListener("click", () => pressKey(btn.dataset.calc));
-      });
-
-      calcModal.querySelectorAll("[data-calc-quick]").forEach((btn) => {
-        btn.addEventListener("click", () => applyQuick(btn.dataset.calcQuick));
-      });
-
-      calcActionBtn.addEventListener("click", async () => {
-        const val = getEvaluatedValue();
-        const target = getCurrentTarget();
-        if (target) {
-          const finalVal = val > 0 ? cleanNum(val) : "";
-          target.value = finalVal;
-          target.dispatchEvent(new Event("input", { bubbles: true }));
-          closeCalc();
-          target.focus();
-          return;
-        }
-        const text = cleanNum(val);
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast(`Copied ${fmtINR(val)}`);
-        } catch {
-          showToast(`Result: ${fmtINR(val)}`);
-        }
-        closeCalc();
-      });
-
-      /* Laptop Keyboard Support when Calculator is Open */
-      document.addEventListener("keydown", (e) => {
-        if (!calcModal.classList.contains("is-open")) return;
-        if (e.key >= "0" && e.key <= "9") { e.preventDefault(); pressKey(e.key); }
-        else if (e.key === ".") { e.preventDefault(); pressKey("."); }
-        else if (e.key === "+") { e.preventDefault(); pressKey("+"); }
-        else if (e.key === "-") { e.preventDefault(); pressKey("-"); }
-        else if (e.key === "*") { e.preventDefault(); pressKey("×"); }
-        else if (e.key === "/") { e.preventDefault(); pressKey("÷"); }
-        else if (e.key === "(" || e.key === ")") { e.preventDefault(); expr += e.key; syncCalc(); }
-        else if (e.key === "Backspace") { e.preventDefault(); pressKey("BACK"); }
-        else if (e.key === "Enter" || e.key === "=") { e.preventDefault(); pressKey("="); }
-        else if (e.key.toLowerCase() === "c") { e.preventDefault(); pressKey("C"); }
-      });
-
-      /* Upgrade Amount Inputs inside #modal with Inline Expression Math + 🧮 Button */
-      function hasMathOps(str) {
-        return /[+\-*/×÷()]/.test(String(str || "").trim().replace(/^-/, ""));
-      }
-
-      function applyInlineExpr(inp, previewEl) {
-        if (!hasMathOps(inp.value)) return;
-        const val = evalMath(inp.value);
-        if (Number.isFinite(val) && val > 0) {
-          inp.value = cleanNum(val);
-          if (previewEl) previewEl.classList.remove("is-visible");
-          inp.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-      }
-
-      function enhanceAmountInputs() {
-        const targets = modalEl.querySelectorAll("#ea, #pa, #bm");
-        targets.forEach((inp) => {
-          if (inp.dataset.calcReady) return;
-          inp.dataset.calcReady = "1";
-          inp.type = "text";
-          inp.setAttribute("inputmode", "text");
-          if (inp.id !== "bm") inp.placeholder = "0.00 or 450+180";
-
-          const wrap = document.createElement("div");
-          wrap.className = "amt-calc-wrap";
-          inp.parentNode.insertBefore(wrap, inp);
-          wrap.appendChild(inp);
-
-          const trigger = document.createElement("button");
-          trigger.type = "button";
-          trigger.className = "amt-calc-trigger";
-          trigger.title = "Open Mini Calculator";
-          trigger.setAttribute("aria-label", "Open Mini Calculator");
-          trigger.textContent = "🧮";
-          trigger.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openCalc(inp);
-          });
-          wrap.appendChild(trigger);
-
-          const preview = document.createElement("div");
-          preview.className = "calc-inline-preview";
-          preview.innerHTML = `<span>Calculated: <span class="val"></span></span><button type="button" class="calc-inline-apply">Apply</button>`;
-          wrap.insertAdjacentElement("afterend", preview);
-
-          const valSpan = preview.querySelector(".val");
-          const applyBtn = preview.querySelector(".calc-inline-apply");
-
-          applyBtn.addEventListener("mousedown", (e) => e.preventDefault());
-          applyBtn.addEventListener("click", () => applyInlineExpr(inp, preview));
-
-          inp.addEventListener("input", () => {
-            if (hasMathOps(inp.value)) {
-              const v = evalMath(inp.value);
-              if (Number.isFinite(v) && v > 0) {
-                valSpan.textContent = fmtINR(v);
-                preview.classList.add("is-visible");
-                return;
-              }
-            }
-            preview.classList.remove("is-visible");
-          });
-
-          inp.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" && hasMathOps(inp.value)) {
-              e.preventDefault();
-              applyInlineExpr(inp, preview);
-            }
-          });
-
-          inp.addEventListener("blur", () => {
-            applyInlineExpr(inp, preview);
-          });
-        });
-      }
-
-      if (modalEl) {
-        new MutationObserver(enhanceAmountInputs).observe(modalEl, { childList: true, subtree: true });
-      }
-
-      /* Ensure pending expressions auto-evaluate before app.js handles submit or Fill equally */
-      document.addEventListener("submit", (e) => {
-        const amtInp = e.target && e.target.querySelector && e.target.querySelector("#ea, #pa, #bm");
-        if (amtInp && hasMathOps(amtInp.value)) {
-          const val = evalMath(amtInp.value);
-          if (Number.isFinite(val) && val > 0) amtInp.value = cleanNum(val);
-        }
-      }, true);
-
-      document.addEventListener("click", (e) => {
-        if (e.target && e.target.closest && e.target.closest('[data-act="fillSplit"]')) {
-          const amtInp = document.querySelector("#modal #ea");
-          if (amtInp && hasMathOps(amtInp.value)) {
-            const val = evalMath(amtInp.value);
-            if (Number.isFinite(val) && val > 0) amtInp.value = cleanNum(val);
-          }
-        }
-      }, true);
-    })();
-  </script>
-
-  <!-- Final Touch: Scroll Hairline, Spotlight, Micro-Sounds, Ripples, Sparkles & ₹ Count-Up -->
-  <script>
-    (() => {
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      /* 1. Top Scroll Progress Hairline */
-      const scrollBar = document.getElementById("scroll-progress");
-      if (scrollBar) {
-        const updateScroll = () => {
-          const max = document.documentElement.scrollHeight - window.innerHeight;
-          const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-          scrollBar.style.transform = `scaleX(${pct})`;
-        };
-        window.addEventListener("scroll", updateScroll, { passive: true });
-        window.addEventListener("resize", updateScroll, { passive: true });
-        updateScroll();
-      }
-
-      /* 2. Subtle Web Audio Micro-Sounds (Tap Tick & Success Chime) */
-      const soundBtn = document.getElementById("sound-btn");
-      const soundIcon = document.getElementById("sound-icon");
-      let soundOn = true;
-      try { soundOn = localStorage.getItem("erbium-sound") !== "off"; } catch {}
-
-      let audioCtx = null;
-      function getCtx() {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) audioCtx = new Ctx();
-        }
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-        return audioCtx;
-      }
-
-      function playTick() {
-        if (!soundOn) return;
-        const ctx = getCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(280, now + 0.035);
-        gain.gain.setValueAtTime(0.025, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.045);
-      }
-
-      function playChime() {
-        if (!soundOn) return;
-        const ctx = getCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        [523.25, 659.25, 783.99].forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          const t = now + idx * 0.055;
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.linearRampToValueAtTime(0.032, t + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.26);
-        });
-      }
-
-      function syncSoundUI() {
-        if (!soundBtn || !soundIcon) return;
-        soundIcon.textContent = soundOn ? "🔊" : "🔇";
-        soundBtn.classList.toggle("is-muted", !soundOn);
-        soundBtn.setAttribute("aria-pressed", String(soundOn));
-      }
-      syncSoundUI();
-
-      if (soundBtn) {
-        soundBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          soundOn = !soundOn;
-          try { localStorage.setItem("erbium-sound", soundOn ? "on" : "off"); } catch {}
-          syncSoundUI();
-          if (soundOn) playChime();
-        });
-      }
-
-      if (reducedMotion) return;
-
-      /* 3. Interactive Pointer Spotlight on Cards */
-      document.addEventListener("pointermove", (e) => {
-        if (e.pointerType !== "mouse") return;
-        const card = e.target.closest(".ticket, .invite, .actions .panel");
-        if (!card) return;
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        card.style.setProperty("--my", `${e.clientY - r.top}px`);
-      }, { passive: true });
-
-      /* 4. Tap Ripple + Soft Tick on Interactive Elements */
-      document.addEventListener("pointerdown", (e) => {
-        const target = e.target.closest(".btn, .fab, button.item, .picker-btn, .settle-btn, .cat-pill, .calc-key, .calc-quick, .amt-calc-trigger");
-        if (!target || target.disabled) return;
-        if (target.id !== "sound-btn") playTick();
-        const rect = target.getBoundingClientRect();
-        const size = Math.max(rect.width, rect.height) * 0.55;
-        const ripple = document.createElement("span");
-        ripple.className = "tap-ripple";
-        ripple.style.width = ripple.style.height = `${size}px`;
-        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-        target.appendChild(ripple);
-        setTimeout(() => ripple.remove(), 550);
-      });
-
-      /* 5. Celebration Sparkle Burst + Warm Chime on Success Toasts */
-      const toastEl = document.getElementById("toast");
-      if (toastEl) {
-        let wasShown = false;
-        new MutationObserver(() => {
-          const isSuccess = toastEl.classList.contains("show") && !toastEl.classList.contains("bad");
-          if (isSuccess && !wasShown) {
-            playChime();
-            const gold = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#9a7b4f";
-            const colors = [gold, "#0b8a5f", "#f5a524", "#ffffff"];
-            const cx = window.innerWidth / 2;
-            const cy = window.innerHeight - 110;
-            for (let i = 0; i < 18; i++) {
-              const p = document.createElement("span");
-              p.className = "fx-confetti";
-              const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.35;
-              const dist = 52 + Math.random() * 76;
-              p.style.left = `${cx}px`;
-              p.style.top = `${cy}px`;
-              p.style.background = colors[i % colors.length];
-              p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
-              p.style.setProperty("--dy", `${Math.sin(angle) * dist - 30}px`);
-              p.style.setProperty("--rot", `${(Math.random() - 0.5) * 340}deg`);
-              document.body.appendChild(p);
-              setTimeout(() => p.remove(), 900);
-            }
-          }
-          wasShown = isSuccess;
-        }).observe(toastEl, { attributes: true, attributeFilter: ["class"] });
-      }
-
-      /* 6. Smooth ₹ Count-Up on Receipt Summary Totals */
-      const appEl = document.getElementById("app");
-      let lastMoneyStr = "";
-      if (appEl) {
-        new MutationObserver(() => {
-          const numEl = appEl.querySelector(".ticket strong");
-          if (!numEl) { lastMoneyStr = ""; return; }
-          const finalText = numEl.textContent.trim();
-          if (finalText === lastMoneyStr || !finalText.startsWith("₹")) return;
-          lastMoneyStr = finalText;
-          const targetVal = parseFloat(finalText.replace(/[₹,]/g, ""));
-          if (!(targetVal > 0)) return;
-          const start = performance.now();
-          const duration = 420;
-          const tick = (now) => {
-            const t = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - t, 3);
-            const cur = targetVal * eased;
-            numEl.textContent = "₹" + cur.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            if (t < 1) requestAnimationFrame(tick);
-            else numEl.textContent = finalText;
-          };
-          requestAnimationFrame(tick);
-        }).observe(appEl, { childList: true });
-      }
-    })();
-  </script>
-</body>
-</html>
+    /* Minimal Aesthetic Built-in CSS Wallpapers (zero lag, theme-aware) */
+    #bg-layer[data-bg-art="aurora"] {
+      background:
+        radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--gold) 28%, transparent) 0%, transparent 46%),
+        radial-gradient(circle at 86% 20%, color-mix(in srgb, var(--accent-soft, #f7b2c4) 36%, transparent) 0%, transparent 48%),
+        radial-gradient(circle at 52% 88%, color-mix(in srgb, var(--gold) 22%, transparent) 0%, transparent 52%),
+        var(--paper);
+    }
+
+    #bg-layer[data-bg-art="dots"] {
+      background-color: var(--paper);
+      background-image: radial-gradient(color-mix(in srgb, var(--gold) 30%, transparent) 1.6px, transparent 1.6px);
+      background-size: 22px 22px;
+    }
+
+    #bg-layer[data-bg-art="grid"] {
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--gold) 14%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--gold) 14%, transparent) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    #bg-layer[data-bg-art="cotton"] {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 204, 224, 0.55) 0%, transparent 50%),
+        radial-gradient(circle at 82% 24%, rgba(196, 224, 255, 0.6) 0%, transparent 52%),
+        radial-gradient(circle at 50% 86%, rgba(226, 208, 255, 0.55) 0%, transparent 54%),
+        linear-gradient(160deg, #fff5fa 0%, #f1f6ff 55%, #f7f1ff 100%);
+    }
+
+    #bg-layer[data-bg-art="peachsky"] {
+      background:
+        radial-gradient(circle at 78% 18%, rgba(255, 198, 165, 0.65) 0%, transparent 48%),
+        radial-gradient(circle at 18% 76%, rgba(255, 228, 196, 0.65) 0%, transparent 54%),
+        linear-gradient(155deg, #fff6f0 0%, #ffe9dc 55%, #fff8eb 100%);
+    }
+
+    #bg-layer[data-bg-art="mintbreeze"] {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(178, 232, 203, 0.55) 0%, transparent 48%),
+        radial-gradient(circle at 82% 78%, rgba(212, 240, 224, 0.62) 0%, transparent 52%),
+        linear-gradient(160deg, #f3faf5 0%, #eaf6ef 55%, #f7fbf5 100%);
+    }
+
+    #bg-layer[data-bg-art="starry"] {
+      background-color: #131224;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 22%, rgba(255, 255, 255, 0.85), transparent),
+        radial-gradient(1.5px 1.5px at 32% 68%, rgba(255, 238, 204, 0.8), transparent),
+        radial-gradient(2px 2px at 56% 18%, rgba(208, 190, 255, 0.9), transparent),
+        radial-gradient(1.5px 1.5px at 78% 42%, rgba(255, 255, 255, 0.75), transparent),
+        radial-gradient(2px 2px at 88% 78%, rgba(178, 232, 215, 0.85), transparent),
+        radial-gradient(1.5px 1.5px at 22% 84%, rgba(255, 210, 230, 0.8), transparent),
+        radial-gradient(circle at 22% 20%, rgba(182, 156, 255, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 80% 78%, rgba(122, 209, 163, 0.18) 0%, transparent 52%),
+        linear-gradient(16
