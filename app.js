@@ -1162,7 +1162,7 @@ function upiQuery(upi, name, paise, note) {
   return q;
 }
 
-// Which kind of device is this? It decides how "Pay via UPI" opens the payment app.
+// Which kind of device is this? It decides how "Pay via UPI" opens a payment app.
 function payPlatform() {
   const ua = navigator.userAgent || "";
   const touch = navigator.maxTouchPoints || 0;
@@ -1172,7 +1172,64 @@ function payPlatform() {
   return "desktop";
 }
 
-// QR code library, loaded only when a computer needs it
+// Payment apps people can pick from: Android package name + iPhone link type
+const UPI_APPS = [
+  { name: "Google Pay", pkg: "com.google.android.apps.nbu.paisa.user", ios: "gpay://upi/pay?" },
+  { name: "PhonePe",    pkg: "com.phonepe.app",                          ios: "phonepe://pay?" },
+  { name: "Paytm",      pkg: "net.one97.paytm",                          ios: "paytmmp://pay?" },
+  { name: "BHIM",       pkg: "in.org.npci.upiapp",                       ios: "" }
+];
+const playUrl = pkg => `https://play.google.com/store/apps/details?id=${pkg}`;
+// Opens the app if it is installed, otherwise Chrome takes the person to that app's Play Store page
+const androidIntent = (q, pkg) => `intent://pay?${q}#Intent;scheme=upi;package=${pkg};S.browser_fallback_url=${encodeURIComponent(playUrl(pkg))};end`;
+
+// Copy the UPI ID whenever someone taps Pay via UPI, so it can be pasted into any payment app
+let upiCopied = false;
+async function copyUpiId(upi) {
+  try { await navigator.clipboard.writeText(upi); upiCopied = true; }
+  catch { upiCopied = false; }
+  const st = $("upiCopyState");
+  if (st) st.textContent = upiCopied ? "UPI ID copied" : "Tap Copy to copy the UPI ID";
+  return upiCopied;
+}
+
+// If "Other UPI app" opens nothing, this device probably has no payment app: show the install popup
+let upiWatchTimer = null;
+function watchUpiOpen(upi, paise, link) {
+  clearTimeout(upiWatchTimer);
+  let stop;
+  const cancel = () => { clearTimeout(upiWatchTimer); stop(); };
+  const onVis = () => { if (document.visibilityState === "hidden") cancel(); };
+  stop = () => {
+    document.removeEventListener("visibilitychange", onVis);
+    window.removeEventListener("pagehide", cancel);
+    window.removeEventListener("blur", cancel);
+  };
+  document.addEventListener("visibilitychange", onVis);
+  window.addEventListener("pagehide", cancel);
+  window.addEventListener("blur", cancel);          // a payment app or the phone's app picker took over
+  upiWatchTimer = setTimeout(() => { stop(); showNoUpiApp(upi, paise, link); }, 2200);
+}
+
+function showNoUpiApp(upi, paise, link) {
+  const install = UPI_APPS.slice(0, 3).map(a =>
+    `<a class="btn primary" style="text-decoration:none;" target="_blank" rel="noopener" href="${esc(playUrl(a.pkg))}">Install ${a.name}</a>`).join("");
+  openModal(`
+    <h3>No payment app found</h3>
+    <p class="help">This device does not seem to have a UPI payment app. Install one, then tap Pay via UPI again.</p>
+    <div class="upi-row" style="margin-top:12px;">
+      <div><code>${esc(upi)}</code><br><small id="upiCopyState" class="note" style="margin:0;">${upiCopied ? "UPI ID copied" : "Tap Copy to copy the UPI ID"}</small></div>
+      <button type="button" class="mini neutral" style="margin-top:0;" data-act="copyUpi" data-upi="${esc(upi)}">Copy</button>
+    </div>
+    <div style="display:grid;gap:10px;margin-top:14px;">
+      ${install}
+      <button type="button" class="btn ghost" data-act="showUpiQr" data-upi="${esc(upi)}" data-paise="${paise}" data-link="${esc(link)}">Scan QR with another phone</button>
+      <button type="button" class="btn ghost" data-act="closeModal">Close</button>
+    </div>
+    <p class="note" style="margin-top:12px;">Tablets without a SIM card often cannot set up UPI apps. Use your phone, or scan the QR code with it.</p>`);
+}
+
+// QR code library, loaded only when it is needed
 function loadQrLib() {
   if (window.QRCode) return Promise.resolve();
   return new Promise((resolve, reject) => {
@@ -1184,7 +1241,7 @@ function loadQrLib() {
   });
 }
 
-// On a computer there is no UPI app, so show a QR code that the person scans with their phone
+// A QR code that the person scans with a UPI app on another phone
 async function showUpiQr(upi, paise, link) {
   openModal(`
     <h3>Scan to pay</h3>
@@ -1209,23 +1266,33 @@ async function showUpiQr(upi, paise, link) {
   }
 }
 
-// Android opens the link itself (its UPI app picker). This runs for iPhone and computers.
+// The "Pay with" window: pick Google Pay, PhonePe, Paytm ... (computers get a QR code instead)
 function payViaUpi(upi, name, paise) {
   const q = upiQuery(upi, name, paise, upiNote(currentGroup()));
-  if (payPlatform() === "ios") {
-    const href = scheme => esc(scheme + q);
-    openModal(`
-      <h3>Pay with</h3>
-      <p class="help">Choose your payment app.</p>
-      <div style="display:grid;gap:10px;margin-top:12px;">
-        <a class="btn primary" style="text-decoration:none;" href="${href("gpay://upi/pay?")}">Google Pay</a>
-        <a class="btn primary" style="text-decoration:none;" href="${href("phonepe://pay?")}">PhonePe</a>
-        <a class="btn primary" style="text-decoration:none;" href="${href("paytmmp://pay?")}">Paytm</a>
-        <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
-      </div>`);
-    return;
-  }
-  showUpiQr(upi, paise, "upi://pay?" + q);
+  const platform = payPlatform();
+  if (platform === "desktop") { showUpiQr(upi, paise, "upi://pay?" + q); return; }
+
+  const android = platform === "android";
+  const apps = UPI_APPS
+    .filter(a => android || a.ios)
+    .map(a => `<a class="btn primary" style="text-decoration:none;" href="${esc(android ? androidIntent(q, a.pkg) : a.ios + q)}">${a.name}</a>`)
+    .join("");
+  const other = android
+    ? `<a class="btn ghost" style="text-decoration:none;" data-act="payOtherUpi" data-upi="${esc(upi)}" data-paise="${paise}" href="${esc("upi://pay?" + q)}">Other UPI app</a>`
+    : "";
+  openModal(`
+    <h3>Pay with</h3>
+    <p class="help">Choose your payment app${paise > 0 ? ` to pay ${money(paise)}` : ""}.</p>
+    <div class="upi-row" style="margin-top:12px;">
+      <div><code>${esc(upi)}</code><br><small id="upiCopyState" class="note" style="margin:0;">${upiCopied ? "UPI ID copied" : "Copying UPI ID…"}</small></div>
+      <button type="button" class="mini neutral" style="margin-top:0;" data-act="copyUpi" data-upi="${esc(upi)}">Copy</button>
+    </div>
+    <div style="display:grid;gap:10px;margin-top:14px;">
+      ${apps}
+      ${other}
+      <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
+    </div>
+    ${android ? `<p class="note" style="margin-top:12px;">App not installed? Tapping it opens its Play Store page so you can install it.</p>` : ""}`);
 }
 
 function openReceiptModal(expId) {
@@ -2109,11 +2176,18 @@ document.addEventListener("click", async e => {
       if (g) await openPaymentHub(g, el.dataset.to || null, Number(el.dataset.paise || 0));
       break;
     case "payUpi": {
-      if (payPlatform() === "android") break;   // the link opens the payment app by itself
       e.preventDefault();
+      copyUpiId(el.dataset.upi);
       payViaUpi(el.dataset.upi, el.dataset.name, Number(el.dataset.paise || 0));
       break;
     }
+    case "payOtherUpi":   // the link itself opens the phone's own app picker; we only watch whether anything opened
+      copyUpiId(el.dataset.upi);
+      watchUpiOpen(el.dataset.upi, Number(el.dataset.paise || 0), el.getAttribute("href"));
+      break;
+    case "showUpiQr":
+      showUpiQr(el.dataset.upi, Number(el.dataset.paise || 0), el.dataset.link);
+      break;
     case "copyUpi":
       if (el.dataset.upi) {
         try { await navigator.clipboard.writeText(el.dataset.upi); toast("UPI ID copied!"); }
