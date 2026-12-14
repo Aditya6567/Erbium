@@ -2184,7 +2184,9 @@ document.addEventListener("click", async e => {
     case "openPayHub":
       if (g) await openPaymentHub(g, el.dataset.to || null, Number(el.dataset.paise || 0));
       break;
-    case "payUpi": {
+    
+    
+case "payUpi": {
   copyUpiId(el.dataset.upi);
 
   if (payPlatform() === "android") {
@@ -2200,6 +2202,8 @@ document.addEventListener("click", async e => {
   );
   break;
 }
+
+
     case "payOtherUpi":   // the link itself opens the phone's own app picker; we only watch whether anything opened
       copyUpiId(el.dataset.upi);
       watchUpiOpen(el.dataset.upi, Number(el.dataset.paise || 0), el.getAttribute("href"));
