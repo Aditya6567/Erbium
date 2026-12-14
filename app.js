@@ -1117,6 +1117,9 @@ async function openPaymentHub(g, focusUid = null, amountPaise = 0) {
       const isFocused = focusUid && m.uid === focusUid;
       const payPaise = isFocused ? amountPaise : 0;
       const upiQ = m.upiId ? upiQuery(m.upiId, m.name, payPaise, upiNote(g)) : "";
+      const payControl = !m.upiId ? "" : payPlatform() === "desktop"
+  ? `<button type="button" class="settle-btn" style="margin-top:0;" data-act="showUpiQr" data-upi="${esc(m.upiId)}" data-paise="${payPaise}" data-link="upi://pay?${esc(upiQ)}">Pay via UPI</button>`
+  : `<a class="settle-btn" style="margin-top:0;text-decoration:none;" href="upi://pay?${esc(upiQ)}">Pay via UPI</a>`;
 
       return `
         <div class="qr-member-card ${isFocused ? "highlight" : ""}">
@@ -1132,7 +1135,7 @@ async function openPaymentHub(g, focusUid = null, amountPaise = 0) {
               <code>${esc(m.upiId)}</code>
               <div class="upi-acts">
                 <button type="button" class="mini neutral" style="margin-top:0;" data-act="copyUpi" data-upi="${esc(m.upiId)}">Copy</button>
-                <a class="settle-btn" style="margin-top:0;text-decoration:none;" href="upi://pay?${esc(upiQ)}" data-act="payUpi" data-upi="${esc(m.upiId)}" data-name="${esc(m.name)}" data-paise="${payPaise}">Pay via UPI</a>
+                ${payControl}
               </div>
             </div>` : ""}
         </div>`;
