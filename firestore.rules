@@ -38,6 +38,13 @@ service cloud.firestore {
       }
     }
 
+    // Onboarding analytics: users submit their own response; founders view in Firebase Console
+    match /onboardingResponses/{rid} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+
     match /groups/{gid} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
 
