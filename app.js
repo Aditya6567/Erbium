@@ -1846,7 +1846,7 @@ function updatePreview() {
       el.textContent = `${money(sum - paise)} over total`;
     }
     return;
-  }
+  
 
   if (mode === "percent") {
     const inputs = [...f.querySelectorAll("#split-percent input[data-uid]")];
