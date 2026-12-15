@@ -3225,5 +3225,882 @@
   }
 </script>
 <!-- ===== END ERBIUM ANIMATED ONBOARDING ===== -->
+<!-- ===== ERBIUM PRO FINTECH UI + LIVE ACTIVITY FEED ===== -->
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+  /* ===== 1. MODERN & PROFESSIONAL FINTECH UI UPGRADE ===== */
+  :root {
+    --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-display: "Inter", "Plus Jakarta Sans", -apple-system, sans-serif;
+    --pro-accent: #f97316;
+    --pro-green: #10b981;
+    --pro-danger: #ef4444;
+  }
+
+  html, body {
+    font-family: var(--font-sans) !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.011em;
+  }
+
+  /* Subtle, calm professional ambient background */
+  .orb {
+    opacity: 0.13 !important;
+    filter: blur(110px) !important;
+  }
+
+  /* Crisp modern card geometry & realistic fintech elevation */
+  .panel, .list, .budget-card, .budget-empty, .group-spend-strip, .profile-preview, .calc-card {
+    border-radius: 18px !important;
+    border: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 9%, transparent) !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+  }
+
+  .ticket {
+    border-radius: 20px 20px 0 0 !important;
+    border: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 9%, transparent) !important;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  .invite {
+    border-radius: 18px !important;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14) !important;
+  }
+
+  .sheet, .wt-card, .ob-card {
+    border-radius: 24px !important;
+    border: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 11%, transparent) !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
+  }
+
+  /* Sharp headings & tabular ₹ figures */
+  h1, h2, h3, .brand, .wt-title, .ob-title {
+    font-family: var(--font-sans) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+  }
+
+  .ticket strong, .amt, .val, .calc-result {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
+
+  /* Refined buttons, tabs & inputs */
+  .btn {
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
+    transition: transform 0.16s ease, box-shadow 0.18s ease, background-color 0.18s ease, opacity 0.16s ease !important;
+  }
+
+  .btn.primary {
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--gold, #5c8d6b) 28%, transparent) !important;
+  }
+
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .tabs {
+    border-radius: 14px !important;
+    padding: 4px !important;
+  }
+
+  .tabs button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    border-radius: 12px !important;
+    border: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 14%, transparent) !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold, #5c8d6b) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold, #5c8d6b) 16%, transparent) !important;
+    outline: none !important;
+  }
+
+  /* Clean top dock pills */
+  .picker-btn {
+    border-radius: 12px !important;
+    border: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 12%, transparent) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    font-weight: 600 !important;
+  }
+
+  .picker-btn.icon-only {
+    border-radius: 12px !important;
+  }
+
+  /* ===== 2. ACTIVITY BELL BUTTON IN DOCK ===== */
+  #act-open-btn {
+    display: none;
+    position: relative;
+    overflow: visible !important;
+  }
+
+  #act-open-btn.is-visible {
+    display: inline-flex;
+  }
+
+  #act-bell-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--pro-danger);
+    color: #ffffff;
+    font-size: 0.66rem;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+    border: 2px solid var(--card, #ffffff);
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+    display: none;
+    pointer-events: none;
+  }
+
+  #act-bell-badge.has-unread {
+    display: inline-block;
+    animation: actBadgePop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* ===== 3. ACTIVITY FEED MODAL / DRAWER ===== */
+  #act-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100005;
+    background: rgba(15, 23, 42, 0.46);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.24s ease, visibility 0.24s ease;
+    font-family: var(--font-sans);
+  }
+
+  #act-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .act-sheet {
+    width: 100%;
+    max-width: 480px;
+    height: min(88vh, 720px);
+    background: var(--card, #ffffff);
+    color: var(--ink, #111827);
+    border-radius: 26px 26px 0 0;
+    border: 1px solid color-mix(in srgb, var(--ink, #111827) 10%, transparent);
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(36px);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #act-modal.is-open .act-sheet {
+    transform: translateY(0);
+  }
+
+  @media (min-width: 680px) {
+    #act-modal {
+      align-items: center;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+    .act-sheet {
+      max-width: 440px;
+      height: calc(100vh - 32px);
+      border-radius: 22px;
+      transform: translateX(36px);
+    }
+    #act-modal.is-open .act-sheet {
+      transform: translateX(0);
+    }
+  }
+
+  /* Header: Activity | Mark all as read | Clear all | Close */
+  .act-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 20px 20px 12px;
+    flex-shrink: 0;
+  }
+
+  .act-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink, #111827);
+  }
+
+  .act-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .act-link-btn {
+    border: 0;
+    background: none;
+    padding: 4px 2px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  .act-link-btn:hover { opacity: 0.72; }
+  .act-link-btn.read-all { color: #d97706; }
+  .act-link-btn.clear-all { color: var(--pro-danger); }
+
+  .act-close-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--ink, #111827) 12%, transparent);
+    background: transparent;
+    color: var(--muted, #6b7280);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .act-close-btn:hover {
+    background: color-mix(in srgb, var(--ink, #111827) 7%, transparent);
+    color: var(--ink, #111827);
+  }
+
+  /* Filter Pills Row */
+  .act-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 20px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+
+  .act-filters::-webkit-scrollbar { display: none; }
+
+  .act-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--ink, #111827) 12%, transparent);
+    background: var(--card, #ffffff);
+    color: var(--ink, #111827);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .act-pill:hover {
+    border-color: var(--pro-accent);
+  }
+
+  .act-pill-count {
+    min-width: 19px;
+    height: 19px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink, #111827) 8%, transparent);
+    color: var(--muted, #6b7280);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .act-pill.is-active {
+    background: var(--pro-accent);
+    border-color: var(--pro-accent);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28);
+  }
+
+  .act-pill.is-active .act-pill-count {
+    background: rgba(255, 255, 255, 0.26);
+    color: #ffffff;
+  }
+
+  /* Activity List */
+  .act-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2px 20px max(22px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .act-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 15px 16px;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--ink, #111827) 9%, transparent);
+    background: var(--card, #ffffff);
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.22s ease, box-shadow 0.18s ease;
+  }
+
+  .act-item.is-unread {
+    background: color-mix(in srgb, var(--pro-accent) 6%, var(--card, #ffffff));
+    border-color: color-mix(in srgb, var(--pro-accent) 20%, color-mix(in srgb, var(--ink, #111827) 8%, transparent));
+  }
+
+  .act-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  }
+
+  .act-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--pro-green);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.26);
+  }
+
+  .act-ico.ico-chat {
+    background: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.26);
+  }
+
+  .act-ico.ico-group {
+    background: #10b981;
+  }
+
+  .act-ico svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .act-content {
+    flex: 1;
+    min-width: 0;
+    padding-right: 12px;
+  }
+
+  .act-item-title {
+    margin: 0 0 3px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--ink, #111827);
+    line-height: 1.25;
+  }
+
+  .act-item-desc {
+    margin: 0 0 6px;
+    font-size: 0.83rem;
+    color: var(--muted, #64748b);
+    line-height: 1.42;
+    word-break: break-word;
+  }
+
+  .act-item-time {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: color-mix(in srgb, var(--muted, #64748b) 82%, transparent);
+  }
+
+  .act-unread-dot {
+    position: absolute;
+    top: 16px;
+    right: 15px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pro-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pro-accent) 18%, transparent);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .act-item:not(.is-unread) .act-unread-dot {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  .act-empty {
+    margin: auto 0;
+    padding: 44px 20px;
+    text-align: center;
+    color: var(--muted, #64748b);
+  }
+
+  .act-empty-ico {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--pro-accent) 12%, transparent);
+    color: var(--pro-accent);
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+  }
+
+  .act-empty b {
+    display: block;
+    font-size: 0.98rem;
+    color: var(--ink, #111827);
+    margin-bottom: 4px;
+  }
+
+  .act-empty p {
+    margin: 0;
+    font-size: 0.83rem;
+  }
+
+  @keyframes actBadgePop {
+    0% { transform: scale(0.5); }
+    100% { transform: scale(1); }
+  }
+</style>
+
+<!-- Activity Feed Drawer / Modal -->
+<div id="act-modal" role="dialog" aria-modal="true" aria-label="Activity Feed">
+  <div class="act-sheet">
+    <div class="act-head">
+      <h2 class="act-title">Activity</h2>
+      <div class="act-head-actions">
+        <button type="button" class="act-link-btn read-all" id="act-read-all">Mark all as read</button>
+        <button type="button" class="act-link-btn clear-all" id="act-clear-all">Clear all</button>
+        <button type="button" class="act-close-btn" id="act-close-btn" aria-label="Close activity">✕</button>
+      </div>
+    </div>
+
+    <div class="act-filters" id="act-filters" role="tablist">
+      <button type="button" class="act-pill is-active" data-act-tab="all">
+        <span>All</span><span class="act-pill-count" id="act-cnt-all">0</span>
+      </button>
+      <button type="button" class="act-pill" data-act-tab="payments">
+        <span>Payments</span><span class="act-pill-count" id="act-cnt-payments">0</span>
+      </button>
+      <button type="button" class="act-pill" data-act-tab="groups">
+        <span>Groups</span><span class="act-pill-count" id="act-cnt-groups">0</span>
+      </button>
+      <button type="button" class="act-pill" data-act-tab="chat">
+        <span>Chat</span><span class="act-pill-count" id="act-cnt-chat">0</span>
+      </button>
+    </div>
+
+    <div class="act-list" id="act-list"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore, collection, query, where, orderBy, limit, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { firebaseConfig } from "./firebase-config.js";
+
+  const configMissing = !firebaseConfig || Object.values(firebaseConfig).some(v => !v || String(v).includes("PASTE"));
+  let auth = null, db = null;
+  if (!configMissing) {
+    try {
+      const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    } catch (err) {
+      console.error("Activity Feed Firebase init error:", err);
+    }
+  }
+
+  /* Inject Activity Bell button cleanly into the top dock */
+  const dock = document.getElementById("switcher-dock");
+  const bellBtn = document.createElement("button");
+  bellBtn.type = "button";
+  bellBtn.id = "act-open-btn";
+  bellBtn.className = "picker-btn icon-only";
+  bellBtn.title = "Activity Feed";
+  bellBtn.setAttribute("aria-label", "Open Activity Feed");
+  bellBtn.innerHTML = `
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+    </svg>
+    <span id="act-bell-badge">0</span>`;
+  if (dock) dock.prepend(bellBtn);
+
+  const badgeEl = document.getElementById("act-bell-badge");
+  const modal = document.getElementById("act-modal");
+  const listEl = document.getElementById("act-list");
+  const closeBtn = document.getElementById("act-close-btn");
+  const readAllBtn = document.getElementById("act-read-all");
+  const clearAllBtn = document.getElementById("act-clear-all");
+  const filterBtns = document.querySelectorAll("[data-act-tab]");
+
+  const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const toMs = v => {
+    if (!v) return 0;
+    if (typeof v === "number") return v;
+    if (typeof v.toMillis === "function") return v.toMillis();
+    if (v.seconds) return v.seconds * 1000;
+    return Number(v) || 0;
+  };
+
+  const fmtINR = paise => {
+    const val = Math.abs((Number(paise) || 0) / 100);
+    const hasDec = !Number.isInteger(Math.round(val * 100) / 100);
+    return "₹" + val.toLocaleString("en-IN", { minimumFractionDigits: hasDec ? 2 : 0, maximumFractionDigits: 2 });
+  };
+
+  const relTime = ms => {
+    if (!ms) return "Recently";
+    const diff = Math.max(0, Date.now() - ms);
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return "Just now";
+    if (mins < 60) return `${mins} min${mins === 1 ? "" : "s"} ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs} hour${hrs === 1 ? "" : "s"} ago`;
+    const days = Math.floor(hrs / 24);
+    if (days < 30) return `${days} day${days === 1 ? "" : "s"} ago`;
+    return new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  };
+
+  const ICONS = {
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 12.5l2.3 2.3 4.8-5.1"></path></svg>`,
+    payment: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"></rect><circle cx="12" cy="12" r="3"></circle></svg>`,
+    group: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"></polygon></svg>`,
+    flag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"></path><path d="M5 4h11l-2 5 2 5H5"></path></svg>`,
+    chat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`
+  };
+
+  let uid = null;
+  let activeTab = "all";
+  let buckets = { groups: [], personal: [], requests: [], groupExp: {}, groupMsg: {} };
+  let unsubs = [];
+  let groupChildUnsubs = {};
+
+  function getReadState() {
+    if (!uid) return { readIds: {}, readBefore: 0, clearedBefore: 0 };
+    try {
+      return JSON.parse(localStorage.getItem(`erbium-act-state-${uid}`) || "{}") || {};
+    } catch { return {}; }
+  }
+
+  function saveReadState(next) {
+    if (!uid) return;
+    try { localStorage.setItem(`erbium-act-state-${uid}`, JSON.stringify(next)); } catch {}
+  }
+
+  function isUnread(item, state) {
+    const readBefore = state.readBefore || 0;
+    const readIds = state.readIds || {};
+    if (readIds[item.id]) return false;
+    if (item.ts && item.ts <= readBefore) return false;
+    return true;
+  }
+
+  function collectAllItems() {
+    const state = getReadState();
+    const clearedBefore = state.clearedBefore || 0;
+    const all = [
+      ...buckets.groups,
+      ...buckets.personal,
+      ...buckets.requests,
+      ...Object.values(buckets.groupExp).flat(),
+      ...Object.values(buckets.groupMsg).flat()
+    ];
+
+    /* Add a Milestone card when total tracked expenses reach milestones */
+    const totalPayments = buckets.personal.length + Object.values(buckets.groupExp).flat().length;
+    if (totalPayments >= 5) {
+      const milestoneLevel = totalPayments >= 25 ? 25 : totalPayments >= 10 ? 10 : 5;
+      all.push({
+        id: `milestone-exp-${milestoneLevel}`,
+        category: "groups",
+        icon: "flag",
+        title: "Milestone Reached!",
+        desc: `You've tracked ${milestoneLevel}+ expenses smoothly on Erbium!`,
+        ts: Math.max(...all.map(x => x.ts || 0), Date.now()) - 1000
+      });
+    }
+
+    return all
+      .filter(item => (item.ts || 0) > clearedBefore)
+      .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+      .slice(0, 60);
+  }
+
+  function renderFeed() {
+    const state = getReadState();
+    const items = collectAllItems();
+
+    const unreadTotal = items.filter(it => isUnread(it, state)).length;
+    if (badgeEl) {
+      badgeEl.textContent = unreadTotal > 99 ? "99+" : String(unreadTotal);
+      badgeEl.classList.toggle("has-unread", unreadTotal > 0);
+    }
+
+    const cntAll = items.length;
+    const cntPay = items.filter(x => x.category === "payments").length;
+    const cntGrp = items.filter(x => x.category === "groups").length;
+    const cntChat = items.filter(x => x.category === "chat").length;
+
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    setTxt("act-cnt-all", cntAll);
+    setTxt("act-cnt-payments", cntPay);
+    setTxt("act-cnt-groups", cntGrp);
+    setTxt("act-cnt-chat", cntChat);
+
+    const visible = activeTab === "all" ? items : items.filter(x => x.category === activeTab);
+
+    if (!visible.length) {
+      listEl.innerHTML = `
+        <div class="act-empty">
+          <div class="act-empty-ico">✨</div>
+          <b>All caught up!</b>
+          <p>New payments, group updates, and chat alerts will show up here live.</p>
+        </div>`;
+      return;
+    }
+
+    listEl.innerHTML = visible.map(item => {
+      const unread = isUnread(item, state);
+      const icoClass = item.category === "chat" ? "ico-chat" : item.category === "groups" ? "ico-group" : "";
+      return `
+        <button type="button" class="act-item ${unread ? "is-unread" : ""}" data-act-id="${esc(item.id)}">
+          <span class="act-ico ${icoClass}">${ICONS[item.icon] || ICONS.check}</span>
+          <span class="act-content">
+            <div class="act-item-title">${esc(item.title)}</div>
+            <div class="act-item-desc">${esc(item.desc)}</div>
+            <div class="act-item-time">${esc(relTime(item.ts))}</div>
+          </span>
+          <span class="act-unread-dot" aria-hidden="true"></span>
+        </button>`;
+    }).join("");
+
+    listEl.querySelectorAll("[data-act-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const st = getReadState();
+        st.readIds = st.readIds || {};
+        st.readIds[btn.dataset.actId] = true;
+        saveReadState(st);
+        renderFeed();
+      });
+    });
+  }
+
+  function clearAllListeners() {
+    unsubs.forEach(fn => { try { fn(); } catch {} });
+    unsubs = [];
+    Object.values(groupChildUnsubs).forEach(arr => arr.forEach(fn => { try { fn(); } catch {} }));
+    groupChildUnsubs = {};
+    buckets = { groups: [], personal: [], requests: [], groupExp: {}, groupMsg: {} };
+  }
+
+  function subscribeGroupChildren(gid, groupName, memberNames = {}) {
+    if (groupChildUnsubs[gid]) return;
+    const childList = [];
+
+    const nameOf = id => (id === uid ? "You" : (memberNames && memberNames[id]) || "A friend");
+
+    /* Group Expenses & Settlements */
+    const expQ = query(collection(db, "groups", gid, "expenses"), orderBy("createdAt", "desc"), limit(12));
+    childList.push(onSnapshot(expQ, snap => {
+      buckets.groupExp[gid] = snap.docs.map(d => {
+        const x = d.data();
+        const isSettle = x.isSettlement || x.type === "settlement" || /settle/i.test(x.title || x.desc || "");
+        const payer = nameOf(x.paidBy || x.createdBy);
+        const amt = fmtINR(x.paise || (x.amount ? x.amount * 100 : 0));
+        const label = x.title || x.desc || x.note || "Group Expense";
+        return {
+          id: `gexp-${gid}-${d.id}`,
+          category: "payments",
+          icon: isSettle ? "check" : "payment",
+          title: isSettle ? "Payment Confirmed" : "Expense Added",
+          desc: isSettle
+            ? `${payer} settled ${amt} in ${groupName}`
+            : `${payer} paid ${amt} for ${label} in ${groupName}`,
+          ts: toMs(x.createdAt)
+        };
+      });
+      renderFeed();
+    }, () => {}));
+
+    /* Group Chat Messages */
+    const msgQ = query(collection(db, "groups", gid, "messages"), orderBy("createdAt", "desc"), limit(10));
+    childList.push(onSnapshot(msgQ, snap => {
+      buckets.groupMsg[gid] = snap.docs.map(d => {
+        const m = d.data();
+        const sender = m.senderId === uid ? "You" : (m.senderName || nameOf(m.senderId));
+        const preview = (m.text || "").length > 68 ? m.text.slice(0, 68) + "…" : (m.text || "");
+        return {
+          id: `gmsg-${gid}-${d.id}`,
+          category: "chat",
+          icon: "chat",
+          title: `New message in ${groupName}`,
+          desc: `${sender}: ${preview}`,
+          ts: toMs(m.createdAt)
+        };
+      });
+      renderFeed();
+    }, () => {}));
+
+    groupChildUnsubs[gid] = childList;
+  }
+
+  function startListeners(userUid) {
+    clearAllListeners();
+    uid = userUid;
+
+    /* 1. User's Groups */
+    const grpQ = query(collection(db, "groups"), where("members", "array-contains", uid));
+    unsubs.push(onSnapshot(grpQ, snap => {
+      const activeIds = new Set();
+      buckets.groups = snap.docs.map(d => {
+        const g = d.data();
+        activeIds.add(d.id);
+        const gName = g.name || "Untitled Group";
+        subscribeGroupChildren(d.id, gName, g.memberNames || {});
+        return {
+          id: `grp-${d.id}`,
+          category: "groups",
+          icon: "group",
+          title: "Group Active",
+          desc: `${gName} is active with ${(g.members || []).length} member${(g.members || []).length === 1 ? "" : "s"}!`,
+          ts: toMs(g.createdAt)
+        };
+      });
+
+      /* Clean up removed groups */
+      Object.keys(groupChildUnsubs).forEach(gid => {
+        if (!activeIds.has(gid)) {
+          groupChildUnsubs[gid].forEach(fn => { try { fn(); } catch {} });
+          delete groupChildUnsubs[gid];
+          delete buckets.groupExp[gid];
+          delete buckets.groupMsg[gid];
+        }
+      });
+      renderFeed();
+    }, () => {}));
+
+    /* 2. Personal Expenses */
+    const perQ = query(collection(db, "users", uid, "personal"), orderBy("createdAt", "desc"), limit(15));
+    unsubs.push(onSnapshot(perQ, snap => {
+      buckets.personal = snap.docs.map(d => {
+        const p = d.data();
+        const amt = fmtINR(p.paise || 0);
+        const label = p.title || p.note || p.category || "Personal Expense";
+        return {
+          id: `per-${d.id}`,
+          category: "payments",
+          icon: "check",
+          title: "Personal Spend Logged",
+          desc: `You spent ${amt} on ${label}`,
+          ts: toMs(p.createdAt)
+        };
+      });
+      renderFeed();
+    }, () => {}));
+
+    /* 3. Friend Requests (if used) */
+    const reqQ = collection(db, "users", uid, "friendRequests");
+    unsubs.push(onSnapshot(reqQ, snap => {
+      buckets.requests = snap.docs.map(d => {
+        const r = d.data();
+        const from = r.displayName || r.fromName || r.username || "Someone";
+        return {
+          id: `freq-${d.id}`,
+          category: "groups",
+          icon: "flag",
+          title: "New Friend Request",
+          desc: `${from} wants to connect with you on Erbium!`,
+          ts: toMs(r.createdAt) || Date.now()
+        };
+      });
+      renderFeed();
+    }, () => {}));
+  }
+
+  /* UI Events */
+  const openModal = () => { renderFeed(); modal.classList.add("is-open"); };
+  const closeModal = () => modal.classList.remove("is-open");
+
+  bellBtn.addEventListener("click", e => { e.stopPropagation(); openModal(); });
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal(); });
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeTab = btn.dataset.actTab;
+      filterBtns.forEach(b => b.classList.toggle("is-active", b === btn));
+      renderFeed();
+    });
+  });
+
+  readAllBtn.addEventListener("click", () => {
+    const st = getReadState();
+    st.readBefore = Date.now();
+    saveReadState(st);
+    renderFeed();
+  });
+
+  clearAllBtn.addEventListener("click", () => {
+    const st = getReadState();
+    st.clearedBefore = Date.now();
+    st.readBefore = Date.now();
+    saveReadState(st);
+    renderFeed();
+  });
+
+  if (auth && db) {
+    onAuthStateChanged(auth, user => {
+      if (!user) {
+        clearAllListeners();
+        uid = null;
+        bellBtn.classList.remove("is-visible");
+        closeModal();
+        return;
+      }
+      bellBtn.classList.add("is-visible");
+      startListeners(user.uid);
+    });
+  }
+</script>
+<!-- ===== END ERBIUM PRO FINTECH UI + LIVE ACTIVITY FEED ===== -->  
 </body>
 </html>
