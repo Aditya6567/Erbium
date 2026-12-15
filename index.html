@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%235c8d6b'/%3E%3Ctext x='32' y='37' text-anchor='middle' fill='%23ffffff' font-family='Georgia,serif' font-size='26' font-weight='bold'%3EEr%3C/text%3E%3Ccircle cx='22' cy='47' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='42' cy='47' r='2.5' fill='%23ffffff'/%3E%3Cpath d='M27 49 Q32 54 37 49' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=12">
   <style>
     html {
@@ -4490,40 +4490,44 @@
   })();
 </script>
 <!-- ===== END ERBIUM PRO BORDERS, TYPOGRAPHY & MULTI-DEVICE OPTIMIZATION ===== --> 
- <!-- ===== ERBIUM FONT FORCE-FIX + LIVE NOTIFICATIONS + ADMIN RENAME & USERNAME ===== -->
+<!-- ===== ERBIUM FULL FONT OVERHAUL + REAL OS NOTIFICATIONS + GROUP SETTINGS ===== -->
 <style>
-  /* 1. BULLETPROOF MODERN FONT OVERRIDE (ZERO SERIF LEAKS) */
+  /* 1. COMPLETE MODERN FONT OVERHAUL (SORA + DM SANS + JETBRAINS MONO) */
   :root, [data-theme] {
-    --font-display: "Space Grotesk", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
-    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
+    --font-display: "Sora", -apple-system, BlinkMacSystemFont, sans-serif !important;
+    --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
   }
 
-  html, body, #app, #app *, #modal, #modal *, .switcher-dock, .switcher-dock *,
-  #act-modal, #act-modal *, #mgr-modal, #mgr-modal * {
-    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif !important;
+  html, body, body *, #app, #app *, #modal, #modal *,
+  .switcher-dock, .switcher-dock *, #act-modal, #act-modal *,
+  #gset-modal, #gset-modal *, #welcome-theme-modal, #welcome-theme-modal *,
+  #erb-ob-modal, #erb-ob-modal *, #calc-modal, #calc-modal *,
+  button, input, select, textarea {
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif !important;
   }
 
-  #app h1, #app h2, #app h3, #app h4,
+  h1, h2, h3, h4, #app h1, #app h2, #app h3, #app h4,
   #app .title, #app .brand, #app .h, #app .heading, #app .sec-title, #app .sec-h,
   #app .uname, #app .user-name, #app .erb-uname-safe, #app .greet strong,
-  .intro-title, .wt-title, .ob-title, .act-title, .mgr-title, .calc-head-title,
+  .intro-title, .wt-title, .ob-title, .act-title, .gset-title, .calc-head-title,
   .switcher-dock::before {
-    font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif !important;
+    font-family: "Sora", -apple-system, sans-serif !important;
     font-weight: 700 !important;
-    letter-spacing: -0.028em !important;
+    letter-spacing: -0.03em !important;
   }
 
   #app .ticket strong, #app .amt, #app .stat strong, #app .stat b, #app .val,
-  .calc-result, .calc-expr, .calc-key, .calc-quick, #app code, #app .code, .amt-calc-wrap input {
+  .calc-result, .calc-expr, .calc-key, .calc-quick, #app code, #app .code,
+  .amt-calc-wrap input, .gset-code-val {
     font-family: "JetBrains Mono", ui-monospace, monospace !important;
   }
 
-  /* Keep dock tidy on small phones with the new Manage button */
-  #mgr-open-btn {
+  /* Manage / Group Settings button in dock */
+  #gset-open-btn {
     display: none;
   }
-  #mgr-open-btn.is-visible {
+  #gset-open-btn.is-visible {
     display: inline-flex;
   }
 
@@ -4533,12 +4537,42 @@
     .switcher-dock .picker-btn { height: 32px !important; padding: 0 7px !important; }
   }
 
-  /* 2. LIVE SLIDING IN-APP NOTIFICATION BANNER */
+  /* Floating 1-Tap Notification Permission Banner (shows once until user allows/dismisses) */
+  #erb-perm-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: min(100% - 20px, 920px);
+    margin: 0 auto 12px;
+    padding: 11px 14px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 16%, var(--card, #ffffff));
+    border: 1.5px solid color-mix(in srgb, var(--gold, #5c8d6b) 45%, transparent);
+    color: var(--ink, #111827);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+  }
+  #erb-perm-banner.is-show { display: flex; }
+  #erb-perm-banner .perm-txt b { display: block; font-size: 0.86rem; font-family: "Sora", sans-serif !important; }
+  #erb-perm-banner .perm-txt small { font-size: 0.75rem; color: var(--muted, #64748b); }
+  #erb-perm-banner .perm-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  #erb-perm-banner .perm-allow {
+    border: 0; padding: 8px 13px; border-radius: 10px;
+    background: var(--gold, #5c8d6b); color: var(--btn-text, #fff);
+    font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  #erb-perm-banner .perm-close {
+    border: 1px solid color-mix(in srgb, var(--ink, #111827) 16%, transparent);
+    background: transparent; color: var(--muted, #64748b);
+    width: 32px; height: 32px; border-radius: 10px; cursor: pointer; font-weight: 700;
+  }
+
+  /* Live In-App Sliding Notification Stack */
   #erb-notif-stack {
     position: fixed;
     top: max(62px, calc(env(safe-area-inset-top) + 56px));
     right: 14px;
-    z-index: 100020;
+    z-index: 100025;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -4555,309 +4589,361 @@
     border-radius: 16px;
     background: color-mix(in srgb, var(--card, #ffffff) 96%, transparent);
     color: var(--ink, #111827);
-    border: 1.5px solid color-mix(in srgb, var(--gold, #5c8d6b) 48%, transparent);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
+    border: 1.5px solid color-mix(in srgb, var(--gold, #5c8d6b) 50%, transparent);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.25);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     cursor: pointer;
-    animation: erbNotifIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: erbNotifIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
     transition: opacity 0.22s ease, transform 0.22s ease;
   }
 
-  .erb-notif-card.is-out {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.96);
-  }
+  .erb-notif-card.is-out { opacity: 0; transform: translateY(-10px) scale(0.96); }
 
   .erb-notif-ico {
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
+    width: 36px; height: 36px; border-radius: 12px;
     background: linear-gradient(135deg, var(--gold, #5c8d6b), var(--gold-deep, #457153));
     color: var(--btn-text, #ffffff);
-    display: grid;
-    place-items: center;
-    font-size: 1.05rem;
-    flex-shrink: 0;
+    display: grid; place-items: center; font-size: 1.05rem; flex-shrink: 0;
   }
 
-  .erb-notif-body {
-    flex: 1;
-    min-width: 0;
-  }
+  .erb-notif-body { flex: 1; min-width: 0; }
+  .erb-notif-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+  .erb-notif-top b { font-size: 0.85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .erb-notif-top span { font-size: 0.68rem; color: var(--muted, #64748b); flex-shrink: 0; }
+  .erb-notif-msg { font-size: 0.8rem; color: var(--muted, #64748b); line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-  .erb-notif-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 2px;
-  }
-
-  .erb-notif-top b {
-    font-size: 0.86rem;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .erb-notif-top span {
-    font-size: 0.68rem;
-    color: var(--muted, #64748b);
-    flex-shrink: 0;
-  }
-
-  .erb-notif-msg {
-    font-size: 0.8rem;
-    color: var(--muted, #64748b);
-    line-height: 1.38;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  /* Notification Control Strip inside Activity Drawer */
+  /* Notification Controls Bar inside Activity Drawer */
   .act-notif-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     margin: 0 20px 12px;
-    padding: 10px 13px;
+    padding: 10px 12px;
     border-radius: 14px;
     background: color-mix(in srgb, var(--gold, #5c8d6b) 12%, var(--paper, #f5f8f2));
-    border: 1px solid color-mix(in srgb, var(--gold, #5c8d6b) 30%, transparent);
-    font-size: 0.78rem;
+    border: 1px solid color-mix(in srgb, var(--gold, #5c8d6b) 32%, transparent);
     flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
-  .act-notif-bar b {
-    display: block;
-    font-size: 0.82rem;
+  .act-notif-bar b { display: block; font-size: 0.82rem; color: var(--ink, #111827); }
+  .act-notif-bar small { display: block; color: var(--muted, #64748b); font-size: 0.72rem; }
+  .act-notif-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .act-notif-toggle, .act-notif-test {
+    border: 0; padding: 7px 11px; border-radius: 10px;
+    font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .act-notif-toggle { background: var(--gold, #5c8d6b); color: var(--btn-text, #ffffff); }
+  .act-notif-toggle.is-muted { background: color-mix(in srgb, var(--ink, #111827) 14%, transparent); color: var(--ink, #111827); }
+  .act-notif-test {
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--gold, #5c8d6b) 45%, transparent);
     color: var(--ink, #111827);
   }
 
-  .act-notif-bar small {
-    color: var(--muted, #64748b);
-    font-size: 0.72rem;
-  }
-
-  .act-notif-toggle {
-    border: 0;
-    padding: 7px 12px;
-    border-radius: 999px;
-    background: var(--gold, #5c8d6b);
-    color: var(--btn-text, #ffffff);
-    font-size: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  .act-notif-toggle.is-muted {
-    background: color-mix(in srgb, var(--ink, #111827) 14%, transparent);
-    color: var(--ink, #111827);
-  }
-
-  /* 3. MANAGE MODAL (USERNAME + ADMIN GROUP RENAME) */
-  #mgr-modal {
+  /* 2. FULL GROUP SETTINGS & ACCOUNT MODAL */
+  #gset-modal {
     position: fixed;
     inset: 0;
-    z-index: 100008;
-    background: rgba(15, 23, 42, 0.5);
+    z-index: 100010;
+    background: rgba(15, 23, 42, 0.54);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    padding: 16px;
+    padding: 12px;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transition: opacity 0.24s ease, visibility 0.24s ease;
   }
 
-  #mgr-modal.is-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
+  #gset-modal.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+
+  @media (min-width: 640px) {
+    #gset-modal { align-items: center; padding: 18px; }
   }
 
-  .mgr-card {
+  .gset-card {
     width: 100%;
-    max-width: 460px;
+    max-width: 500px;
     max-height: 88vh;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     border-radius: 24px;
-    padding: 20px;
     background: var(--card, #ffffff);
     color: var(--ink, #111827);
-    border: 1.5px solid color-mix(in srgb, var(--gold, #5c8d6b) 38%, transparent);
-    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.28);
-    transform: translateY(20px) scale(0.96);
+    border: 1.5px solid color-mix(in srgb, var(--gold, #5c8d6b) 40%, transparent);
+    box-shadow: 0 28px 68px rgba(0, 0, 0, 0.32);
+    transform: translateY(24px) scale(0.96);
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  #mgr-modal.is-open .mgr-card {
-    transform: translateY(0) scale(1);
-  }
+  #gset-modal.is-open .gset-card { transform: translateY(0) scale(1); }
 
-  .mgr-head {
+  .gset-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 14px;
+    padding: 18px 20px 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink, #111827) 9%, transparent);
+    flex-shrink: 0;
   }
 
-  .mgr-title {
-    margin: 0;
-    font-size: 1.25rem;
-  }
+  .gset-title { margin: 0; font-size: 1.18rem; }
 
-  .mgr-close {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
+  .gset-close {
+    width: 32px; height: 32px; border-radius: 50%;
     border: 1px solid color-mix(in srgb, var(--ink, #111827) 14%, transparent);
-    background: transparent;
-    color: var(--muted, #64748b);
-    font-weight: 700;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
+    background: transparent; color: var(--muted, #64748b);
+    font-weight: 700; cursor: pointer; display: grid; place-items: center;
   }
 
-  .mgr-tabs {
+  .gset-tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
+    margin: 14px 20px 0;
     padding: 4px;
-    border-radius: 14px;
+    border-radius: 13px;
     background: color-mix(in srgb, var(--paper, #f5f8f2) 82%, var(--ink, #111827) 6%);
     border: 1px solid color-mix(in srgb, var(--ink, #111827) 10%, transparent);
-    margin-bottom: 16px;
+    flex-shrink: 0;
   }
 
-  .mgr-tab {
-    border: 0;
-    padding: 9px 10px;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--muted, #64748b);
-    font-size: 0.84rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.18s ease;
+  .gset-tab {
+    border: 0; padding: 9px 10px; border-radius: 9px;
+    background: transparent; color: var(--muted, #64748b);
+    font-size: 0.83rem; font-weight: 700; cursor: pointer;
+    transition: all 0.16s ease;
   }
 
-  .mgr-tab.is-active {
+  .gset-tab.is-active {
     background: var(--gold, #5c8d6b);
     color: var(--btn-text, #ffffff);
     box-shadow: 0 4px 12px color-mix(in srgb, var(--gold, #5c8d6b) 30%, transparent);
   }
 
-  .mgr-section { display: none; }
-  .mgr-section.is-active { display: block; }
-
-  .mgr-label {
-    display: block;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--muted, #64748b);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 6px;
+  .gset-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 22px;
   }
 
-  .mgr-input {
-    width: 100%;
-    padding: 11px 13px;
-    border-radius: 12px;
-    border: 1.5px solid color-mix(in srgb, var(--ink, #111827) 16%, transparent);
-    background: color-mix(in srgb, var(--paper, #f5f8f2) 70%, var(--card, #ffffff));
-    color: var(--ink, #111827);
-    font-size: 0.92rem;
-    font-weight: 600;
-    margin-bottom: 10px;
-  }
+  .gset-sec { display: none; }
+  .gset-sec.is-active { display: block; }
 
-  .mgr-hint {
-    font-size: 0.76rem;
-    color: var(--muted, #64748b);
-    line-height: 1.45;
-    margin: 0 0 14px;
-  }
-
-  .mgr-group-list {
+  .gset-group-pills {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .gset-group-pills::-webkit-scrollbar { display: none; }
+
+  .gset-gpill {
+    flex: 0 0 auto;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in srgb, var(--ink, #111827) 14%, transparent);
+    background: color-mix(in srgb, var(--paper, #f5f8f2) 65%, var(--card, #ffffff));
+    color: var(--ink, #111827);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .gset-gpill.is-active {
+    border-color: var(--gold, #5c8d6b);
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 18%, var(--card, #ffffff));
   }
 
-  .mgr-group-row {
-    padding: 12px;
+  .gset-box {
+    padding: 14px;
     border-radius: 16px;
     border: 1.5px solid color-mix(in srgb, var(--gold, #5c8d6b) 24%, color-mix(in srgb, var(--ink, #111827) 10%, transparent));
-    background: color-mix(in srgb, var(--paper, #f5f8f2) 60%, var(--card, #ffffff));
+    background: color-mix(in srgb, var(--paper, #f5f8f2) 55%, var(--card, #ffffff));
+    margin-bottom: 12px;
   }
 
-  .mgr-group-meta {
+  .gset-box-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 9px;
   }
 
-  .mgr-group-meta b {
-    font-size: 0.88rem;
+  .gset-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted, #64748b);
   }
 
-  .mgr-badge {
+  .gset-role-tag {
     font-size: 0.68rem;
     font-weight: 700;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--gold, #5c8d6b) 18%, transparent);
     color: var(--ink, #111827);
   }
-
-  .mgr-badge.locked {
+  .gset-role-tag.is-muted {
     background: color-mix(in srgb, var(--ink, #111827) 10%, transparent);
     color: var(--muted, #64748b);
   }
 
-  .mgr-rename-bar {
+  .gset-row {
     display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .gset-input {
+    flex: 1;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1.5px solid color-mix(in srgb, var(--ink, #111827) 15%, transparent);
+    background: var(--card, #ffffff);
+    color: var(--ink, #111827);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .gset-btn {
+    padding: 0 14px;
+    height: 40px;
+    border-radius: 11px;
+    border: 0;
+    background: var(--gold, #5c8d6b);
+    color: var(--btn-text, #ffffff);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .gset-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .gset-btn.ghost {
+    background: transparent;
+    color: var(--ink, #111827);
+    border: 1.5px solid color-mix(in srgb, var(--ink, #111827) 18%, transparent);
+  }
+  .gset-btn.danger {
+    background: color-mix(in srgb, var(--neg, #e05263) 14%, transparent);
+    color: var(--neg, #e05263);
+    border: 1.5px solid color-mix(in srgb, var(--neg, #e05263) 35%, transparent);
+  }
+
+  .gset-invite-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--card, #ffffff);
+    border: 1px dashed color-mix(in srgb, var(--gold, #5c8d6b) 50%, transparent);
+    margin-bottom: 10px;
+  }
+
+  .gset-code-val {
+    font-size: 0.94rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--ink, #111827);
+  }
+
+  .gset-quick-friends {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+  }
+
+  .gset-fchip {
+    border: 1px solid color-mix(in srgb, var(--gold, #5c8d6b) 42%, transparent);
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 12%, var(--card, #ffffff));
+    color: var(--ink, #111827);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .gset-members {
+    display: flex;
+    flex-direction: column;
     gap: 8px;
   }
 
-  .mgr-rename-bar input {
-    flex: 1;
-    margin: 0;
+  .gset-member {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     padding: 9px 11px;
-    font-size: 0.86rem;
+    border-radius: 12px;
+    background: var(--card, #ffffff);
+    border: 1px solid color-mix(in srgb, var(--ink, #111827) 9%, transparent);
   }
 
-  .mgr-rename-bar button {
-    padding: 0 14px;
-    min-height: 38px !important;
-    border-radius: 11px !important;
-    border: 0 !important;
-    background: var(--gold, #5c8d6b);
-    color: var(--btn-text, #ffffff);
-    font-size: 0.82rem !important;
+  .gset-m-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .gset-m-av {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 20%, transparent);
+    display: grid; place-items: center; font-size: 0.95rem; font-weight: 700; flex-shrink: 0;
+  }
+
+  .gset-m-info { min-width: 0; }
+  .gset-m-info b { display: block; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gset-m-info small { font-size: 0.71rem; color: var(--muted, #64748b); }
+
+  .gset-m-acts { display: flex; gap: 5px; flex-shrink: 0; }
+  .gset-mini-btn {
+    border: 1px solid color-mix(in srgb, var(--ink, #111827) 15%, transparent);
+    background: transparent;
+    color: var(--ink, #111827);
+    padding: 5px 8px;
+    border-radius: 8px;
+    font-size: 0.71rem;
     font-weight: 700;
     cursor: pointer;
-    flex-shrink: 0;
+  }
+  .gset-mini-btn.del {
+    border-color: color-mix(in srgb, var(--neg, #e05263) 35%, transparent);
+    color: var(--neg, #e05263);
   }
 
-  .mgr-rename-bar button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
+  .gset-hint {
+    font-size: 0.76rem;
+    color: var(--muted, #64748b);
+    line-height: 1.45;
+    margin: 7px 0 0;
+  }
+
+  .gset-danger-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
   }
 
   @keyframes erbNotifIn {
@@ -4866,38 +4952,44 @@
   }
 </style>
 
-<!-- Live In-App Notification Container -->
+<!-- Live Sliding In-App Notification Container -->
 <div id="erb-notif-stack" aria-live="polite"></div>
 
-<!-- Manage Username & Admin Group Rename Modal -->
-<div id="mgr-modal" role="dialog" aria-modal="true" aria-label="Manage Username and Groups">
-  <div class="mgr-card">
-    <div class="mgr-head">
-      <h2 class="mgr-title">⚙️ Manage Account &amp; Groups</h2>
-      <button type="button" class="mgr-close" id="mgr-close" aria-label="Close">✕</button>
+<!-- Complete Group Settings & Username Modal -->
+<div id="gset-modal" role="dialog" aria-modal="true" aria-label="Group Settings and Account">
+  <div class="gset-card">
+    <div class="gset-head">
+      <h2 class="gset-title">⚙️ Group Settings &amp; Account</h2>
+      <button type="button" class="gset-close" id="gset-close" aria-label="Close">✕</button>
     </div>
 
-    <div class="mgr-tabs" role="tablist">
-      <button type="button" class="mgr-tab is-active" data-mgr-tab="username">👤 Username</button>
-      <button type="button" class="mgr-tab" data-mgr-tab="groups">✏️ Rename Group</button>
+    <div class="gset-tabs" role="tablist">
+      <button type="button" class="gset-tab is-active" data-gset-tab="group">👥 Group Settings</button>
+      <button type="button" class="gset-tab" data-gset-tab="account">👤 My Username</button>
     </div>
 
-    <!-- Tab 1: Change Username -->
-    <div class="mgr-section is-active" id="mgr-sec-username">
-      <label class="mgr-label" for="mgr-username-input">Your Username</label>
-      <input type="text" id="mgr-username-input" class="mgr-input" placeholder="e.g. priyanshu_07" maxlength="24" autocomplete="off">
-      <p class="mgr-hint">
-        Letters, numbers aur underscore (3–24 chars) use karein. Naya username aapke profile, saare groups, expenses aur chat mein automatically update ho jaayega. <i>(Login ID security ke liye same rahega.)</i>
-      </p>
-      <button type="button" class="btn primary" id="mgr-save-username" style="width:100%;">Save Username</button>
-    </div>
+    <div class="gset-body">
+      <!-- TAB 1: FULL GROUP SETTINGS -->
+      <div class="gset-sec is-active" id="gset-sec-group">
+        <div class="gset-group-pills" id="gset-group-pills"></div>
+        <div id="gset-group-detail"></div>
+      </div>
 
-    <!-- Tab 2: Admin Group Rename -->
-    <div class="mgr-section" id="mgr-sec-groups">
-      <p class="mgr-hint" style="margin-bottom:12px;">
-        Sirf group ke <b>Owner</b> aur <b>Admins</b> hi group ka naam change kar sakte hain.
-      </p>
-      <div class="mgr-group-list" id="mgr-group-list"></div>
+      <!-- TAB 2: CHANGE USERNAME -->
+      <div class="gset-sec" id="gset-sec-account">
+        <div class="gset-box">
+          <div class="gset-box-head">
+            <span class="gset-label">Change Your Username</span>
+          </div>
+          <div class="gset-row">
+            <input type="text" id="gset-username-inp" class="gset-input" placeholder="e.g. priyanshu_07" maxlength="24" autocomplete="off">
+            <button type="button" class="gset-btn" id="gset-save-username">Save</button>
+          </div>
+          <p class="gset-hint">
+            3–24 characters (letters, numbers, underscore). Aapka naya username aapke profile, saare groups, expenses aur chat mein live update ho jaayega.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -4906,18 +4998,26 @@
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
-    getFirestore, doc, getDoc, setDoc, updateDoc, getDocs,
-    collection, query, where, orderBy, limit, onSnapshot
+    getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, getDocs,
+    collection, query, where, orderBy, limit, onSnapshot, arrayUnion
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { firebaseConfig } from "./firebase-config.js";
 
-  /* ===== 1. INJECT MODERN FONTS DIRECTLY INTO <head> ===== */
-  if (!document.getElementById("erb-pro-fonts")) {
+  /* ===== 1. ENSURE SORA + DM SANS + JETBRAINS MONO ARE IN <head> ===== */
+  if (!document.getElementById("erb-sora-fonts")) {
     const link = document.createElement("link");
-    link.id = "erb-pro-fonts";
+    link.id = "erb-sora-fonts";
     link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap";
+    link.href = "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@500;600;700;800&display=swap";
     document.head.appendChild(link);
+  }
+
+  /* ===== 2. REGISTER SERVICE WORKER FOR REAL ANDROID / DESKTOP DRAWER NOTIFICATIONS ===== */
+  let swReg = null;
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js")
+      .then(reg => { swReg = reg; })
+      .catch(err => console.warn("SW register skipped:", err));
   }
 
   /* ===== FIREBASE INIT ===== */
@@ -4929,62 +5029,80 @@
       auth = getAuth(app);
       db = getFirestore(app);
     } catch (err) {
-      console.error("Erbium Manager/Notif Firebase init error:", err);
+      console.error("Group Settings / Notif Firebase init error:", err);
     }
   }
 
   const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const faviconHref = document.querySelector('link[rel="icon"]')?.href || "";
 
   function showToast(msg, bad = false) {
     const t = document.getElementById("toast");
     if (!t) return;
     t.textContent = msg;
     t.className = bad ? "show bad" : "show";
-    clearTimeout(t._mgrTimer);
-    t._mgrTimer = setTimeout(() => { t.className = ""; }, 2800);
+    clearTimeout(t._gsetTimer);
+    t._gsetTimer = setTimeout(() => { t.className = ""; }, 2800);
   }
 
-  /* ===== 2. INJECT MANAGE BUTTON INTO TOP DOCK + NOTIF BAR INTO ACTIVITY ===== */
+  /* ===== 3. INJECT GROUP SETTINGS BUTTON + PERMISSION BANNER + NOTIF BAR ===== */
   const dock = document.getElementById("switcher-dock");
-  const mgrBtn = document.createElement("button");
-  mgrBtn.type = "button";
-  mgrBtn.id = "mgr-open-btn";
-  mgrBtn.className = "picker-btn icon-only";
-  mgrBtn.title = "Change Username & Rename Groups";
-  mgrBtn.setAttribute("aria-label", "Manage Username and Groups");
-  mgrBtn.innerHTML = `<span aria-hidden="true">⚙️</span>`;
+  const gsetBtn = document.createElement("button");
+  gsetBtn.type = "button";
+  gsetBtn.id = "gset-open-btn";
+  gsetBtn.className = "picker-btn icon-only";
+  gsetBtn.title = "Group Settings & Username";
+  gsetBtn.setAttribute("aria-label", "Open Group Settings");
+  gsetBtn.innerHTML = `<span aria-hidden="true">⚙️</span>`;
   if (dock) {
     const bell = document.getElementById("act-open-btn");
-    if (bell && bell.nextSibling) dock.insertBefore(mgrBtn, bell.nextSibling);
-    else dock.prepend(mgrBtn);
+    if (bell && bell.nextSibling) dock.insertBefore(gsetBtn, bell.nextSibling);
+    else dock.prepend(gsetBtn);
   }
 
-  /* Add Notification Toggle Bar inside Activity Drawer */
+  /* 1-Tap Notification Permission Banner above #app */
+  const appEl = document.getElementById("app");
+  const permBanner = document.createElement("div");
+  permBanner.id = "erb-perm-banner";
+  permBanner.innerHTML = `
+    <div class="perm-txt">
+      <b>🔔 Turn on Phone/Desktop Notifications</b>
+      <small>Group chat, new expenses &amp; settlements seedha notification drawer mein paayein</small>
+    </div>
+    <div class="perm-btns">
+      <button type="button" class="perm-allow" id="erb-perm-allow">Allow</button>
+      <button type="button" class="perm-close" id="erb-perm-close" aria-label="Dismiss">✕</button>
+    </div>`;
+  if (appEl) appEl.insertAdjacentElement("beforebegin", permBanner);
+
+  /* Notification Controls + Test Button inside Activity Drawer */
   const actFilters = document.getElementById("act-filters");
-  let notifBarBtn = null, notifBarSub = null;
+  let notifToggleBtn = null, notifTestBtn = null, notifSubEl = null;
   if (actFilters && !document.getElementById("act-notif-bar")) {
     const bar = document.createElement("div");
     bar.id = "act-notif-bar";
     bar.className = "act-notif-bar";
     bar.innerHTML = `
       <div>
-        <b>🔔 Live Alerts</b>
+        <b>🔔 Notification Drawer Alerts</b>
         <small id="act-notif-sub">Chat, expenses &amp; group updates</small>
       </div>
-      <button type="button" class="act-notif-toggle" id="act-notif-toggle">Enable</button>`;
+      <div class="act-notif-actions">
+        <button type="button" class="act-notif-test" id="act-notif-test">Test</button>
+        <button type="button" class="act-notif-toggle" id="act-notif-toggle">Allow</button>
+      </div>`;
     actFilters.insertAdjacentElement("beforebegin", bar);
-    notifBarBtn = document.getElementById("act-notif-toggle");
-    notifBarSub = document.getElementById("act-notif-sub");
+    notifToggleBtn = document.getElementById("act-notif-toggle");
+    notifTestBtn = document.getElementById("act-notif-test");
+    notifSubEl = document.getElementById("act-notif-sub");
   }
 
-  /* ===== 3. LIVE NOTIFICATIONS ENGINE (BROWSER + IN-APP BANNER + CHIME) ===== */
+  /* ===== 4. NOTIFICATION ENGINE (REAL SW OS DRAWER + IN-APP BANNER + SOUND) ===== */
   const notifStack = document.getElementById("erb-notif-stack");
   let notifEnabled = true;
   try { notifEnabled = localStorage.getItem("erbium-notif-enabled") !== "off"; } catch {}
 
-  const faviconHref = document.querySelector('link[rel="icon"]')?.href || "";
   let notifAudioCtx = null;
-
   function playNotifSound() {
     try { if (localStorage.getItem("erbium-sound") === "off") return; } catch {}
     try {
@@ -5000,63 +5118,77 @@
         osc.type = "sine";
         osc.frequency.setValueAtTime(freq, t);
         gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(0.035, t + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+        gain.gain.linearRampToValueAtTime(0.036, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
         osc.connect(gain);
         gain.connect(notifAudioCtx.destination);
         osc.start(t);
-        osc.stop(t + 0.22);
+        osc.stop(t + 0.24);
       });
     } catch {}
   }
 
   function syncNotifUI() {
-    if (!notifBarBtn || !notifBarSub) return;
     const supported = typeof Notification !== "undefined";
     const perm = supported ? Notification.permission : "unsupported";
+    let dismissed = false;
+    try { dismissed = localStorage.getItem("erbium-perm-dismissed") === "1"; } catch {}
+
+    permBanner.classList.toggle("is-show", !!currentUser && supported && perm === "default" && !dismissed);
+
+    if (!notifToggleBtn || !notifSubEl) return;
     if (!notifEnabled) {
-      notifBarBtn.textContent = "Turn On";
-      notifBarBtn.classList.add("is-muted");
-      notifBarSub.textContent = "Notifications are muted";
-    } else if (supported && perm === "default") {
-      notifBarBtn.textContent = "Allow Push";
-      notifBarBtn.classList.remove("is-muted");
-      notifBarSub.textContent = "In-app active · Tap for browser alerts";
-    } else if (supported && perm === "denied") {
-      notifBarBtn.textContent = "Mute";
-      notifBarBtn.classList.remove("is-muted");
-      notifBarSub.textContent = "In-app alerts on (browser blocked)";
+      notifToggleBtn.textContent = "Turn On";
+      notifToggleBtn.classList.add("is-muted");
+      notifSubEl.textContent = "Notifications are muted";
+    } else if (!supported) {
+      notifToggleBtn.textContent = "Mute";
+      notifToggleBtn.classList.remove("is-muted");
+      notifSubEl.textContent = "Open in Chrome for phone drawer alerts";
+    } else if (perm === "default") {
+      notifToggleBtn.textContent = "Allow";
+      notifToggleBtn.classList.remove("is-muted");
+      notifSubEl.textContent = "Tap Allow for phone/laptop drawer pop-ups";
+    } else if (perm === "denied") {
+      notifToggleBtn.textContent = "Mute";
+      notifToggleBtn.classList.remove("is-muted");
+      notifSubEl.textContent = "Blocked in browser settings (in-app ON)";
     } else {
-      notifBarBtn.textContent = "On · Mute";
-      notifBarBtn.classList.remove("is-muted");
-      notifBarSub.textContent = perm === "granted" ? "Browser + in-app alerts active" : "In-app live alerts active";
+      notifToggleBtn.textContent = "On · Mute";
+      notifToggleBtn.classList.remove("is-muted");
+      notifSubEl.textContent = "System drawer + in-app alerts active ✓";
     }
   }
-  syncNotifUI();
 
-  if (notifBarBtn) {
-    notifBarBtn.addEventListener("click", async () => {
-      const supported = typeof Notification !== "undefined";
-      if (notifEnabled && supported && Notification.permission === "default") {
-        try {
-          const res = await Notification.requestPermission();
-          if (res === "granted") showToast("Browser notifications enabled 🔔");
-        } catch {}
-        syncNotifUI();
-        return;
-      }
-      notifEnabled = !notifEnabled;
-      try { localStorage.setItem("erbium-notif-enabled", notifEnabled ? "on" : "off"); } catch {}
+  async function requestOSPermission() {
+    if (typeof Notification === "undefined") {
+      showToast("Chrome browser mein kholein real phone notifications ke liye", true);
+      return "unsupported";
+    }
+    try {
+      const res = await Notification.requestPermission();
       syncNotifUI();
-      showToast(notifEnabled ? "Live notifications turned ON 🔔" : "Notifications muted 🔕");
-    });
+      if (res === "granted") {
+        fireNotification({
+          icon: "🔔",
+          title: "Erbium Notifications Active!",
+          body: "Ab group chat, naye expenses aur updates seedha yahan aayenge.",
+          tag: "erb-welcome-notif"
+        });
+      } else if (res === "denied") {
+        showToast("Browser site settings mein Notifications Allow karein", true);
+      }
+      return res;
+    } catch {
+      return "denied";
+    }
   }
 
-  function fireNotification({ icon = "🔔", title, body, tag = "" }) {
+  async function fireNotification({ icon = "🔔", title, body, tag = "" }) {
     if (!notifEnabled) return;
     playNotifSound();
 
-    /* A. In-app sliding banner (works on mobile, iOS & Instagram browser too) */
+    /* 1. In-App Sliding Card */
     if (notifStack) {
       const card = document.createElement("div");
       card.className = "erb-notif-card";
@@ -5068,8 +5200,7 @@
         </div>`;
       card.addEventListener("click", () => {
         card.remove();
-        const actBtn = document.getElementById("act-open-btn");
-        if (actBtn) actBtn.click();
+        document.getElementById("act-open-btn")?.click();
       });
       notifStack.prepend(card);
       while (notifStack.children.length > 3) notifStack.lastElementChild.remove();
@@ -5079,30 +5210,73 @@
       }, 4800);
     }
 
-    /* B. Real Browser / OS Notification (when permission granted) */
+    /* 2. Real OS / Android Notification Drawer via Service Worker */
     if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      const opts = {
+        body,
+        icon: faviconHref || undefined,
+        badge: faviconHref || undefined,
+        vibrate: [180, 80, 180],
+        tag: tag || ("erb-" + Date.now()),
+        renotify: true
+      };
       try {
-        const n = new Notification(title, { body, icon: faviconHref || undefined, tag: tag || undefined });
-        n.onclick = () => {
-          window.focus();
-          const actBtn = document.getElementById("act-open-btn");
-          if (actBtn) actBtn.click();
-          n.close();
-        };
+        const reg = swReg || ("serviceWorker" in navigator ? await navigator.serviceWorker.ready : null);
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification(title, opts);
+          return;
+        }
+      } catch {}
+      try {
+        const n = new Notification(title, opts);
+        n.onclick = () => { window.focus(); n.close(); };
       } catch {}
     }
   }
 
-  /* ===== 4. MANAGE MODAL LOGIC (USERNAME + ADMIN GROUP RENAME) ===== */
-  const mgrModal = document.getElementById("mgr-modal");
-  const mgrClose = document.getElementById("mgr-close");
-  const mgrTabs = document.querySelectorAll("[data-mgr-tab]");
-  const usernameInp = document.getElementById("mgr-username-input");
-  const saveUsernameBtn = document.getElementById("mgr-save-username");
-  const groupListEl = document.getElementById("mgr-group-list");
+  document.getElementById("erb-perm-allow")?.addEventListener("click", requestOSPermission);
+  document.getElementById("erb-perm-close")?.addEventListener("click", () => {
+    try { localStorage.setItem("erbium-perm-dismissed", "1"); } catch {}
+    permBanner.classList.remove("is-show");
+  });
+
+  notifToggleBtn?.addEventListener("click", async () => {
+    if (notifEnabled && typeof Notification !== "undefined" && Notification.permission === "default") {
+      await requestOSPermission();
+      return;
+    }
+    notifEnabled = !notifEnabled;
+    try { localStorage.setItem("erbium-notif-enabled", notifEnabled ? "on" : "off"); } catch {}
+    syncNotifUI();
+    showToast(notifEnabled ? "Notifications ON 🔔" : "Notifications Muted 🔕");
+  });
+
+  notifTestBtn?.addEventListener("click", async () => {
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
+      await requestOSPermission();
+      return;
+    }
+    fireNotification({
+      icon: "💬",
+      title: "Erbium Test Alert",
+      body: "Notification drawer bilkul sahi kaam kar raha hai! 🚀",
+      tag: "erb-test-" + Date.now()
+    });
+  });
+
+  /* ===== 5. GROUP SETTINGS & ACCOUNT MODAL LOGIC ===== */
+  const gsetModal = document.getElementById("gset-modal");
+  const gsetClose = document.getElementById("gset-close");
+  const gsetTabs = document.querySelectorAll("[data-gset-tab]");
+  const groupPillsEl = document.getElementById("gset-group-pills");
+  const groupDetailEl = document.getElementById("gset-group-detail");
+  const usernameInp = document.getElementById("gset-username-inp");
+  const saveUsernameBtn = document.getElementById("gset-save-username");
 
   let currentUser = null;
-  let userGroupsMap = {};
+  let groupsMap = {};
+  let friendsList = [];
+  let selectedGid = null;
   let unsubs = [];
   let childUnsubs = {};
   let seenMsgs = new Set();
@@ -5110,72 +5284,287 @@
   let seenReqs = new Set();
   let prevGroupState = {};
 
-  function isUserAdmin(g, uid) {
+  function isGroupAdmin(g, uid) {
     if (!g || !uid) return false;
     return g.createdBy === uid || (Array.isArray(g.admins) && g.admins.includes(uid));
   }
 
-  function renderAdminGroups() {
-    if (!groupListEl || !currentUser) return;
-    const uid = currentUser.uid;
-    const groups = Object.entries(userGroupsMap).map(([id, data]) => ({ id, ...data }));
+  function fmtINR(paise) {
+    const val = Math.abs((Number(paise) || 0) / 100);
+    const hasDec = !Number.isInteger(Math.round(val * 100) / 100);
+    return "₹" + val.toLocaleString("en-IN", { minimumFractionDigits: hasDec ? 2 : 0, maximumFractionDigits: 2 });
+  }
 
-    if (!groups.length) {
-      groupListEl.innerHTML = `<p class="mgr-hint" style="text-align:center;padding:18px 0;">Abhi aap kisi group mein nahi hain.</p>`;
+  function renderGroupSettings() {
+    if (!currentUser || !groupPillsEl || !groupDetailEl) return;
+    const uid = currentUser.uid;
+    const gids = Object.keys(groupsMap);
+
+    if (!gids.length) {
+      groupPillsEl.innerHTML = "";
+      groupDetailEl.innerHTML = `
+        <div class="gset-box" style="text-align:center;padding:24px 16px;">
+          <b>Abhi koi group nahi hai</b>
+          <p class="gset-hint">Home screen se naya group banayein ya invite code se join karein — phir uski poori settings yahan dikhengi.</p>
+        </div>`;
       return;
     }
 
-    groups.sort((a, b) => Number(isUserAdmin(b, uid)) - Number(isUserAdmin(a, uid)));
+    if (!selectedGid || !groupsMap[selectedGid]) selectedGid = gids[0];
 
-    groupListEl.innerHTML = groups.map(g => {
-      const admin = isUserAdmin(g, uid);
-      const roleLabel = g.createdBy === uid ? "Owner" : admin ? "Admin" : "Member · Admin only";
-      return `
-        <div class="mgr-group-row">
-          <div class="mgr-group-meta">
-            <b>${esc(g.name || "Untitled Group")}</b>
-            <span class="mgr-badge ${admin ? "" : "locked"}">${roleLabel}</span>
-          </div>
-          ${admin ? `
-            <div class="mgr-rename-bar">
-              <input type="text" class="mgr-input" value="${esc(g.name || "")}" maxlength="40" data-gname-input="${esc(g.id)}" placeholder="New group name">
-              <button type="button" data-gname-save="${esc(g.id)}">Save</button>
-            </div>` : ""}
-        </div>`;
-    }).join("");
+    groupPillsEl.innerHTML = gids.map(id => `
+      <button type="button" class="gset-gpill ${id === selectedGid ? "is-active" : ""}" data-pick-gid="${esc(id)}">
+        ${esc(groupsMap[id].name || "Untitled")}
+      </button>`).join("");
 
-    groupListEl.querySelectorAll("[data-gname-save]").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const gid = btn.dataset.gnameSave;
-        const inp = groupListEl.querySelector(`[data-gname-input="${gid}"]`);
-        const nextName = (inp?.value || "").trim();
-        if (!nextName || nextName.length > 40) {
-          showToast("Group name 1 se 40 characters ka hona chahiye", true);
-          return;
-        }
-        if (nextName === (userGroupsMap[gid]?.name || "")) {
-          showToast("Same naam hai, kuch naya likhein");
-          return;
-        }
-        btn.disabled = true;
-        btn.textContent = "Saving…";
-        try {
-          await updateDoc(doc(db, "groups", gid), { name: nextName });
-          showToast(`Group renamed to "${nextName}" ✓`);
-        } catch (err) {
-          console.error("Group rename failed:", err);
-          const msg = err?.code === "permission-denied"
-            ? "Firebase Console mein naye firestore.rules Publish karein!"
-            : "Group rename nahi ho paya, dobara try karein";
-          showToast(msg, true);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "Save";
-        }
+    groupPillsEl.querySelectorAll("[data-pick-gid]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedGid = btn.dataset.pickGid;
+        renderGroupSettings();
       });
+    });
+
+    const g = groupsMap[selectedGid];
+    const isOwner = g.createdBy === uid;
+    const isAdmin = isGroupAdmin(g, uid);
+    const members = Array.isArray(g.members) ? g.members : [];
+    const admins = Array.isArray(g.admins) ? g.admins : [g.createdBy];
+    const mNames = g.memberNames || {};
+    const mAvatars = g.memberAvatars || {};
+    const inviteCode = g.code || g.inviteCode || selectedGid.slice(0, 6).toUpperCase();
+
+    const addableFriends = friendsList.filter(f => f.uid && !members.includes(f.uid));
+
+    groupDetailEl.innerHTML = `
+      <!-- 1. RENAME GROUP -->
+      <div class="gset-box">
+        <div class="gset-box-head">
+          <span class="gset-label">Group Name</span>
+          <span class="gset-role-tag ${isAdmin ? "" : "is-muted"}">${isOwner ? "Owner" : isAdmin ? "Admin" : "Admin Only"}</span>
+        </div>
+        ${isAdmin ? `
+          <div class="gset-row">
+            <input type="text" id="gset-rename-inp" class="gset-input" value="${esc(g.name || "")}" maxlength="40" placeholder="Enter new group name">
+            <button type="button" class="gset-btn" id="gset-rename-btn">Save</button>
+          </div>` : `<div style="font-weight:700;font-size:0.98rem;">${esc(g.name || "Untitled Group")}</div>`}
+      </div>
+
+      <!-- 2. ADD MEMBER + INVITE CODE -->
+      <div class="gset-box">
+        <div class="gset-box-head">
+          <span class="gset-label">Add Members</span>
+          <span class="gset-role-tag">${members.length} Member${members.length === 1 ? "" : "s"}</span>
+        </div>
+
+        <div class="gset-invite-strip">
+          <div>
+            <div style="font-size:0.7rem;color:var(--muted,#64748b);font-weight:700;">INVITE CODE</div>
+            <div class="gset-code-val">${esc(inviteCode)}</div>
+          </div>
+          <div class="gset-row" style="gap:6px;">
+            <button type="button" class="gset-btn ghost" id="gset-copy-code" style="height:34px;padding:0 11px;font-size:0.76rem;">Copy</button>
+            <button type="button" class="gset-btn" id="gset-wa-share" style="height:34px;padding:0 11px;font-size:0.76rem;">Share</button>
+          </div>
+        </div>
+
+        ${isAdmin ? `
+          <div class="gset-row">
+            <input type="text" id="gset-add-user-inp" class="gset-input" placeholder="Add directly by username…" autocomplete="off">
+            <button type="button" class="gset-btn" id="gset-add-user-btn">+ Add</button>
+          </div>
+          ${addableFriends.length ? `
+            <div class="gset-quick-friends">
+              ${addableFriends.slice(0, 8).map(f => `
+                <button type="button" class="gset-fchip" data-quick-add="${esc(f.uid)}" data-quick-name="${esc(f.name)}" data-quick-av="${esc(f.avatar || "😊")}">
+                  + ${esc(f.name)}
+                </button>`).join("")}
+            </div>` : ""}
+        ` : `<p class="gset-hint">Invite code share karke kisi ko bhi join karwa sakte hain. Direct add sirf Admins kar sakte hain.</p>`}
+      </div>
+
+      <!-- 3. MEMBERS LIST & ADMIN CONTROLS -->
+      <div class="gset-box">
+        <div class="gset-box-head">
+          <span class="gset-label">Members (${members.length})</span>
+        </div>
+        <div class="gset-members">
+          ${members.map(mid => {
+            const name = mNames[mid] || (mid === uid ? "You" : "Member");
+            const av = mAvatars[mid] || name.slice(0, 2).toUpperCase();
+            const mOwner = mid === g.createdBy;
+            const mAdmin = mOwner || admins.includes(mid);
+            const roleTxt = mOwner ? "Owner" : mAdmin ? "Admin" : "Member";
+            const canManage = isAdmin && !mOwner && mid !== uid;
+            return `
+              <div class="gset-member">
+                <div class="gset-m-left">
+                  <div class="gset-m-av">${esc(av)}</div>
+                  <div class="gset-m-info">
+                    <b>${esc(name)} ${mid === uid ? "(You)" : ""}</b>
+                    <small>${roleTxt}</small>
+                  </div>
+                </div>
+                ${canManage ? `
+                  <div class="gset-m-acts">
+                    <button type="button" class="gset-mini-btn" data-toggle-admin="${esc(mid)}">${mAdmin ? "Demote" : "Make Admin"}</button>
+                    <button type="button" class="gset-mini-btn del" data-remove-member="${esc(mid)}">Remove</button>
+                  </div>` : ""}
+              </div>`;
+          }).join("")}
+        </div>
+      </div>
+
+      <!-- 4. LEAVE OR DELETE GROUP -->
+      <div class="gset-box" style="margin-bottom:0;">
+        <div class="gset-danger-row">
+          <div>
+            <b style="font-size:0.86rem;">${isOwner ? "Delete Group" : "Leave Group"}</b>
+            <p class="gset-hint" style="margin-top:2px;">${isOwner ? "Group hamesha ke liye delete ho jaayega." : "Aap is group se bahar nikal jaayenge."}</p>
+          </div>
+          <button type="button" class="gset-btn danger" id="gset-danger-btn">${isOwner ? "Delete" : "Leave"}</button>
+        </div>
+      </div>`;
+
+    /* Bind Rename */
+    document.getElementById("gset-rename-btn")?.addEventListener("click", async e => {
+      const btn = e.currentTarget;
+      const val = (document.getElementById("gset-rename-inp")?.value || "").trim();
+      if (!val || val.length > 40) return showToast("Group name 1–40 chars ka hona chahiye", true);
+      if (val === g.name) return showToast("Same naam hai, kuch naya likhein");
+      btn.disabled = true; btn.textContent = "Saving…";
+      try {
+        await updateDoc(doc(db, "groups", selectedGid), { name: val });
+        showToast(`Group renamed to "${val}" ✓`);
+      } catch (err) {
+        showToast(err?.code === "permission-denied" ? "Firebase Console mein naye rules Publish karein!" : "Rename failed", true);
+      } finally { btn.disabled = false; btn.textContent = "Save"; }
+    });
+
+    /* Bind Copy & WhatsApp Share */
+    document.getElementById("gset-copy-code")?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(inviteCode);
+        showToast(`Code "${inviteCode}" copied ✓`);
+      } catch { showToast(`Code: ${inviteCode}`); }
+    });
+
+    document.getElementById("gset-wa-share")?.addEventListener("click", async () => {
+      const text = `Join my group "${g.name}" on Erbium! Use invite code: ${inviteCode} — ${window.location.origin}${window.location.pathname}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: `Join ${g.name}`, text }); return; } catch {}
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    });
+
+    /* Direct Add Member helper */
+    async function addMemberToGroup(targetUid, targetName, targetAv) {
+      if (members.includes(targetUid)) return showToast("Yeh member pehle se group mein hai");
+      try {
+        await updateDoc(doc(db, "groups", selectedGid), {
+          members: arrayUnion(targetUid),
+          [`memberNames.${targetUid}`]: targetName,
+          [`memberAvatars.${targetUid}`]: targetAv || "😊"
+        });
+        showToast(`${targetName} added to ${g.name} ✓`);
+      } catch (err) {
+        console.error(err);
+        showToast(err?.code === "permission-denied" ? "Firebase Console mein naye firestore.rules Publish karein!" : "Add member failed", true);
+      }
+    }
+
+    document.getElementById("gset-add-user-btn")?.addEventListener("click", async e => {
+      const btn = e.currentTarget;
+      const raw = (document.getElementById("gset-add-user-inp")?.value || "").trim().replace(/^@/, "");
+      if (!raw) return showToast("Username type karein", true);
+      const lower = raw.toLowerCase();
+      btn.disabled = true; btn.textContent = "Finding…";
+      try {
+        let found = null;
+        const q1 = await getDocs(query(collection(db, "users"), where("usernameLower", "==", lower), limit(1)));
+        if (!q1.empty) found = { uid: q1.docs[0].id, ...q1.docs[0].data() };
+        if (!found) {
+          const allSnap = await getDocs(query(collection(db, "users"), limit(250)));
+          for (const d of allSnap.docs) {
+            const u = d.data();
+            const candidates = [u.username, u.usernameLower, u.displayName, (u.email || "").split("@")[0]]
+              .filter(Boolean).map(x => String(x).toLowerCase());
+            if (candidates.includes(lower)) { found = { uid: d.id, ...u }; break; }
+          }
+        }
+        if (!found) {
+          showToast(`"@${raw}" naam ka koi Erbium user nahi mila`, true);
+        } else {
+          const label = found.displayName || found.username || raw;
+          await addMemberToGroup(found.uid, label, found.avatar || label.slice(0, 2).toUpperCase());
+          const inp = document.getElementById("gset-add-user-inp");
+          if (inp) inp.value = "";
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("User search fail ho gaya", true);
+      } finally { btn.disabled = false; btn.textContent = "+ Add"; }
+    });
+
+    groupDetailEl.querySelectorAll("[data-quick-add]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        addMemberToGroup(btn.dataset.quickAdd, btn.dataset.quickName, btn.dataset.quickAv);
+      });
+    });
+
+    /* Toggle Admin */
+    groupDetailEl.querySelectorAll("[data-toggle-admin]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const mid = btn.dataset.toggleAdmin;
+        const curAdmins = new Set(admins);
+        curAdmins.add(g.createdBy);
+        if (curAdmins.has(mid)) curAdmins.delete(mid); else curAdmins.add(mid);
+        try {
+          await updateDoc(doc(db, "groups", selectedGid), { admins: [...curAdmins] });
+          showToast(curAdmins.has(mid) ? "Promoted to Admin ✓" : "Admin role removed ✓");
+        } catch { showToast("Role change nahi ho paya", true); }
+      });
+    });
+
+    /* Remove Member */
+    groupDetailEl.querySelectorAll("[data-remove-member]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const mid = btn.dataset.removeMember;
+        const mName = mNames[mid] || "this member";
+        if (!confirm(`Remove ${mName} from "${g.name}"?`)) return;
+        const nextMembers = members.filter(x => x !== mid);
+        const nextAdmins = admins.filter(x => x !== mid);
+        if (!nextAdmins.includes(g.createdBy)) nextAdmins.push(g.createdBy);
+        try {
+          await updateDoc(doc(db, "groups", selectedGid), { members: nextMembers, admins: nextAdmins });
+          showToast(`${mName} removed ✓`);
+        } catch { showToast("Member remove nahi ho paya", true); }
+      });
+    });
+
+    /* Leave / Delete Group */
+    document.getElementById("gset-danger-btn")?.addEventListener("click", async () => {
+      if (isOwner) {
+        if (!confirm(`Delete group "${g.name}" permanently?`)) return;
+        try {
+          await deleteDoc(doc(db, "groups", selectedGid));
+          selectedGid = null;
+          showToast("Group deleted ✓");
+        } catch { showToast("Group delete nahi ho paya", true); }
+      } else {
+        if (!confirm(`Leave group "${g.name}"?`)) return;
+        const nextMembers = members.filter(x => x !== uid);
+        const nextAdmins = admins.filter(x => x !== uid);
+        if (!nextAdmins.includes(g.createdBy)) nextAdmins.push(g.createdBy);
+        try {
+          await updateDoc(doc(db, "groups", selectedGid), { members: nextMembers, admins: nextAdmins });
+          selectedGid = null;
+          showToast("Left group ✓");
+        } catch { showToast("Group leave nahi ho paya", true); }
+      }
     });
   }
 
+  /* Change Username */
   async function loadCurrentUsername() {
     if (!currentUser || !db || !usernameInp) return;
     const fallback = currentUser.email ? currentUser.email.split("@")[0] : "";
@@ -5193,101 +5582,211 @@
     if (!currentUser || !db) return;
     const raw = (usernameInp.value || "").trim();
     if (!/^[a-zA-Z0-9_]{3,24}$/.test(raw)) {
-      showToast("Username 3–24 chars (letters, numbers, _) hona chahiye", true);
-      return;
+      return showToast("Username 3–24 chars (letters, numbers, _) hona chahiye", true);
     }
     const lower = raw.toLowerCase();
-    saveUsernameBtn.disabled = true;
-    saveUsernameBtn.textContent = "Checking…";
-
+    saveUsernameBtn.disabled = true; saveUsernameBtn.textContent = "Saving…";
     try {
-      /* Check if another user already owns this username */
       const dupSnap = await getDocs(query(collection(db, "users"), where("usernameLower", "==", lower), limit(2)));
-      const taken = dupSnap.docs.some(d => d.id !== currentUser.uid);
-      if (taken) {
-        showToast("Yeh username pehle se kisi aur ne le liya hai", true);
-        return;
+      if (dupSnap.docs.some(d => d.id !== currentUser.uid)) {
+        return showToast("Yeh username pehle se taken hai", true);
       }
-
-      saveUsernameBtn.textContent = "Updating…";
       await setDoc(doc(db, "users", currentUser.uid), {
-        username: raw,
-        usernameLower: lower,
-        displayName: raw,
-        updatedAt: Date.now()
+        username: raw, usernameLower: lower, displayName: raw, updatedAt: Date.now()
       }, { merge: true });
 
-      /* Sync updated name across all groups the user belongs to */
-      const gids = Object.keys(userGroupsMap);
-      await Promise.all(gids.map(gid =>
+      await Promise.all(Object.keys(groupsMap).map(gid =>
         updateDoc(doc(db, "groups", gid), { [`memberNames.${currentUser.uid}`]: raw }).catch(() => {})
       ));
 
-      /* Refresh visible dashboard header name immediately */
       const hdrName = document.querySelector("#app .erb-uname-safe");
       if (hdrName) hdrName.textContent = raw;
 
       showToast(`Username updated to @${raw} ✓`);
-      mgrModal.classList.remove("is-open");
+      gsetModal.classList.remove("is-open");
     } catch (err) {
-      console.error("Username update failed:", err);
-      showToast("Username update nahi ho paya, dobara try karein", true);
+      console.error(err);
+      showToast("Username update nahi ho paya", true);
     } finally {
-      saveUsernameBtn.disabled = false;
-      saveUsernameBtn.textContent = "Save Username";
+      saveUsernameBtn.disabled = false; saveUsernameBtn.textContent = "Save";
     }
   });
 
-  mgrTabs.forEach(tab => {
+  gsetTabs.forEach(tab => {
     tab.addEventListener("click", () => {
-      const target = tab.dataset.mgrTab;
-      mgrTabs.forEach(t => t.classList.toggle("is-active", t === tab));
-      document.getElementById("mgr-sec-username")?.classList.toggle("is-active", target === "username");
-      document.getElementById("mgr-sec-groups")?.classList.toggle("is-active", target === "groups");
-      if (target === "groups") renderAdminGroups();
+      const t = tab.dataset.gsetTab;
+      gsetTabs.forEach(x => x.classList.toggle("is-active", x === tab));
+      document.getElementById("gset-sec-group")?.classList.toggle("is-active", t === "group");
+      document.getElementById("gset-sec-account")?.classList.toggle("is-active", t === "account");
+      if (t === "group") renderGroupSettings();
     });
   });
 
-  mgrBtn.addEventListener("click", e => {
+  gsetBtn.addEventListener("click", e => {
     e.stopPropagation();
     loadCurrentUsername();
-    renderAdminGroups();
-    mgrModal.classList.add("is-open");
+    renderGroupSettings();
+    gsetModal.classList.add("is-open");
   });
-  mgrClose?.addEventListener("click", () => mgrModal.classList.remove("is-open"));
-  mgrModal?.addEventListener("click", e => { if (e.target === mgrModal) mgrModal.classList.remove("is-open"); });
+  gsetClose?.addEventListener("click", () => gsetModal.classList.remove("is-open"));
+  gsetModal?.addEventListener("click", e => { if (e.target === gsetModal) gsetModal.classList.remove("is-open"); });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && mgrModal?.classList.contains("is-open")) mgrModal.classList.remove("is-open");
+    if (e.key === "Escape" && gsetModal?.classList.contains("is-open")) gsetModal.classList.remove("is-open");
   });
 
-  /* ===== 5. REAL-TIME LISTENERS FOR NOTIFICATIONS & GROUP DATA ===== */
-  function fmtINR(paise) {
-    const val = Math.abs((Number(paise) || 0) / 100);
-    const hasDec = !Number.isInteger(Math.round(val * 100) / 100);
-    return "₹" + val.toLocaleString("en-IN", { minimumFractionDigits: hasDec ? 2 : 0, maximumFractionDigits: 2 });
-  }
-
+  /* ===== 6. REAL-TIME LISTENERS (GROUPS + FRIENDS + CHAT + EXPENSES) ===== */
   function cleanupListeners() {
     unsubs.forEach(fn => { try { fn(); } catch {} });
     unsubs = [];
     Object.values(childUnsubs).forEach(arr => arr.forEach(fn => { try { fn(); } catch {} }));
     childUnsubs = {};
-    userGroupsMap = {};
+    groupsMap = {};
+    friendsList = [];
     prevGroupState = {};
-    seenMsgs.clear();
-    seenExps.clear();
-    seenReqs.clear();
+    seenMsgs.clear(); seenExps.clear(); seenReqs.clear();
   }
 
-  function watchGroupEvents(gid, uid) {
+  function watchGroupChildren(gid, uid) {
     if (childUnsubs[gid]) return;
     const list = [];
 
-    /* Chat notifications */
     let initMsg = true;
     const msgQ = query(collection(db, "groups", gid, "messages"), orderBy("createdAt", "desc"), limit(5));
     list.push(onSnapshot(msgQ, snap => {
-      const g = userGroupsMap[gid] || {};
-      const gName = 
+      const g = groupsMap[gid] || {};
+      const gName = g.name || "Group Chat";
+      const mNames = g.memberNames || {};
+      snap.docChanges().forEach(ch => {
+        const key = `${gid}-${ch.doc.id}`;
+        if (initMsg) { seenMsgs.add(key); return; }
+        if (ch.type === "added" && !seenMsgs.has(key)) {
+          seenMsgs.add(key);
+          const m = ch.doc.data();
+          if (m.senderId && m.senderId !== uid) {
+            const sender = m.senderName || mNames[m.senderId] || "A friend";
+            fireNotification({
+              icon: "💬",
+              title: gName,
+              body: `${sender}: ${m.text || "Sent a message"}`,
+              tag: `chat-${gid}`
+            });
+          }
+        }
+      });
+      initMsg = false;
+    }, () => {}));
+
+    let initExp = true;
+    const expQ = query(collection(db, "groups", gid, "expenses"), orderBy("createdAt", "desc"), limit(5));
+    list.push(onSnapshot(expQ, snap => {
+      const g = groupsMap[gid] || {};
+      const gName = g.name || "Group";
+      const mNames = g.memberNames || {};
+      snap.docChanges().forEach(ch => {
+        const key = `${gid}-${ch.doc.id}`;
+        if (initExp) { seenExps.add(key); return; }
+        if (ch.type === "added" && !seenExps.has(key)) {
+          seenExps.add(key);
+          const x = ch.doc.data();
+          if (x.createdBy && x.createdBy !== uid) {
+            const who = mNames[x.paidBy || x.createdBy] || "Someone";
+            const amt = fmtINR(x.paise || (x.amount ? x.amount * 100 : 0));
+            const isSettle = x.isSettlement || x.type === "settlement" || /settle/i.test(x.title || x.desc || "");
+            fireNotification({
+              icon: isSettle ? "✅" : "💸",
+              title: isSettle ? `Payment Confirmed · ${gName}` : `New Expense · ${gName}`,
+              body: isSettle ? `${who} settled ${amt}` : `${who} paid ${amt} for ${x.title || x.desc || "an expense"}`,
+              tag: `exp-${gid}`
+            });
+          }
+        }
+      });
+      initExp = false;
+    }, () => {}));
+
+    childUnsubs[gid] = list;
+  }
+
+  function startWatchers(uid) {
+    cleanupListeners();
+
+    let initGroups = true;
+    const grpQ = query(collection(db, "groups"), where("members", "array-contains", uid));
+    unsubs.push(onSnapshot(grpQ, snap => {
+      const activeIds = new Set();
+      snap.docs.forEach(d => {
+        const g = d.data();
+        const gid = d.id;
+        activeIds.add(gid);
+        const prev = prevGroupState[gid];
+
+        if (!initGroups && prev) {
+          if (g.name && prev.name && g.name !== prev.name) {
+            fireNotification({ icon: "✏️", title: "Group Renamed", body: `"${prev.name}" is now "${g.name}"`, tag: `rename-${gid}` });
+          }
+          if ((g.members || []).length > prev.count) {
+            fireNotification({ icon: "👋", title: g.name || "Group Update", body: `A new member joined ${g.name || "your group"}!`, tag: `join-${gid}` });
+          }
+        }
+
+        groupsMap[gid] = g;
+        prevGroupState[gid] = { name: g.name || "", count: (g.members || []).length };
+        watchGroupChildren(gid, uid);
+      });
+
+      Object.keys(childUnsubs).forEach(gid => {
+        if (!activeIds.has(gid)) {
+          childUnsubs[gid].forEach(fn => { try { fn(); } catch {} });
+          delete childUnsubs[gid];
+          delete groupsMap[gid];
+          delete prevGroupState[gid];
+        }
+      });
+
+      initGroups = false;
+      if (gsetModal?.classList.contains("is-open")) renderGroupSettings();
+    }, () => {}));
+
+    /* Load Friends for 1-Tap Add Member */
+    unsubs.push(onSnapshot(collection(db, "users", uid, "friends"), snap => {
+      friendsList = snap.docs.map(d => {
+        const f = d.data();
+        return { uid: d.id, name: f.displayName || f.username || f.name || "Friend", avatar: f.avatar || "😊" };
+      });
+      if (gsetModal?.classList.contains("is-open")) renderGroupSettings();
+    }, () => {}));
+
+    /* Watch incoming Friend Requests */
+    let initReqs = true;
+    unsubs.push(onSnapshot(collection(db, "users", uid, "friendRequests"), snap => {
+      snap.docChanges().forEach(ch => {
+        if (initReqs) { seenReqs.add(ch.doc.id); return; }
+        if (ch.type === "added" && !seenReqs.has(ch.doc.id)) {
+          seenReqs.add(ch.doc.id);
+          const r = ch.doc.data();
+          const from = r.displayName || r.fromName || r.username || "Someone";
+          fireNotification({ icon: "🤝", title: "New Friend Request", body: `${from} sent you a friend request!`, tag: `freq-${ch.doc.id}` });
+        }
+      });
+      initReqs = false;
+    }, () => {}));
+  }
+
+  if (auth && db) {
+    onAuthStateChanged(auth, user => {
+      currentUser = user || null;
+      syncNotifUI();
+      if (!user) {
+        cleanupListeners();
+        gsetBtn.classList.remove("is-visible");
+        gsetModal?.classList.remove("is-open");
+        return;
+      }
+      gsetBtn.classList.add("is-visible");
+      startWatchers(user.uid);
+    });
+  }
+</script>
+<!-- ===== END ERBIUM FULL FONT OVERHAUL + REAL OS NOTIFICATIONS + GROUP SETTINGS ===== -->
 </body>
 </html>
