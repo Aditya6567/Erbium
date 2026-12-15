@@ -24,11 +24,11 @@ if (!configMissing) {
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const money = p => "₹" + (Math.abs(p) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = p => "â‚¹" + (Math.abs(p) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const toEmail = username => username + "@billsplitter.app";
 const COLORS = ["#14213d", "#0b8a5f", "#cf3f2e", "#6a4c93", "#1982c4", "#b36b00", "#8a5a44", "#2a9d8f"];
 const colorFor = s => COLORS[[...String(s || "A")].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
-const AVATAR_EMOJIS = ["", "😎", "🚀", "🦊", "🐼", "☕", "⚡", "🎸", "🌸", "👑", "🔥", "🍕", "🐱", "🎧", "🌙", "✨"];
+const AVATAR_EMOJIS = ["", "ðŸ˜Ž", "ðŸš€", "ðŸ¦Š", "ðŸ¼", "â˜•", "âš¡", "ðŸŽ¸", "ðŸŒ¸", "ðŸ‘‘", "ðŸ”¥", "ðŸ•", "ðŸ±", "ðŸŽ§", "ðŸŒ™", "âœ¨"];
 
 const avatar = (name, cls = "", emoji = "") => {
   const safeName = String(name || "?");
@@ -45,13 +45,13 @@ const isAdmin = (g, uid = me.uid) => adminsOf(g).includes(uid);
 const empty = (icon, title, text) => `<div class="empty"><div class="big">${icon}</div><b>${title}</b>${text}</div>`;
 
 const CATS = [
-  ["food", "🍽️", "Food", "#f5a524"],
-  ["travel", "🚌", "Travel", "#1982c4"],
-  ["shopping", "🛍️", "Shopping", "#6a4c93"],
-  ["bills", "💡", "Bills", "#14213d"],
-  ["fun", "🎬", "Fun", "#cf3f2e"],
-  ["health", "💊", "Health", "#0b8a5f"],
-  ["other", "📦", "Other", "#667085"]
+  ["food", "ðŸ½ï¸", "Food", "#f5a524"],
+  ["travel", "ðŸšŒ", "Travel", "#1982c4"],
+  ["shopping", "ðŸ›ï¸", "Shopping", "#6a4c93"],
+  ["bills", "ðŸ’¡", "Bills", "#14213d"],
+  ["fun", "ðŸŽ¬", "Fun", "#cf3f2e"],
+  ["health", "ðŸ’Š", "Health", "#0b8a5f"],
+  ["other", "ðŸ“¦", "Other", "#667085"]
 ];
 const catOf = k => CATS.find(c => c[0] === k) || CATS[CATS.length - 1];
 const todayStr = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
@@ -270,7 +270,7 @@ function buildTrendChart(selectedMonth) {
           const active = t.m === selectedMonth ? "on" : "";
           return `
             <div class="trend-col ${active}" title="${monthLabel(t.m)}: ${money(t.val)}">
-              <div class="trend-val">${t.val > 0 ? "₹" + Math.round(t.val / 100) : ""}</div>
+              <div class="trend-val">${t.val > 0 ? "â‚¹" + Math.round(t.val / 100) : ""}</div>
               <div class="trend-track"><span class="trend-fill" style="height:${h}%"></span></div>
               <div class="trend-lbl">${t.label}</div>
             </div>`;
@@ -355,7 +355,7 @@ function groupRow(g) {
         <span class="stack">${g.members.slice(0, 3).map(u => avatar(nameOf(g, u), "sm", emojiOf(g, u))).join("")}</span>
         <span class="txt"><b>${esc(g.name)}</b><small>${n} ${n === 1 ? "member" : "members"}</small></span>
       </span>
-      <span class="chev">›</span>
+      <span class="chev">â€º</span>
     </button>`;
 }
 
@@ -368,11 +368,11 @@ function groupsView() {
     <h2 class="section">Your groups</h2>
     ${groups.length
       ? `<div class="list">${groups.map(groupRow).join("")}</div>`
-      : `<div class="list">${empty("👥", "No groups yet", "Create a group, or join one with the code your friend shares.")}</div>`}`;
+      : `<div class="list">${empty("ðŸ‘¥", "No groups yet", "Create a group, or join one with the code your friend shares.")}</div>`}`;
 }
 
 function friendsView() {
-  const myUid = profile.publicUid || "Generating…";
+  const myUid = profile.publicUid || "Generatingâ€¦";
 
   let searchHtml = "";
   if (friendSearchError) {
@@ -386,9 +386,9 @@ function friendsView() {
 
     let actionBtn = "";
     if (isMe) actionBtn = `<span class="badge">You</span>`;
-    else if (isFriend) actionBtn = `<span class="badge settled-badge">Friends ✓</span>`;
+    else if (isFriend) actionBtn = `<span class="badge settled-badge">Friends âœ“</span>`;
     else if (hasReq) actionBtn = `<button type="button" class="settle-btn" style="margin-top:0;" data-act="acceptFriend" data-uid="${esc(u.uid)}">Accept</button>`;
-    else actionBtn = `<button type="button" class="mini neutral" style="margin-top:0;" data-act="sendFriendReq" data-uid="${esc(u.uid)}">＋ Add friend</button>`;
+    else actionBtn = `<button type="button" class="mini neutral" style="margin-top:0;" data-act="sendFriendReq" data-uid="${esc(u.uid)}">ï¼‹ Add friend</button>`;
 
     searchHtml = `
       <div class="list" style="margin-top:12px;">
@@ -397,7 +397,7 @@ function friendsView() {
             ${avatar(uName, "", u.avatarEmoji || "")}
             <span class="txt">
               <b>${esc(uName)}</b>
-              <small>@${esc(u.username || "user")} · ${esc(u.publicUid || "")}</small>
+              <small>@${esc(u.username || "user")} Â· ${esc(u.publicUid || "")}</small>
             </span>
           </span>
           <div class="friend-acts">
@@ -435,7 +435,7 @@ function friendsView() {
           ${avatar(fName, "", f.avatarEmoji || "")}
           <span class="txt">
             <b>${esc(fName)}</b>
-            <small>@${esc(f.username || "user")} · ${esc(f.publicUid || "")}</small>
+            <small>@${esc(f.username || "user")} Â· ${esc(f.publicUid || "")}</small>
           </span>
         </span>
         <div class="friend-acts">
@@ -471,7 +471,7 @@ function friendsView() {
 
     <h3 class="sub">My friends (${friends.length})</h3>
     <div class="list">
-      ${friendRows || empty("🤝", "No friends yet", "Share your UID above or search a friend's UID to connect.")}
+      ${friendRows || empty("ðŸ¤", "No friends yet", "Share your UID above or search a friend's UID to connect.")}
     </div>`;
 }
 
@@ -493,7 +493,7 @@ function budgetBlock(spentPaise, compact = false) {
   const statusCls = rawPct > 100 ? "over" : rawPct >= 80 ? "warn" : "ok";
   const statusTxt =
     rawPct > 100 ? `Over budget by ${money(spentPaise - budget)}` :
-    rawPct >= 80 ? `Heads up — ${money(budget - spentPaise)} left` :
+    rawPct >= 80 ? `Heads up â€” ${money(budget - spentPaise)} left` :
     `${money(budget - spentPaise)} left`;
 
   return `
@@ -543,9 +543,9 @@ function personalView() {
   }).join("");
   return `
     <div class="monthbar">
-      <button class="link-btn" data-act="monthPrev" aria-label="Previous month">‹</button>
+      <button class="link-btn" data-act="monthPrev" aria-label="Previous month">â€¹</button>
       <b>${monthLabel(month)}</b>
-      <button class="link-btn" data-act="monthNext" aria-label="Next month" ${month >= thisMonth() ? "disabled" : ""}>›</button>
+      <button class="link-btn" data-act="monthNext" aria-label="Next month" ${month >= thisMonth() ? "disabled" : ""}>â€º</button>
     </div>
     <section class="ticket">
       <small>You spent</small>
@@ -556,8 +556,8 @@ function personalView() {
     ${total ? `<h3 class="sub">Spending breakdown</h3><div class="panel cats">${buildDonutChart(byCat, total)}<div style="margin-top:16px;">${catRows}</div></div>` : ""}
     ${buildTrendChart(month)}
     <h3 class="sub">Your expenses</h3>
-    <div class="list">${rows || empty("👛", "Nothing logged this month", "Tap Add expense to record what you spend.")}</div>
-    <button class="fab" data-act="openAddPersonal">＋ Add expense</button>`;
+    <div class="list">${rows || empty("ðŸ‘›", "Nothing logged this month", "Tap Add expense to record what you spend.")}</div>
+    <button class="fab" data-act="openAddPersonal">ï¼‹ Add expense</button>`;
 }
 
 function dashboardView() {
@@ -592,9 +592,9 @@ function dashboardView() {
     <h2 class="section">Quick actions</h2>
 
     <div class="actions">
-      <button class="btn primary" data-act="openCreate">＋ Create group</button>
+      <button class="btn primary" data-act="openCreate">ï¼‹ Create group</button>
       <button class="btn ghost" data-act="openJoin">Join group</button>
-      <button class="btn ghost" style="grid-column: 1 / -1;" data-act="openAddPersonal">＋ Add personal expense</button>
+      <button class="btn ghost" style="grid-column: 1 / -1;" data-act="openAddPersonal">ï¼‹ Add personal expense</button>
     </div>
 
     <h2 class="section">Recent groups</h2>
@@ -602,11 +602,11 @@ function dashboardView() {
     <div class="list">
       ${groups.length
         ? groups.slice(0, 3).map(groupRow).join("")
-        : empty("👥", "No groups yet", "Create a group or join one with an invite code.")}
+        : empty("ðŸ‘¥", "No groups yet", "Create a group or join one with an invite code.")}
     </div>
 
     <button class="btn ghost" style="margin-top:12px;" data-act="homeTab" data-tab="groups">
-      View all groups →
+      View all groups â†’
     </button>`;
 }
 
@@ -664,8 +664,8 @@ function balancesTab(g, bal) {
         <span class="right">
           <span class="amt">${money(s.paise)}</span>
           <div class="settle-acts">
-            <button class="mini neutral" style="margin-top:6px;" data-act="openPayHub" data-to="${esc(s.to)}" data-paise="${s.paise}">💳 Pay / QR</button>
-            ${canSettle ? `<button class="settle-btn" data-act="settleUp" data-from="${esc(s.from)}" data-to="${esc(s.to)}" data-paise="${s.paise}">✓ Paid</button>` : ""}
+            <button class="mini neutral" style="margin-top:6px;" data-act="openPayHub" data-to="${esc(s.to)}" data-paise="${s.paise}">ðŸ’³ Pay / QR</button>
+            ${canSettle ? `<button class="settle-btn" data-act="settleUp" data-from="${esc(s.from)}" data-to="${esc(s.to)}" data-paise="${s.paise}">âœ“ Paid</button>` : ""}
           </div>
         </span>
       </div>`;
@@ -689,10 +689,10 @@ function balancesTab(g, bal) {
         <b>Group Payment Hub</b>
         <small>All members' Payment QRs &amp; UPI IDs in one place.</small>
       </div>
-      <button class="btn primary" style="width:auto;padding:10px 14px;font-size:0.84rem;" data-act="openPayHub">💳 Payment QRs</button>
+      <button class="btn primary" style="width:auto;padding:10px 14px;font-size:0.84rem;" data-act="openPayHub">ðŸ’³ Payment QRs</button>
     </div>
     <h3 class="sub">Who pays whom</h3>
-    <div class="list">${setRows || empty("✅", "All settled up", expenses.length ? "Nobody owes anyone." : "Add the first expense to start splitting.")}</div>
+    <div class="list">${setRows || empty("âœ…", "All settled up", expenses.length ? "Nobody owes anyone." : "Add the first expense to start splitting.")}</div>
     <h3 class="sub">Everyone's balance</h3>
     <div class="list">${memberRows}</div>`;
 }
@@ -723,7 +723,7 @@ function expenseItemsHtml(g) {
   if (!filtered.length) {
     const hasFilters = expSearch.trim() || expCat !== "all";
     return `<div class="list">${empty(
-      hasFilters ? "🔍" : "🧾",
+      hasFilters ? "ðŸ”" : "ðŸ§¾",
       hasFilters ? "No matching expenses" : "No expenses yet",
       hasFilters ? "Try clearing your search or choosing another category." : "Tap Add expense to record the first one."
     )}</div>`;
@@ -739,7 +739,7 @@ function expenseItemsHtml(g) {
       return `
         <div class="item settlement">
           <span class="l">
-            <span class="ico" style="background:var(--pos-bg)">💸</span>
+            <span class="ico" style="background:var(--pos-bg)">ðŸ’¸</span>
             <span class="txt">
               <b>${esc(title)} <span class="badge settled-badge">Settled</span></b>
               <small>${date}</small>
@@ -766,14 +766,14 @@ function expenseItemsHtml(g) {
           <span class="ico" style="background:${c[3]}22">${c[1]}</span>
           <span class="txt">
             <b>${esc(e.desc)}${e.editedAt ? ` <span class="badge" style="opacity:0.75;">Edited</span>` : ""}</b>
-            <small>${esc(nameOf(g, e.payer))} paid · ${c[2]} · ${splitLabel}</small>
+            <small>${esc(nameOf(g, e.payer))} paid Â· ${c[2]} Â· ${splitLabel}</small>
             <small>${date}</small>
           </span>
         </span>
         <span class="right">
           <span class="amt">${money(e.paise)}</span>
           <div class="exp-row-acts">
-            ${e.receiptUrl ? `<button class="mini neutral" data-act="viewReceipt" data-id="${esc(e.id)}">🧾 Receipt</button>` : ""}
+            ${e.receiptUrl ? `<button class="mini neutral" data-act="viewReceipt" data-id="${esc(e.id)}">ðŸ§¾ Receipt</button>` : ""}
             ${canEdit ? `<button class="mini neutral" data-act="editExp" data-id="${esc(e.id)}">Edit</button>` : ""}
             ${canEdit ? `<button class="mini" data-act="delExp" data-id="${esc(e.id)}">Delete</button>` : ""}
           </div>
@@ -787,7 +787,7 @@ function expensesTab(g) {
   const pills = [
     ["all", "All"],
     ...CATS.map(c => [c[0], `${c[1]} ${c[2]}`]),
-    ["settlement", "💸 Settled"]
+    ["settlement", "ðŸ’¸ Settled"]
   ];
 
   return `
@@ -795,7 +795,7 @@ function expensesTab(g) {
       <div class="exp-tools">
         <div class="search-wrap">
           <input id="expSearchInput" type="search" placeholder="Search expenses, payer, category..." value="${esc(expSearch)}" autocomplete="off">
-          ${expSearch ? `<button type="button" class="search-clear" data-act="clearSearch" aria-label="Clear search">✕</button>` : ""}
+          ${expSearch ? `<button type="button" class="search-clear" data-act="clearSearch" aria-label="Clear search">âœ•</button>` : ""}
         </div>
         <div class="cat-pills">
           ${pills.map(([k, label]) =>
@@ -846,7 +846,7 @@ function membersTab(g) {
               ${avatar(fName, "sm", f.avatarEmoji || "")}
               <span class="txt"><b>${esc(fName)}</b><small>${esc(f.publicUid || "")}</small></span>
             </span>
-            <button class="settle-btn" style="margin-top:0;" data-act="addFriendToGroup" data-uid="${esc(f.uid)}">＋ Add</button>
+            <button class="settle-btn" style="margin-top:0;" data-act="addFriendToGroup" data-uid="${esc(f.uid)}">ï¼‹ Add</button>
           </div>`;
       }).join("")}
     </div>` : "";
@@ -898,7 +898,7 @@ function chatTab(g) {
     <section class="panel" style="margin-top:14px;">
       <h3 style="margin-top:0;">Group Chat</h3>
       <div id="chatScroll">
-        ${rows || empty("💬", "No messages yet", "Start the conversation!")}
+        ${rows || empty("ðŸ’¬", "No messages yet", "Start the conversation!")}
       </div>
       <form id="messageForm" style="display:flex;gap:8px;margin-top:14px;">
         <input name="text" maxlength="1000" placeholder="Write a message..." autocomplete="off" required style="flex:1;min-width:0;">
@@ -927,12 +927,14 @@ function renderGroup(g) {
 
   $app.innerHTML = `
     <header class="top">
-      <button class="link-btn" data-act="back">‹ Groups</button>
+      <button class="link-btn" data-act="back">â€¹ Groups</button>
       <div class="title">
         <b>${esc(g.name)}</b>
         <small>${g.members.length} ${g.members.length === 1 ? "member" : "members"}</small>
       </div>
-      <span class="spacer"></span>
+      ${isAdmin(g)
+        ? `<button class="link-btn" data-act="openRename">Rename</button>`
+        : `<span class="spacer"></span>`}
     </header>
 
     <section class="ticket ${mine > 0 ? "pos" : mine < 0 ? "neg" : ""}">
@@ -950,7 +952,7 @@ function renderGroup(g) {
     </nav>
 
     ${body}
-    ${tab === "chat" || tab === "members" ? "" : `<button class="fab" data-act="openAdd">＋ Add expense</button>`}`;
+    ${tab === "chat" || tab === "members" ? "" : `<button class="fab" data-act="openAdd">ï¼‹ Add expense</button>`}`;
 }
 
 /* ================= modals ================= */
@@ -981,6 +983,24 @@ function openCreate() {
     </form>`);
 }
 
+function openRename() {
+  const g = currentGroup();
+  if (!g || !isAdmin(g)) return;
+  openModal(`
+    <h3>Rename group</h3>
+    <p class="help">Everyone in the group will see the new name.</p>
+    <form id="renameForm">
+      <label for="rn">Group name</label>
+      <input id="rn" name="name" maxlength="40" value="${esc(g.name)}" required>
+      <div class="err"></div>
+      <div class="row-btns">
+        <button type="button" class="btn ghost" data-act="closeModal">Cancel</button>
+        <button type="submit" class="btn primary">Save name</button>
+      </div>
+    </form>`);
+  setTimeout(() => { const f = $("rn"); if (f) f.select(); }, 80);
+}
+
 function openJoin() {
   openModal(`
     <h3>Join a group</h3>
@@ -1002,7 +1022,7 @@ function openBudget() {
     <h3>Monthly budget</h3>
     <p class="help">Set a monthly spending limit for your personal expenses. Enter 0 to remove it.</p>
     <form id="budgetForm">
-      <label for="bm">Budget amount in ₹</label>
+      <label for="bm">Budget amount in â‚¹</label>
       <input id="bm" name="budget" type="number" inputmode="decimal" min="0" step="1" placeholder="10000" value="${esc(cur)}">
       <div class="err"></div>
       <div class="row-btns">
@@ -1017,13 +1037,13 @@ function openProfile(activeTab = "profile") {
   const curEmoji = myEmoji();
   const curBio = profile.bio || "";
   const curUpi = profile.upiId || "";
-  const curUid = profile.publicUid || "Generating…";
+  const curUid = profile.publicUid || "Generatingâ€¦";
   pendingQrData = profile.paymentQr || "";
   const isProf = activeTab !== "password";
 
   openModal(`
     <h3>Profile settings</h3>
-    <p class="help">@${esc(me.username)} · UID: <b>${esc(curUid)}</b> <button type="button" class="link-btn" style="padding:0 4px;font-size:0.82rem;" data-act="copyMyUid">Copy</button></p>
+    <p class="help">@${esc(me.username)} Â· UID: <b>${esc(curUid)}</b> <button type="button" class="link-btn" style="padding:0 4px;font-size:0.82rem;" data-act="copyMyUid">Copy</button></p>
     <div class="seg" style="margin-top:14px;">
       <button type="button" class="${isProf ? "on" : ""}" data-act="profileTab" data-tab="profile">Profile &amp; QR</button>
       <button type="button" class="${isProf ? "" : "on"}" data-act="profileTab" data-tab="password">Password</button>
@@ -1051,7 +1071,7 @@ function openProfile(activeTab = "profile") {
         <div class="upload-box">
           <div id="qrPreviewWrap">${pendingQrData ? `<img src="${pendingQrData}" class="qr-thumb" alt="Payment QR">` : `<small class="note" style="margin:0;">No QR uploaded yet.</small>`}</div>
           <div class="upload-btns">
-            <button type="button" class="mini neutral" style="margin-top:0;" data-act="pickQr">📷 ${pendingQrData ? "Change QR" : "Upload QR"}</button>
+            <button type="button" class="mini neutral" style="margin-top:0;" data-act="pickQr">ðŸ“· ${pendingQrData ? "Change QR" : "Upload QR"}</button>
             ${pendingQrData ? `<button type="button" class="mini" style="margin-top:0;" data-act="removeQr">Remove</button>` : ""}
           </div>
         </div>
@@ -1089,7 +1109,7 @@ function openProfile(activeTab = "profile") {
 }
 
 async function openPaymentHub(g, focusUid = null, amountPaise = 0) {
-  openModal(`<div class="splash" style="padding:36px 0;">Loading Payment QRs…</div>`);
+  openModal(`<div class="splash" style="padding:36px 0;">Loading Payment QRsâ€¦</div>`);
   try {
     const list = await Promise.all(
       g.members.map(async uid => {
@@ -1128,7 +1148,7 @@ async function openPaymentHub(g, focusUid = null, amountPaise = 0) {
           </div>
           ${m.paymentQr
             ? `<img src="${m.paymentQr}" class="qr-full-img" alt="${esc(m.name)} Payment QR">`
-            : `<div class="qr-empty-box">No QR uploaded yet${m.uid === me.uid ? ` · <button type="button" class="link-btn" style="padding:0;" data-act="openProfile">Upload yours</button>` : ""}</div>`}
+            : `<div class="qr-empty-box">No QR uploaded yet${m.uid === me.uid ? ` Â· <button type="button" class="link-btn" style="padding:0;" data-act="openProfile">Upload yours</button>` : ""}</div>`}
           ${m.upiId ? `
             <div class="upi-row">
               <code>${esc(m.upiId)}</code>
@@ -1141,7 +1161,7 @@ async function openPaymentHub(g, focusUid = null, amountPaise = 0) {
     }).join("");
 
     openModal(`
-      <h3>💳 Group Payment Hub</h3>
+      <h3>ðŸ’³ Group Payment Hub</h3>
       <p class="help">Scan any member's QR or pay via UPI in one place.</p>
       <div class="qr-hub-list">${cards}</div>
       <div style="margin-top:14px;">
@@ -1253,7 +1273,7 @@ async function showUpiQr(upi, paise, link) {
     <p class="help">Open any UPI app (Google Pay, PhonePe, Paytm...) on your phone and scan this code${paise > 0 ? ` to pay ${money(paise)}` : ""}.</p>
     <div style="display:grid;place-items:center;margin:14px 0;">
       <div id="upiQr" style="background:#fff;padding:12px;border-radius:14px;min-width:200px;min-height:200px;display:grid;place-items:center;">
-        <small style="color:#667085;">Making QR code…</small>
+        <small style="color:#667085;">Making QR codeâ€¦</small>
       </div>
     </div>
     <div class="upi-row"><code>${esc(upi)}</code><button type="button" class="mini neutral" style="margin-top:0;" data-act="copyUpi" data-upi="${esc(upi)}">Copy</button></div>
@@ -1329,8 +1349,8 @@ function openReceiptModal(expId) {
   const e = expenses.find(x => x.id === expId);
   if (!e || !e.receiptUrl) return;
   openModal(`
-    <h3>🧾 Receipt Photo</h3>
-    <p class="help">${esc(e.desc)} · ${money(e.paise)}</p>
+    <h3>ðŸ§¾ Receipt Photo</h3>
+    <p class="help">${esc(e.desc)} Â· ${money(e.paise)}</p>
     <div style="margin:14px 0;text-align:center;">
       <img src="${e.receiptUrl}" class="receipt-full-img" alt="Receipt photo">
     </div>
@@ -1338,10 +1358,10 @@ function openReceiptModal(expId) {
 }
 
 async function openUserProfile(uid) {
-  openModal(`<div class="splash" style="padding:36px 0;">Loading profile…</div>`);
+  openModal(`<div class="splash" style="padding:36px 0;">Loading profileâ€¦</div>`);
   try {
     const snap = await getDoc(doc(db, "users", uid));
-    const u = snap.exists() ? { uid, ...snap.data() } : { uid, displayName: "Erbium User", username: "user", publicUid: "—" };
+    const u = snap.exists() ? { uid, ...snap.data() } : { uid, displayName: "Erbium User", username: "user", publicUid: "â€”" };
     const uName = u.displayName || u.username || "User";
     const isMe = uid === me.uid;
     const isFriend = friends.some(f => f.uid === uid);
@@ -1366,7 +1386,7 @@ async function openUserProfile(uid) {
         actionRow = `
           <div class="row-btns">
             <button type="button" class="btn ghost" data-act="closeModal">Close</button>
-            <button type="button" class="btn primary" data-act="sendFriendReqModal" data-uid="${esc(uid)}">＋ Add friend</button>
+            <button type="button" class="btn primary" data-act="sendFriendReqModal" data-uid="${esc(uid)}">ï¼‹ Add friend</button>
           </div>`;
       }
     }
@@ -1375,7 +1395,7 @@ async function openUserProfile(uid) {
       <div class="profile-modal-head">
         ${avatar(uName, "lg", u.avatarEmoji || "")}
         <h3>${esc(uName)}${isFriend ? ` <span class="badge settled-badge">Friend</span>` : ""}</h3>
-        <p class="help">@${esc(u.username || "user")} · <strong style="font-family:var(--font-mono);">${esc(u.publicUid || "No UID")}</strong></p>
+        <p class="help">@${esc(u.username || "user")} Â· <strong style="font-family:var(--font-mono);">${esc(u.publicUid || "No UID")}</strong></p>
         ${u.bio ? `<p class="profile-bio">${esc(u.bio)}</p>` : `<p class="profile-bio muted">No bio added yet.</p>`}
       </div>
 
@@ -1419,7 +1439,7 @@ function openAdd(editExp = null) {
       <div class="split-row">
         <span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span>
         <span class="split-inp">
-          <span class="unit">₹</span>
+          <span class="unit">â‚¹</span>
           <input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${esc(val)}" data-uid="${esc(u)}">
         </span>
       </div>`;
@@ -1433,7 +1453,7 @@ function openAdd(editExp = null) {
       <div class="split-row">
         <span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span>
         <span class="split-inp">
-          <span class="split-sub" data-pct-amt="${esc(u)}">₹0.00</span>
+          <span class="split-sub" data-pct-amt="${esc(u)}">â‚¹0.00</span>
           <input type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0" value="${esc(val)}" data-uid="${esc(u)}">
           <span class="unit">%</span>
         </span>
@@ -1447,7 +1467,7 @@ function openAdd(editExp = null) {
       <input type="hidden" name="splitType" value="${esc(splitMode)}">
       <label for="ed">What was it for?</label>
       <input id="ed" name="desc" maxlength="60" value="${isEdit ? esc(editExp.desc) : ""}" placeholder="Dinner, cab, groceries" required>
-      <label for="ea">Amount in ₹</label>
+      <label for="ea">Amount in â‚¹</label>
       <input id="ea" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" value="${esc(initAmt)}" placeholder="0.00" required>
 
       <span class="lbl">Category</span>
@@ -1463,7 +1483,7 @@ function openAdd(editExp = null) {
       <div class="upload-box">
         <div id="receiptPreviewWrap">${pendingReceiptData ? `<img src="${pendingReceiptData}" class="receipt-thumb" alt="Receipt">` : `<small class="note" style="margin:0;">Attach a bill or receipt photo.</small>`}</div>
         <div class="upload-btns">
-          <button type="button" class="mini neutral" style="margin-top:0;" data-act="pickReceipt">📷 ${pendingReceiptData ? "Change" : "Attach"}</button>
+          <button type="button" class="mini neutral" style="margin-top:0;" data-act="pickReceipt">ðŸ“· ${pendingReceiptData ? "Change" : "Attach"}</button>
           ${pendingReceiptData ? `<button type="button" class="mini" style="margin-top:0;" data-act="removeReceipt">Remove</button>` : ""}
         </div>
       </div>
@@ -1471,7 +1491,7 @@ function openAdd(editExp = null) {
       <span class="lbl">Split type</span>
       <div class="seg three">
         <button type="button" class="${splitMode === "equal" ? "on" : ""}" data-act="splitMode" data-mode="equal">Equal</button>
-        <button type="button" class="${splitMode === "exact" ? "on" : ""}" data-act="splitMode" data-mode="exact">Exact ₹</button>
+        <button type="button" class="${splitMode === "exact" ? "on" : ""}" data-act="splitMode" data-mode="exact">Exact â‚¹</button>
         <button type="button" class="${splitMode === "percent" ? "on" : ""}" data-act="splitMode" data-mode="percent">Percent %</button>
       </div>
 
@@ -1488,7 +1508,7 @@ function openAdd(editExp = null) {
 
       <div id="split-exact" class="split-pane ${splitMode === "exact" ? "" : "hidden"}">
         <div class="splitlabel" style="margin-top:10px">
-          <span class="lbl" style="margin:0">Enter each person's ₹ share</span>
+          <span class="lbl" style="margin:0">Enter each person's â‚¹ share</span>
           <button type="button" class="link-btn" data-act="fillSplit">Fill equally</button>
         </div>
         <div class="split-rows">${exactRows}</div>
@@ -1519,7 +1539,7 @@ function openAddPersonal() {
     <form id="personalForm">
       <label for="pd">What was it for?</label>
       <input id="pd" name="desc" maxlength="60" placeholder="Lunch, auto fare, recharge" required>
-      <label for="pa">Amount in ₹</label>
+      <label for="pa">Amount in â‚¹</label>
       <input id="pa" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required>
       <span class="lbl">Category</span>
       <div class="chips">${CATS.map((c, i) =>
@@ -1555,7 +1575,7 @@ function updatePreview() {
       el.textContent = "Enter total amount first.";
     } else if (sum === paise) {
       el.className = "hint ok";
-      el.textContent = "Exact match ✓";
+      el.textContent = "Exact match âœ“";
     } else if (sum < paise) {
       el.className = "hint bad";
       el.textContent = `${money(paise - sum)} left to assign`;
@@ -1573,12 +1593,12 @@ function updatePreview() {
       const pct = parseFloat(inp.value) || 0;
       totalPct += pct;
       const sub = f.querySelector(`[data-pct-amt="${inp.dataset.uid}"]`);
-      if (sub) sub.textContent = paise > 0 && pct > 0 ? money(Math.round((paise * pct) / 100)) : "₹0.00";
+      if (sub) sub.textContent = paise > 0 && pct > 0 ? money(Math.round((paise * pct) / 100)) : "â‚¹0.00";
     });
     const fmt = v => Number(v.toFixed(2)).toString();
     if (Math.abs(totalPct - 100) <= 0.01) {
       el.className = "hint ok";
-      el.textContent = "100% matched ✓";
+      el.textContent = "100% matched âœ“";
     } else if (totalPct < 100) {
       el.className = "hint bad";
       el.textContent = `${fmt(100 - totalPct)}% left (${fmt(totalPct)}% / 100%)`;
@@ -1627,7 +1647,7 @@ async function doSendFriendRequest(targetUid) {
       fromEmoji: myEmoji(),
       sentAt: Date.now()
     });
-    toast("Friend request sent! ✨");
+    toast("Friend request sent! âœ¨");
   } catch (err) {
     console.error(err);
     toast("Could not send request. Check your Firestore rules.", "bad");
@@ -1641,7 +1661,7 @@ async function doAcceptFriend(senderUid) {
     batch.set(doc(db, "users", senderUid, "friends", me.uid), { addedAt: Date.now() });
     batch.delete(doc(db, "users", me.uid, "friendRequests", senderUid));
     await batch.commit();
-    toast("Friend added! 🤝");
+    toast("Friend added! ðŸ¤");
   } catch (err) {
     console.error(err);
     toast("Could not accept request. Check your Firestore rules.", "bad");
@@ -1787,6 +1807,23 @@ async function doCreate(form, fail) {
   }
 }
 
+async function doRenameGroup(form, fail) {
+  const g = currentGroup();
+  if (!g) return fail("Group not found.");
+  if (!isAdmin(g)) return fail("Only the group owner or an admin can rename the group.");
+  const name = form.elements.name.value.trim();
+  if (name.length < 2) return fail("Group name needs at least 2 letters.");
+  if (name === g.name) { closeModal(); return; }
+  try {
+    await updateDoc(doc(db, "groups", g.id), { name });
+    closeModal();
+    toast("Group renamed.");
+  } catch (err) {
+    console.error(err);
+    fail("Could not rename the group. Check your Firestore rules.");
+  }
+}
+
 async function doJoin(form, fail) {
   const code = form.elements.code.value.trim().toUpperCase();
   if (code.length !== 6) return fail("A group code has 6 characters.");
@@ -1812,7 +1849,7 @@ async function doAddPersonal(form, fail) {
   const category = form.elements.category.value;
   const date = form.elements.date.value;
   if (!desc) return fail("Write what the expense was for.");
-  if (!(paise > 0)) return fail("Enter an amount above ₹0.");
+  if (!(paise > 0)) return fail("Enter an amount above â‚¹0.");
   if (paise > 1e9) return fail("That amount is too large.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Pick a date.");
   try {
@@ -1910,7 +1947,7 @@ async function doAddExpense(form, fail) {
   const splitType = form.elements.splitType.value || "equal";
 
   if (!desc) return fail("Write what the expense was for.");
-  if (!(paise > 0)) return fail("Enter an amount above ₹0.");
+  if (!(paise > 0)) return fail("Enter an amount above â‚¹0.");
   if (paise > 1e9) return fail("That amount is too large.");
 
   let participants = [];
@@ -2016,7 +2053,7 @@ async function doSettleUp(g, from, to, paise) {
   if (!confirm(`Mark ${money(paise)} paid by ${fromName} to ${toName}?`)) return;
   try {
     await addDoc(collection(db, "groups", g.id, "expenses"), {
-      desc: `Settlement: ${nameOf(g, from)} → ${nameOf(g, to)}`,
+      desc: `Settlement: ${nameOf(g, from)} â†’ ${nameOf(g, to)}`,
       paise,
       payer: from,
       participants: [to],
@@ -2027,7 +2064,7 @@ async function doSettleUp(g, from, to, paise) {
       createdBy: me.uid,
       createdAt: Date.now()
     });
-    toast("Marked as paid! ✨");
+    toast("Marked as paid! âœ¨");
   } catch (err) {
     console.error(err);
     toast("Could not settle up. Check your Firestore rules.", "bad");
@@ -2097,6 +2134,7 @@ document.addEventListener("submit", async e => {
     if (form.id === "authForm") await doAuth(form, fail);
     else if (form.id === "createForm") await doCreate(form, fail);
     else if (form.id === "joinForm") await doJoin(form, fail);
+    else if (form.id === "renameForm") await doRenameGroup(form, fail);
     else if (form.id === "expForm") await doAddExpense(form, fail);
     else if (form.id === "messageForm") await doSendMessage(form);
     else if (form.id === "personalForm") await doAddPersonal(form, fail);
@@ -2129,7 +2167,7 @@ document.addEventListener("change", async e => {
       pendingQrData = await compressImageFile(file, 650, 0.8);
       const wrap = $("qrPreviewWrap");
       if (wrap) wrap.innerHTML = `<img src="${pendingQrData}" class="qr-thumb" alt="Payment QR">`;
-      toast("QR ready — click Save profile.");
+      toast("QR ready â€” click Save profile.");
     } catch (err) {
       toast(err.message || "Could not load QR.", "bad");
     }
@@ -2170,6 +2208,7 @@ document.addEventListener("click", async e => {
     case "logout": await signOut(auth); break;
     case "openCreate": openCreate(); break;
     case "openJoin": openJoin(); break;
+    case "openRename": openRename(); break;
     case "openBudget": openBudget(); break;
     case "openProfile": openProfile("profile"); break;
     case "pickReceipt": {
@@ -2527,4 +2566,4 @@ if (configMissing || !auth || !db) {
     }
     render();
   });
-}
+                                                             }
