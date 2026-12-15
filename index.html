@@ -4102,5 +4102,393 @@
   }
 </script>
 <!-- ===== END ERBIUM PRO FINTECH UI + LIVE ACTIVITY FEED ===== -->  
+ <!-- ===== ERBIUM PRO BORDERS, TYPOGRAPHY & MULTI-DEVICE OPTIMIZATION ===== -->
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+  :root {
+    --font-display: "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
+    --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif !important;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
+    --erb-frame-border: color-mix(in srgb, var(--gold, #5c8d6b) 42%, var(--line, rgba(128, 128, 128, 0.24)));
+    --erb-card-border: color-mix(in srgb, var(--gold, #5c8d6b) 24%, color-mix(in srgb, var(--ink, #1f2e24) 14%, transparent));
+    --erb-card-border-hover: color-mix(in srgb, var(--gold, #5c8d6b) 55%, transparent);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+    font-family: var(--font-sans) !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ===== 1. TYPOGRAPHY UPGRADE (ZERO SERIF LEAKS) ===== */
+  #app h1, #app h2, #app h3, #app h4,
+  #app .title, #app .brand, #app .h, #app .heading, #app .sec-title,
+  #app .uname, #app .user-name, #app .greet strong, #app header strong,
+  .wt-title, .ob-title, .act-title {
+    font-family: var(--font-display) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.025em !important;
+  }
+
+  #app .ticket strong,
+  #app .amt,
+  #app .stat strong,
+  #app .stat b,
+  #app .val,
+  .calc-result {
+    font-family: var(--font-mono) !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em !important;
+  }
+
+  /* ===== 2. STRUCTURED OUTER FRAME AROUND APP ===== */
+  body {
+    padding: 0 !important;
+  }
+
+  #app {
+    width: min(100% - 20px, 920px) !important;
+    max-width: 920px !important;
+    margin: 74px auto 28px !important;
+    padding: 18px 16px 24px !important;
+    border-radius: 24px !important;
+    border: 1.5px solid var(--erb-frame-border) !important;
+    background: color-mix(in srgb, var(--card, #ffffff) 74%, var(--paper, #f5f8f2)) !important;
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    box-shadow:
+      0 20px 54px rgba(0, 0, 0, 0.14),
+      0 0 0 1px color-mix(in srgb, var(--gold, #5c8d6b) 10%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    position: relative;
+  }
+
+  /* Clean inner wrapper reset so padding does not double up */
+  #app > .wrap,
+  #app > .shell,
+  #app > .container,
+  #app > main {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* ===== 3. CRISP PROFESSIONAL BORDERS ON ALL ELEMENTS ===== */
+  #app .panel,
+  #app .card,
+  #app .stat,
+  #app .list,
+  #app .ticket,
+  #app .budget-card,
+  #app .budget-empty,
+  #app .group-spend-strip,
+  #app .profile-preview,
+  #app .tabs,
+  #app .nav,
+  #app .item,
+  #app .row-card {
+    border: 1.5px solid var(--erb-card-border) !important;
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
+  }
+
+  #app .panel:hover,
+  #app .stat:hover,
+  #app .ticket:hover,
+  #app button.item:hover {
+    border-color: var(--erb-card-border-hover) !important;
+  }
+
+  #app .tabs {
+    border-radius: 16px !important;
+    padding: 5px !important;
+    gap: 4px !important;
+    background: color-mix(in srgb, var(--paper, #f5f8f2) 78%, var(--card, #ffffff)) !important;
+  }
+
+  #app .tabs button {
+    border-radius: 11px !important;
+    font-family: var(--font-sans) !important;
+    font-weight: 600 !important;
+    font-size: 0.86rem !important;
+    padding: 10px 8px !important;
+    min-height: 40px;
+  }
+
+  /* Buttons with crisp borders & tactile alignment */
+  #app .btn,
+  #modal .btn {
+    border-radius: 14px !important;
+    min-height: 46px;
+    font-family: var(--font-sans) !important;
+    font-weight: 700 !important;
+    font-size: 0.92rem !important;
+    border: 1.5px solid var(--erb-card-border) !important;
+  }
+
+  #app .btn.primary,
+  #modal .btn.primary {
+    border-color: color-mix(in srgb, var(--gold, #5c8d6b) 70%, #ffffff) !important;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--gold, #5c8d6b) 28%, transparent) !important;
+  }
+
+  /* Styled Profile & Log out Pill Buttons (replaces plain underlined links) */
+  #app .erb-pill-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 7px 13px !important;
+    min-height: 34px !important;
+    border-radius: 999px !important;
+    text-decoration: none !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    border: 1.5px solid var(--erb-frame-border) !important;
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 14%, var(--card, #ffffff)) !important;
+    color: var(--ink, #1f2e24) !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08) !important;
+    transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease !important;
+  }
+
+  #app .erb-pill-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--gold, #5c8d6b) !important;
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 24%, var(--card, #ffffff)) !important;
+  }
+
+  #app .erb-pill-btn.is-logout {
+    border-color: color-mix(in srgb, var(--neg, #e05263) 36%, var(--line, rgba(128, 128, 128, 0.2))) !important;
+    background: color-mix(in srgb, var(--neg, #e05263) 10%, var(--card, #ffffff)) !important;
+    color: var(--neg, #e05263) !important;
+  }
+
+  #app .erb-pill-btn.is-logout:hover {
+    border-color: var(--neg, #e05263) !important;
+    background: color-mix(in srgb, var(--neg, #e05263) 18%, var(--card, #ffffff)) !important;
+  }
+
+  /* Header layout protection so long usernames never crush buttons */
+  #app .erb-header-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+  }
+
+  #app .erb-header-bar .erb-hdr-actions {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    flex-shrink: 0 !important;
+  }
+
+  #app .erb-uname-safe {
+    font-family: var(--font-display) !important;
+    font-size: clamp(1.08rem, 4.2vw, 1.45rem) !important;
+    line-height: 1.18 !important;
+    word-break: break-word;
+  }
+
+  /* ===== 4. FLOATING TOP DOCK — CLEAN & UNCLIPPED ON ALL DEVICES ===== */
+  .switcher-dock {
+    position: fixed !important;
+    top: max(10px, env(safe-area-inset-top)) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: min(100% - 20px, 920px) !important;
+    padding: 6px 8px !important;
+    border-radius: 16px !important;
+    border: 1.5px solid var(--erb-frame-border) !important;
+    background: color-mix(in srgb, var(--card, #ffffff) 82%, transparent) !important;
+    backdrop-filter: blur(18px) saturate(1.25) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.25) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    z-index: 99999 !important;
+  }
+
+  .switcher-dock::before {
+    content: "Er · Erbium";
+    margin-right: auto;
+    padding-left: 8px;
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink, #1f2e24);
+    white-space: nowrap;
+  }
+
+  .switcher-dock .picker-btn {
+    border: 1.5px solid var(--erb-card-border) !important;
+    border-radius: 11px !important;
+    height: 36px !important;
+    padding: 0 10px !important;
+    font-size: 0.78rem !important;
+    box-shadow: none !important;
+  }
+
+  .switcher-dock .picker-btn.icon-only {
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+  }
+
+  /* ===== 5. RESPONSIVE BREAKPOINTS (MOBILE / TABLET / LAPTOP) ===== */
+
+  /* Mobile Phones (< 640px) */
+  @media (max-width: 639px) {
+    .switcher-dock {
+      width: calc(100% - 16px) !important;
+      padding: 5px 6px !important;
+      gap: 5px !important;
+    }
+
+    .switcher-dock::before {
+      content: "Er";
+      padding: 4px 8px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--gold, #5c8d6b), var(--gold-deep, #457153));
+      color: var(--btn-text, #ffffff);
+      font-size: 0.8rem;
+    }
+
+    /* Prevent ugly "Aurora Pas..." / "Matcha Ni..." truncation on phones */
+    #bg-btn-label,
+    #theme-btn-label {
+      display: none !important;
+    }
+
+    .switcher-dock .picker-btn {
+      padding: 0 8px !important;
+      height: 34px !important;
+      gap: 4px !important;
+    }
+
+    .switcher-dock .picker-btn.icon-only {
+      width: 34px !important;
+      height: 34px !important;
+    }
+
+    .picker-menu {
+      position: fixed !important;
+      top: calc(max(10px, env(safe-area-inset-top)) + 54px) !important;
+      right: 10px !important;
+      left: 10px !important;
+      width: auto !important;
+      max-width: 360px !important;
+      margin-left: auto !important;
+    }
+
+    #app {
+      width: calc(100% - 16px) !important;
+      margin: 66px auto 22px !important;
+      padding: 15px 13px 20px !important;
+      border-radius: 20px !important;
+    }
+
+    #app .tabs button {
+      font-size: 0.8rem !important;
+      padding: 9px 4px !important;
+    }
+  }
+
+  /* Tablets (640px – 1023px) */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .switcher-dock,
+    #app {
+      width: min(100% - 32px, 740px) !important;
+      max-width: 740px !important;
+    }
+
+    #app {
+      margin: 78px auto 32px !important;
+      padding: 24px 24px 28px !important;
+      border-radius: 24px !important;
+    }
+  }
+
+  /* Laptops & Desktops (1024px+) */
+  @media (min-width: 1024px) {
+    .switcher-dock,
+    #app {
+      width: min(100% - 48px, 920px) !important;
+      max-width: 920px !important;
+    }
+
+    #app {
+      margin: 82px auto 40px !important;
+      padding: 28px 32px 34px !important;
+      border-radius: 26px !important;
+    }
+
+    #app .actions,
+    #app .stats,
+    #app .overview-grid {
+      gap: 14px !important;
+    }
+
+    #app .ticket {
+      padding: 24px 26px !important;
+    }
+
+    #app .tabs {
+      max-width: 560px;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const appEl = document.getElementById("app");
+    if (!appEl) return;
+
+    function polishHeaderButtons() {
+      const clickables = appEl.querySelectorAll("button, a");
+      clickables.forEach(el => {
+        const txt = (el.textContent || "").trim().toLowerCase();
+        if (txt === "profile" || txt === "log out" || txt === "logout" || txt === "sign out") {
+          el.classList.add("erb-pill-btn");
+          if (txt !== "profile") el.classList.add("is-logout");
+
+          const actionWrap = el.parentElement;
+          if (actionWrap && actionWrap.children.length <= 3) {
+            actionWrap.classList.add("erb-hdr-actions");
+            const headerRow = actionWrap.parentElement;
+            if (headerRow && headerRow !== appEl) {
+              headerRow.classList.add("erb-header-bar");
+              const heading = headerRow.querySelector("h1, h2, h3, strong, .name, .uname");
+              if (heading) heading.classList.add("erb-uname-safe");
+            }
+          }
+        }
+      });
+    }
+
+    polishHeaderButtons();
+    new MutationObserver(polishHeaderButtons).observe(appEl, { childList: true, subtree: true });
+  })();
+</script>
+<!-- ===== END ERBIUM PRO BORDERS, TYPOGRAPHY & MULTI-DEVICE OPTIMIZATION ===== --> 
 </body>
 </html>
