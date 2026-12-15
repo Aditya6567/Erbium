@@ -64,7 +64,7 @@ service cloud.firestore {
           && request.resource.data.members.size() == resource.data.members.size() + 1
           && request.auth.uid in request.resource.data.members
         ) ||
-        // 2. Member syncing their Display Name / Avatar Emoji
+        // 2. Member syncing their Display Name / Username / Avatar Emoji
         (
           request.auth.uid in resource.data.members
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberNames', 'memberAvatars'])
@@ -82,43 +82,4 @@ service cloud.firestore {
         // 4. Admin toggling admin role or removing a member (owner cannot be removed)
         (
           isGroupAdmin(resource.data)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['admins', 'members'])
-          && resource.data.createdBy in request.resource.data.members
-          && resource.data.members.hasAll(request.resource.data.members)
-          && (
-            !('admins' in request.resource.data) ||
-            (request.resource.data.admins is list && resource.data.createdBy in request.resource.data.admins)
-          )
-        )
-      );
-
-      match /expenses/{eid} {
-        allow read: if isMember(gid);
-
-        allow create: if isMember(gid)
-          && request.resource.data.createdBy == request.auth.uid
-          && request.resource.data.paise is int
-          && request.resource.data.paise > 0
-          && request.resource.data.participants.size() > 0;
-
-        allow delete: if isMember(gid) && (
-          resource.data.createdBy == request.auth.uid || isGroupAdmin(groupData(gid))
-        );
-      }
-
-      match /messages/{mid} {
-        allow read: if isMember(gid);
-
-        allow create: if isMember(gid)
-          && request.resource.data.senderId == request.auth.uid
-          && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 1000;
-
-        allow delete: if isMember(gid) && (
-          resource.data.senderId == request.auth.uid || isGroupAdmin(groupData(gid))
-        );
-      }
-    }
-  }
-}
+          && request.resource.data.diff
