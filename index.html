@@ -18,6 +18,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+  (function () {
+    try {
+      var app = window.matchMedia('(display-mode: standalone)').matches ||
+                window.matchMedia('(display-mode: fullscreen)').matches ||
+                (document.referrer || '').indexOf('android-app://') === 0 ||
+                sessionStorage.getItem('erb-in-app') === '1';
+      if (app) { sessionStorage.setItem('erb-in-app', '1'); document.documentElement.classList.add('in-app'); }
+    } catch (e) {}
+  })();
+</script>
   <link rel="stylesheet" href="style.css?v=12">
   <style>
     /* ===== 1. CLEAN MODERN FONTS & PERFORMANCE BASE ===== */
