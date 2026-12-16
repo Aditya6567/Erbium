@@ -9,13 +9,17 @@ import {
   getDocs, onSnapshot, arrayUnion, arrayRemove, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 const configMissing = !firebaseConfig || Object.values(firebaseConfig).some(v => !v || String(v).includes("PASTE"));
 let app = null, auth = null, db = null;
 if (!configMissing) {
   try {
     app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     auth = getAuth(app);
+    initializeAppCheck(app, {
+  provider: new ReCaptchaV3Provider("YAHAN_APNI_SITE_KEY_PASTE_KARO"),
+  isTokenAutoRefreshEnabled: true
+});
     try {
       db = initializeFirestore(app, {
         localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
