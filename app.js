@@ -48,7 +48,7 @@ const myEmoji = () => profile.avatarEmoji || "";
 const nameOf = (g, uid) => (g.memberNames && g.memberNames[uid]) || (me && uid === me.uid ? myName() : "Someone");
 const emojiOf = (g, uid) => (g.memberAvatars && g.memberAvatars[uid]) || (me && uid === me.uid ? myEmoji() : "");
 const adminsOf = g => g.admins || [g.createdBy];
-const isAdmin = (g, uid = me.uid) => adminsOf(g).includes(uid);
+const isAdmin = (g, uid = me?.uid) => adminsOf(g).includes(uid);
 const empty = (icon, title, text) => `<div class="empty"><div class="big">${icon}</div><b>${title}</b>${text}</div>`;
 
 const CATS = [
@@ -195,6 +195,7 @@ let expCat = "all";
 let expLimit = 40;
 let pendingReceiptData = "";
 let pendingQrData = "";
+let pendingJoinCode = (new URLSearchParams(location.search).get("join") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 
 /* Shared state bridge so index.html modules don't create duplicate Firestore listeners */
 function publishStore(reason = "sync") {
@@ -466,6 +467,7 @@ function renderAuth() {
       <p>Split trips, flat bills &amp; outings with friends in seconds.</p>
     </div>
     <div class="panel">
+      ${pendingJoinCode.length === 6 ? `<p class="note" style="margin:0 0 12px;font-weight:700;color:var(--gold,#5c8d6b);">Log in or sign up to join group <b>${esc(pendingJoinCode)}</b></p>` : ""}
       <div class="seg">
         <button class="${login ? "on" : ""}" data-act="authMode" data-mode="login">Log in</button>
         <button class="${login ? "" : "on"}" data-act="authMode" data-mode="signup">Sign up</button>
@@ -749,6 +751,7 @@ function balancesTab(g, bal) {
           <span class="amt">${money(s.paise)}</span>
           <div class="settle-acts">
             <button class="mini neutral" style="margin-top:6px;" data-act="openPayHub" data-to="${esc(s.to)}" data-paise="${s.paise}">💳 Pay / QR</button>
+            <button class="mini neutral" style="margin-top:6px;" data-act="remindWA" data-from="${esc(s.from)}" data-to="${esc(s.to)}" data-paise="${s.paise}">🔔 Remind</button>
             ${canSettle ? `<button class="settle-btn" data-act="settleUp" data-from="${esc(s.from)}" data-to="${esc(s.to)}" data-paise="${s.paise}">✓ Paid</button>` : ""}
           </div>
         </span>
@@ -834,6 +837,7 @@ function expenseItemsHtml(g) {
           <span class="amt">${money(e.paise)}</span>
           <div class="exp-row-acts">
             ${e.receiptUrl ? `<button class="mini neutral" data-act="viewReceipt" data-id="${esc(e.id)}">🧾 Receipt</button>` : ""}
+            <button class="mini neutral" data-act="repeatExp" data-id="${esc(e.id)}">↻ Repeat</button>
             ${canEdit ? `<button class="mini neutral" data-act="editExp" data-id="${esc(e.id)}">Edit</button>` : ""}
             ${canEdit ? `<button class="mini" data-act="delExp" data-id="${esc(e.id)}">Delete</button>` : ""}
           </div>
@@ -1011,12 +1015,12 @@ function openRename() {
   setTimeout(() => { const f = $("rn"); if (f) f.select(); }, 80);
 }
 
-function openJoin() {
+function openJoin(prefill = "") {
   openModal(`
     <h3>Join a group</h3><p class="help">Enter the 6-character code your friend shared.</p>
     <form id="joinForm">
       <label for="gc">Group code</label>
-      <input id="gc" name="code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7P2QX" required>
+      <input id="gc" name="code" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(prefill)}" placeholder="K7P2QX" required>
       <div class="err"></div>
       <div class="row-btns"><button type="button" class="btn ghost" data-act="closeModal">Cancel</button><button type="submit" class="btn primary">Join group</button></div>
     </form>`);
@@ -1246,18 +1250,18 @@ async function openUserProfile(uid) {
 function openAdd(editExp = null) {
   const g = currentGroup();
   if (!g) return;
-  const isEdit = !!editExp, splitMode = (editExp && editExp.splitType) || "equal";
+  const isEdit = !!(editExp && editExp.id), hasSrc = !!editExp, splitMode = (editExp && editExp.splitType) || "equal";
   const selCat = (editExp && editExp.category) || CATS[0][0], selPayer = (editExp && editExp.payer) || me.uid;
   const initAmt = editExp ? (editExp.paise / 100).toFixed(2).replace(/\.00$/, "") : "";
   pendingReceiptData = (editExp && editExp.receiptUrl) || "";
 
   const exactRows = g.members.map(u => {
-    const val = (isEdit && splitMode === "exact" && editExp.shares && editExp.shares[u]) ? (editExp.shares[u] / 100).toFixed(2) : "";
+    const val = (hasSrc && splitMode === "exact" && editExp.shares && editExp.shares[u]) ? (editExp.shares[u] / 100).toFixed(2) : "";
     return `<div class="split-row"><span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span><span class="split-inp"><span class="unit">₹</span><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${esc(val)}" data-uid="${esc(u)}"></span></div>`;
   }).join("");
 
   const pctRows = g.members.map(u => {
-    const val = (isEdit && splitMode === "percent" && editExp.shares && editExp.shares[u] && editExp.paise > 0) ? Number(((editExp.shares[u] / editExp.paise) * 100).toFixed(2)) : "";
+    const val = (hasSrc && splitMode === "percent" && editExp.shares && editExp.shares[u] && editExp.paise > 0) ? Number(((editExp.shares[u] / editExp.paise) * 100).toFixed(2)) : "";
     return `<div class="split-row"><span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span><span class="split-inp"><span class="split-sub" data-pct-amt="${esc(u)}">₹0.00</span><input type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0" value="${esc(val)}" data-uid="${esc(u)}"><span class="unit">%</span></span></div>`;
   }).join("");
 
@@ -1267,7 +1271,7 @@ function openAdd(editExp = null) {
       <input type="hidden" name="editId" value="${isEdit ? esc(editExp.id) : ""}">
       <input type="hidden" name="splitType" value="${esc(splitMode)}">
       <label for="ed">What was it for?</label>
-      <input id="ed" name="desc" maxlength="60" value="${isEdit ? esc(editExp.desc) : ""}" placeholder="Dinner, cab, Wi-Fi bill" required>
+      <input id="ed" name="desc" maxlength="60" value="${hasSrc ? esc(editExp.desc) : ""}" placeholder="Dinner, cab, Wi-Fi bill" required>
       <div class="exp-hero-box">
         <label for="ea">Total Amount (₹)</label>
         <input id="ea" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" value="${esc(initAmt)}" placeholder="0.00" required>
@@ -1294,7 +1298,7 @@ function openAdd(editExp = null) {
       <div id="split-equal" class="split-pane ${splitMode === "equal" ? "" : "hidden"}">
         <div class="splitlabel" style="margin-top:10px"><span class="lbl" style="margin:0">Split equally between</span><button type="button" class="link-btn" data-act="toggleAll">Clear all</button></div>
         <div class="split-card-grid">${g.members.map(u => {
-          const checked = !isEdit || (editExp.participants && editExp.participants.includes(u));
+          const checked = !hasSrc || (editExp.participants && editExp.participants.includes(u));
           return `<label class="split-member-card"><input type="checkbox" value="${esc(u)}" ${checked ? "checked" : ""}><span class="smc-inner">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span class="smc-meta"><b>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</b><small data-eq-share="${esc(u)}">₹0.00</small></span><span class="smc-check">✓</span></span></label>`;
         }).join("")}</div>
       </div>
@@ -1823,6 +1827,7 @@ document.addEventListener("click", async e => {
     case "removeQr": pendingQrData = ""; if ($("qrPreviewWrap")) $("qrPreviewWrap").innerHTML = `<small class="note" style="margin:0;">No QR uploaded yet.</small>`; break;
     case "viewReceipt": openReceiptModal(el.dataset.id); break;
     case "editExp": { const target = expenses.find(x => x.id === el.dataset.id); if (target) openAdd(target); break; }
+    case "repeatExp": { const orig = expenses.find(x => x.id === el.dataset.id); if (orig) openAdd({ ...orig, id: "", receiptUrl: "" }); break; }
     case "loadMoreExp": expLimit += 40; if (g && $("expListWrap")) $("expListWrap").innerHTML = expenseItemsHtml(g); break;
     case "exportPersonalCsv": {
       const list = personal.filter(p => p.date && p.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date));
@@ -1937,7 +1942,23 @@ document.addEventListener("click", async e => {
       break;
     }
     case "copyCode": try { await navigator.clipboard.writeText(g.id); toast("Code copied."); } catch { toast("Your code is " + g.id); } break;
-    case "shareWA": window.open("https://wa.me/?text=" + encodeURIComponent(`Join my group "${g.name}" on Erbium.\nGroup code: ${g.id}\n${location.origin}${location.pathname}`), "_blank"); break;
+    case "remindWA": {
+      if (!g) break;
+      const fromNm = nameOf(g, el.dataset.from);
+      const toUid = el.dataset.to;
+      const toNm = nameOf(g, toUid);
+      const amt = money(Number(el.dataset.paise || 0));
+      const rec = await fetchUserCached(toUid);
+      const upiLine = rec && rec.upiId ? `\nUPI ID: ${rec.upiId}` : "";
+      const txt = `Hey ${fromNm}! Friendly reminder from Erbium 😊\n${amt} is pending for "${g.name}" (to ${toNm}).${upiLine}\nOpen Erbium: ${location.origin}${location.pathname}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+      break;
+    }
+    case "shareWA": {
+      const joinLink = `${location.origin}${location.pathname}?join=${encodeURIComponent(g.id)}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(`Join my group "${g.name}" on Erbium!\nTap to join: ${joinLink}\nOr enter code: ${g.id}`), "_blank");
+      break;
+    }
   }
 });
 
@@ -1985,6 +2006,13 @@ if (configMissing || !auth || !db) {
 
       unsubGroups = onSnapshot(query(collection(db, "groups"), where("members", "array-contains", me.uid)), snap => {
         groups = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (pendingJoinCode && pendingJoinCode.length === 6) {
+          const codeToJoin = pendingJoinCode;
+          pendingJoinCode = "";
+          try { history.replaceState({}, "", location.pathname); } catch {}
+          if (groups.some(g => g.id === codeToJoin)) openGroup(codeToJoin);
+          else openJoin(codeToJoin);
+        }
         if (currentGroupId && !groups.some(g => g.id === currentGroupId)) closeGroup();
         else { publishStore("groups"); scheduleRender(); }
       }, err => { console.error(err); toast("Could not load groups.", "bad"); });
