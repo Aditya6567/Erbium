@@ -542,6 +542,17 @@
     }
   </style>
 </head>
+  
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then(reg => console.log("ERBIUM Service Worker registered"))
+        .catch(err => console.error("Service Worker error:", err));
+    });
+  }
+</script>
+
 <body>
   <div id="bg-layer" aria-hidden="true"></div>
   <div id="bg-tint" aria-hidden="true"></div>
