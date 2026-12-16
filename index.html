@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+ <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.gstatic.com https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com wss://*.firebaseio.com; base-uri 'self'; form-action 'self';"> 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f8f2">
@@ -2352,5 +2354,41 @@
   }
 </script>
 <!-- ===== END ERBIUM PRO RECEIPT STUDIO ===== -->
+ <!-- ===== RELIABILITY SHIELD (OFFLINE BANNER + SAFE ERROR GUARD) ===== -->
+<style>
+  #erb-net-bar {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 100070; display: none; align-items: center; gap: 10px;
+    padding: 10px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    background: #1f2937; color: #ffffff; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+  #erb-net-bar.is-show { display: inline-flex; }
+  #erb-net-bar.is-online { background: #10b981; }
+</style>
+<div id="erb-net-bar" role="status" aria-live="polite"></div>
+<script>
+  (() => {
+    const bar = document.getElementById("erb-net-bar");
+    const showNet = (msg, ok = false) => {
+      if (!bar) return;
+      bar.textContent = msg;
+      bar.className = ok ? "is-show is-online" : "is-show";
+      if (ok) setTimeout(() => { bar.className = ""; }, 2600);
+    };
+    window.addEventListener("offline", () => showNet("📡 You're offline — waiting to reconnect…", false));
+    window.addEventListener("online", () => showNet("✅ Back online — data synced!", true));
+    if (!navigator.onLine) showNet("📡 You're offline — check your connection", false);
+
+    window.addEventListener("unhandledrejection", e => {
+      console.warn("Handled async error:", e.reason);
+    });
+    window.addEventListener("error", e => {
+      if (e.message && /Failed to fetch dynamically imported module/i.test(e.message)) {
+        showNet("⚠️ New update detected — refreshing…", false);
+        setTimeout(() => location.reload(), 1200);
+      }
+    });
+  })();
+</script> 
 </body>
 </html>
