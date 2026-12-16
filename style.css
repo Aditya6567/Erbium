@@ -1683,3 +1683,5 @@ html.has-bg-photo .tabs { background: color-mix(in srgb, var(--card) 78%, transp
   color: var(--pos);
   font-weight: 700;
 }
+html.in-app #intro-screen, html.in-app #erb-install-btn { display: none !important; }
+/* ===== 3. STATIC LIGHTWEIGHT WALLPAPER LAYER ===== */
