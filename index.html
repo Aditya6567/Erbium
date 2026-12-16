@@ -1622,5 +1622,735 @@
       });
     }
   </script>
+  <!-- ===== ERBIUM PRO RECEIPT STUDIO (MULTI-SOURCE + BRANDED PDF DESIGN) ===== -->
+<style>
+  #rcpt-open-btn { display: none; }
+  #rcpt-open-btn.is-visible { display: inline-flex; }
+
+  #rcpt-modal {
+    position: fixed; inset: 0; z-index: 100022;
+    background: rgba(15, 23, 42, 0.56);
+    display: none; align-items: flex-end; justify-content: center; padding: 12px;
+  }
+  #rcpt-modal.is-open { display: flex; }
+  @media (min-width: 640px) { #rcpt-modal { align-items: center; padding: 18px; } }
+
+  .rcpt-card {
+    width: 100%; max-width: 480px; max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 22px; background: var(--card, #ffffff); color: var(--ink, #111827);
+    border: 1.5px solid var(--erb-frame-border, rgba(92, 141, 107, 0.35));
+    box-shadow: 0 22px 56px rgba(0, 0, 0, 0.28);
+  }
+  .rcpt-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px 12px; border-bottom: 1px solid color-mix(in srgb, var(--ink, #111827) 9%, transparent);
+    flex-shrink: 0;
+  }
+  .rcpt-head h2 { margin: 0; font-family: var(--font-display); font-size: 1.14rem; }
+  .rcpt-close {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--ink, #111827) 14%, transparent);
+    background: transparent; color: var(--muted, #64748b); font-weight: 700; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .rcpt-body { flex: 1; overflow-y: auto; padding: 14px 18px 18px; }
+  .rcpt-sec-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 0 0 8px;
+  }
+  .rcpt-lbl {
+    font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--muted, #64748b);
+  }
+  .rcpt-mini-acts { display: flex; gap: 8px; }
+  .rcpt-link {
+    border: 0; background: none; padding: 0; font-size: 0.75rem; font-weight: 700;
+    color: var(--gold, #5c8d6b); cursor: pointer;
+  }
+
+  .rcpt-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+  .rcpt-check-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 13px; cursor: pointer;
+    border: 1.5px solid color-mix(in srgb, var(--ink, #111827) 11%, transparent);
+    background: color-mix(in srgb, var(--paper, #f5f8f2) 60%, var(--card, #ffffff));
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .rcpt-check-row:has(input:checked) {
+    border-color: var(--gold, #5c8d6b);
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 13%, var(--card, #ffffff));
+  }
+  .rcpt-check-row input { width: 17px; height: 17px; margin: 0; accent-color: var(--gold, #5c8d6b); flex-shrink: 0; cursor: pointer; }
+  .rcpt-row-ico {
+    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+    background: color-mix(in srgb, var(--gold, #5c8d6b) 18%, var(--card, #ffffff));
+    display: grid; place-items: center; font-size: 0.95rem;
+  }
+  .rcpt-row-txt { flex: 1; min-width: 0; }
+  .rcpt-row-txt b { display: block; font-size: 0.87rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rcpt-row-txt small { display: block; font-size: 0.72rem; color: var(--muted, #64748b); }
+
+  .rcpt-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .rcpt-field label { display: block; font-size: 0.71rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted, #64748b); margin-bottom: 5px; }
+  .rcpt-field select {
+    width: 100%; height: 40px; padding: 0 10px; border-radius: 11px;
+    background: var(--card, #ffffff); color: var(--ink, #111827); font-size: 0.84rem; font-weight: 600;
+  }
+
+  .rcpt-toggles {
+    display: flex; flex-direction: column; gap: 8px; padding: 12px;
+    border-radius: 14px; margin-bottom: 14px;
+    border: 1px solid color-mix(in srgb, var(--ink, #111827) 10%, transparent);
+    background: color-mix(in srgb, var(--paper, #f5f8f2) 55%, var(--card, #ffffff));
+  }
+  .rcpt-toggle {
+    display: flex; align-items: center; gap: 9px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .rcpt-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold, #5c8d6b); }
+
+  .rcpt-foot {
+    padding: 12px 18px max(14px, env(safe-area-inset-bottom));
+    border-top: 1px solid color-mix(in srgb, var(--ink, #111827) 9%, transparent);
+    display: flex; gap: 8px; flex-shrink: 0;
+  }
+</style>
+
+<!-- Receipt Studio Modal -->
+<div id="rcpt-modal" role="dialog" aria-modal="true" aria-label="Receipt Studio">
+  <div class="rcpt-card">
+    <div class="rcpt-head">
+      <h2>🧾 Receipt Studio</h2>
+      <button type="button" class="rcpt-close" id="rcpt-close" aria-label="Close">✕</button>
+    </div>
+
+    <div class="rcpt-body">
+      <div class="rcpt-sec-head">
+        <span class="rcpt-lbl">Select What to Include</span>
+        <div class="rcpt-mini-acts">
+          <button type="button" class="rcpt-link" id="rcpt-sel-all">Select all</button>
+          <button type="button" class="rcpt-link" id="rcpt-sel-none" style="color:var(--muted,#64748b);">Clear</button>
+        </div>
+      </div>
+
+      <div class="rcpt-list" id="rcpt-sources-list">
+        <label class="rcpt-check-row">
+          <input type="checkbox" id="rcpt-personal-chk" checked>
+          <span class="rcpt-row-ico">👛</span>
+          <span class="rcpt-row-txt">
+            <b>Personal Expenses</b>
+            <small>Your private personal spending entries</small>
+          </span>
+        </label>
+        <div id="rcpt-groups-wrap" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+
+      <div class="rcpt-grid2">
+        <div class="rcpt-field">
+          <label for="rcpt-range">Date Range</label>
+          <select id="rcpt-range">
+            <option value="month">This Month</option>
+            <option value="30d">Last 30 Days</option>
+            <option value="all">All Time</option>
+          </select>
+        </div>
+        <div class="rcpt-field">
+          <label for="rcpt-style">Receipt Theme</label>
+          <select id="rcpt-style">
+            <option value="emerald">Emerald Pro</option>
+            <option value="midnight">Midnight Executive</option>
+            <option value="classic">Minimal Ink (B&amp;W)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rcpt-toggles">
+        <label class="rcpt-toggle"><input type="checkbox" id="rcpt-opt-cats" checked><span>Include Category Breakdown Chart</span></label>
+        <label class="rcpt-toggle"><input type="checkbox" id="rcpt-opt-settle" checked><span>Include Group Settlement Summary</span></label>
+        <label class="rcpt-toggle"><input type="checkbox" id="rcpt-opt-settled"><span>Show Settled / Paid entries in table</span></label>
+      </div>
+    </div>
+
+    <div class="rcpt-foot">
+      <button type="button" class="btn ghost" id="rcpt-cancel" style="flex:0 0 auto;width:auto;padding:0 16px;">Cancel</button>
+      <button type="button" class="btn primary" id="rcpt-generate-btn" style="flex:1;">Generate Pro Receipt 🧾</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore, doc, getDoc, getDocs, collection, query, where
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { firebaseConfig } from "./firebase-config.js";
+
+  const configMissing = !firebaseConfig || Object.values(firebaseConfig).some(v => !v || String(v).includes("PASTE"));
+  let auth = null, db = null;
+  if (!configMissing) {
+    try {
+      const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    } catch (err) { console.error("Receipt Studio Firebase init error:", err); }
+  }
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtINR = p => "₹" + (Math.abs(Number(p) || 0) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const showToast = (msg, bad = false) => {
+    const t = $("toast"); if (!t) return;
+    t.textContent = msg; t.className = bad ? "show bad" : "show";
+    clearTimeout(t._rcptT); t._rcptT = setTimeout(() => { t.className = ""; }, 2600);
+  };
+
+  const CATS = {
+    food: ["🍽️", "Food", "#f59e0b"],
+    groceries: ["🛒", "Groceries", "#14b8a6"],
+    travel: ["🚌", "Travel", "#3b82f6"],
+    fuel: ["⛽", "Fuel", "#f97316"],
+    rent: ["🏠", "Rent/Stay", "#6366f1"],
+    bills: ["💡", "Bills/Wi-Fi", "#334155"],
+    shopping: ["🛍️", "Shopping", "#8b5cf6"],
+    work: ["💼", "Work/Office", "#2563eb"],
+    study: ["📚", "Study/Books", "#0ea5e9"],
+    fun: ["🎬", "Fun/Outing", "#ef4444"],
+    health: ["💊", "Health", "#10b981"],
+    subs: ["📱", "Recharge", "#a855f7"],
+    gifts: ["🎁", "Gifts/Events", "#ec4899"],
+    settlement: ["💸", "Settlement", "#10b981"],
+    other: ["📦", "Other", "#64748b"]
+  };
+  const catInfo = k => CATS[k] || CATS.other;
+
+  /* Add Receipt Studio shortcut button into Top Dock */
+  const dock = $("switcher-dock");
+  const rcptBtn = document.createElement("button");
+  rcptBtn.type = "button";
+  rcptBtn.id = "rcpt-open-btn";
+  rcptBtn.className = "picker-btn icon-only";
+  rcptBtn.title = "Receipt Studio (Print / Save PDF)";
+  rcptBtn.setAttribute("aria-label", "Open Receipt Studio");
+  rcptBtn.innerHTML = `<span aria-hidden="true">🧾</span>`;
+  if (dock) {
+    const gset = $("gset-open-btn");
+    if (gset && gset.nextSibling) dock.insertBefore(rcptBtn, gset.nextSibling);
+    else dock.prepend(rcptBtn);
+  }
+
+  const rcptModal = $("rcpt-modal");
+  const groupsWrap = $("rcpt-groups-wrap");
+  const personalChk = $("rcpt-personal-chk");
+  const genBtn = $("rcpt-generate-btn");
+
+  let activeUser = null;
+  let cachedGroups = [];
+
+  function calcBalances(g, exps) {
+    const bal = {};
+    (g.members || []).forEach(u => { bal[u] = 0; });
+    for (const e of exps) {
+      bal[e.payer] = (bal[e.payer] || 0) + (e.paise || 0);
+      if (e.shares && Object.keys(e.shares).length) {
+        for (const [p, amt] of Object.entries(e.shares)) bal[p] = (bal[p] || 0) - amt;
+      } else if (Array.isArray(e.participants) && e.participants.length) {
+        const ppl = [...e.participants].sort();
+        const sh = Math.floor(e.paise / ppl.length);
+        let rem = e.paise - sh * ppl.length;
+        for (const p of ppl) bal[p] = (bal[p] || 0) - sh - (rem-- > 0 ? 1 : 0);
+      }
+    }
+    return bal;
+  }
+
+  function calcSettlements(bal) {
+    const cred = [], debt = [];
+    for (const [u, v] of Object.entries(bal)) {
+      if (v > 0) cred.push({ u, v });
+      else if (v < 0) debt.push({ u, v: -v });
+    }
+    const ord = (a, b) => b.v - a.v || a.u.localeCompare(b.u);
+    cred.sort(ord); debt.sort(ord);
+    const out = [];
+    let i = 0, j = 0;
+    while (i < debt.length && j < cred.length) {
+      const pay = Math.min(debt[i].v, cred[j].v);
+      out.push({ from: debt[i].u, to: cred[j].u, paise: pay });
+      debt[i].v -= pay; cred[j].v -= pay;
+      if (debt[i].v === 0) i++;
+      if (cred[j].v === 0) j++;
+    }
+    return out;
+  }
+
+  async function openReceiptStudio(preset = { personal: true, groupName: null, allGroups: false }) {
+    if (!activeUser || !db) return showToast("Please log in first", true);
+    rcptModal.classList.add("is-open");
+    personalChk.checked = !!preset.personal;
+    groupsWrap.innerHTML = `<div style="font-size:0.8rem;color:var(--muted,#64748b);padding:6px 4px;">Loading your groups…</div>`;
+
+    try {
+      const gSnap = await getDocs(query(collection(db, "groups"), where("members", "array-contains", activeUser.uid)));
+      cachedGroups = gSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (!cachedGroups.length) {
+        groupsWrap.innerHTML = `<div style="font-size:0.78rem;color:var(--muted,#64748b);padding:4px;">No groups yet — you can still generate a Personal receipt.</div>`;
+        return;
+      }
+
+      groupsWrap.innerHTML = cachedGroups.map(g => {
+        const checked = preset.allGroups || (preset.groupName && g.name === preset.groupName);
+        const cnt = (g.members || []).length;
+        return `
+          <label class="rcpt-check-row">
+            <input type="checkbox" data-rcpt-gid="${esc(g.id)}" ${checked ? "checked" : ""}>
+            <span class="rcpt-row-ico">👥</span>
+            <span class="rcpt-row-txt">
+              <b>${esc(g.name || "Untitled Group")}</b>
+              <small>${cnt} ${cnt === 1 ? "member" : "members"} · Code: ${esc(g.id)}</small>
+            </span>
+          </label>`;
+      }).join("");
+    } catch (err) {
+      console.error(err);
+      groupsWrap.innerHTML = `<div style="font-size:0.78rem;color:var(--neg,#e05263);padding:4px;">Could not load groups.</div>`;
+    }
+  }
+
+  function buildReceiptHtml({ userLabel, userHandle, userUid, rangeLabel, styleMode, sections, catTotals, grandTotal, totalCount, includeCats, includeSettle }) {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    const timeStr = now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+    const stmtId = `ERB-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const palette = styleMode === "midnight"
+      ? { heroBg: "linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%)", accent: "#6366f1", soft: "#eef2ff", ink: "#0f172a", tagBg: "rgba(255,255,255,0.14)", heroText: "#ffffff" }
+      : styleMode === "classic"
+        ? { heroBg: "#111827", accent: "#111827", soft: "#f3f4f6", ink: "#111827", tagBg: "rgba(255,255,255,0.15)", heroText: "#ffffff" }
+        : { heroBg: "linear-gradient(135deg, #1b3a2b 0%, #2d5a42 52%, #477a5d 100%)", accent: "#2d6a4f", soft: "#ecfdf5", ink: "#132a1e", tagBg: "rgba(255,255,255,0.16)", heroText: "#ffffff" };
+
+    const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+    const topCat = catEntries[0] ? `${catInfo(catEntries[0][0])[0]} ${catInfo(catEntries[0][0])[1]}` : "—";
+    const topCatPct = catEntries[0] && grandTotal > 0 ? Math.round((catEntries[0][1] / grandTotal) * 100) + "%" : "0%";
+
+    const catBarsHtml = includeCats && catEntries.length ? `
+      <section class="block">
+        <div class="block-head"><h3>Category Breakdown</h3><span>${catEntries.length} categories</span></div>
+        <div class="cat-grid">
+          ${catEntries.map(([k, val]) => {
+            const [ico, lbl, col] = catInfo(k);
+            const pct = grandTotal > 0 ? Math.max(2, Math.round((val / grandTotal) * 100)) : 0;
+            const barCol = styleMode === "classic" ? "#374151" : col;
+            return `
+              <div class="cat-item">
+                <div class="cat-top"><span>${ico} <b>${esc(lbl)}</b></span><span class="mono">${fmtINR(val)} <em>(${pct}%)</em></span></div>
+                <div class="cat-track"><span class="cat-fill" style="width:${pct}%;background:${barCol};"></span></div>
+              </div>`;
+          }).join("")}
+        </div>
+      </section>` : "";
+
+    const sectionsHtml = sections.map(sec => `
+      <section class="block">
+        <div class="sec-head">
+          <div>
+            <h3>${sec.icon} ${esc(sec.title)}</h3>
+            <small>${esc(sec.meta)}</small>
+          </div>
+          <div class="sec-total mono">${fmtINR(sec.total)}</div>
+        </div>
+        ${sec.rows.length ? `
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">Date</th>
+                <th style="width:36%;">Description</th>
+                <th style="width:19%;">Category</th>
+                <th style="width:15%;">Paid By</th>
+                <th class="num" style="width:15%;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sec.rows.map(r => {
+                const [ico, lbl] = catInfo(r.cat);
+                return `
+                  <tr class="${r.isSettlement ? "is-settle" : ""}">
+                    <td class="muted">${esc(r.date)}</td>
+                    <td><b>${esc(r.desc)}</b>${r.sub ? `<div class="row-sub">${esc(r.sub)}</div>` : ""}</td>
+                    <td><span class="cat-pill">${ico} ${esc(lbl)}</span></td>
+                    <td>${esc(r.payer)}</td>
+                    <td class="num mono">${fmtINR(r.paise)}</td>
+                  </tr>`;
+              }).join("")}
+            </tbody>
+          </table>` : `<div class="empty-sec">No matching entries in this period.</div>`}
+        ${includeSettle && sec.settlements !== undefined ? `
+          <div class="settle-box">
+            <div class="settle-title">⚖️ Settlement Summary · ${esc(sec.title)}</div>
+            ${sec.settlements.length
+              ? `<div class="settle-list">${sec.settlements.map(s => `<div class="settle-row"><span><b>${esc(s.from)}</b> pays <b>${esc(s.to)}</b></span><span class="mono settle-amt">${fmtINR(s.paise)}</span></div>`).join("")}</div>`
+              : `<div class="settled-ok">✅ All settled up! Nobody owes anyone in this group.</div>`}
+          </div>` : ""}
+      </section>`).join("");
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Erbium Statement · ${stmtId}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { margin: 0; background: #eef2f6; color: ${palette.ink}; font-family: "DM Sans", -apple-system, sans-serif; padding: 20px 14px 44px; }
+    .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+    .toolbar { max-width: 800px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #ffffff; padding: 10px 14px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(15,23,42,0.06); }
+    .toolbar b { font-family: "Sora", sans-serif; font-size: 0.9rem; }
+    .tb-acts { display: flex; gap: 8px; }
+    .tb-btn { border: 0; border-radius: 10px; padding: 9px 15px; font-family: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .tb-btn.pri { background: ${palette.accent}; color: #fff; }
+    .tb-btn.sec { background: #f1f5f9; color: #334155; }
+
+    .paper { max-width: 800px; margin: 0 auto; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12); border: 1px solid #e2e8f0; }
+
+    .hero { background: ${palette.heroBg}; color: ${palette.heroText}; padding: 26px 28px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .brand-lock { display: flex; align-items: center; gap: 14px; }
+    .brand-mark { width: 54px; height: 54px; flex-shrink: 0; }
+    .brand-lock h1 { margin: 0; font-family: "Sora", sans-serif; font-size: 1.55rem; letter-spacing: -0.03em; line-height: 1.05; }
+    .brand-lock p { margin: 4px 0 0; font-size: 0.8rem; opacity: 0.82; }
+    .hero-meta { text-align: right; }
+    .stmt-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: ${palette.tagBg}; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+    .hero-meta .id { font-size: 0.94rem; font-weight: 700; }
+    .hero-meta small { display: block; font-size: 0.76rem; opacity: 0.82; margin-top: 2px; }
+
+    .info-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 28px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 0.82rem; }
+    .info-strip b { color: ${palette.ink}; }
+    .scope-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .scope-tag { padding: 4px 10px; border-radius: 999px; background: ${palette.soft}; color: ${palette.accent}; font-size: 0.74rem; font-weight: 700; border: 1px solid rgba(0,0,0,0.06); }
+
+    .content { padding: 22px 28px 26px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+    .kpi { padding: 14px 16px; border-radius: 14px; border: 1px solid #e2e8f0; background: #ffffff; }
+    .kpi.main { background: ${palette.soft}; border-color: ${palette.accent}44; }
+    .kpi small { display: block; font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 4px; }
+    .kpi strong { display: block; font-size: 1.38rem; color: ${palette.ink}; line-height: 1.15; }
+    .kpi.main strong { color: ${palette.accent}; }
+    .kpi span { display: block; font-size: 0.74rem; color: #64748b; margin-top: 3px; }
+
+    .block { margin-bottom: 22px; page-break-inside: avoid; }
+    .block-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .block-head h3, .sec-head h3 { margin: 0; font-family: "Sora", sans-serif; font-size: 1rem; letter-spacing: -0.02em; }
+    .block-head span { font-size: 0.76rem; color: #64748b; font-weight: 600; }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 18px; padding: 14px 16px; border-radius: 14px; border: 1px solid #e2e8f0; background: #fcfcfd; }
+    .cat-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; margin-bottom: 5px; }
+    .cat-top em { font-style: normal; color: #64748b; font-size: 0.74rem; }
+    .cat-track { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .cat-fill { display: block; height: 100%; border-radius: 999px; }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px 12px 0 0; background: #f8fafc; border: 1px solid #e2e8f0; border-bottom: 0; }
+    .sec-head small { display: block; font-size: 0.75rem; color: #64748b; margin-top: 1px; }
+    .sec-total { font-size: 1.04rem; font-weight: 700; color: ${palette.accent}; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; border: 1px solid #e2e8f0; }
+    th { text-align: left; padding: 9px 10px; font-size: 0.69rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; background: #ffffff; border-bottom: 1.5px solid #e2e8f0; }
+    td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    tr.is-settle td { background: #f0fdf4; }
+    th.num, td.num { text-align: right; font-weight: 700; white-space: nowrap; }
+    .muted { color: #64748b; white-space: nowrap; }
+    .row-sub { font-size: 0.72rem; color: #64748b; margin-top: 2px; }
+    .cat-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
+    .empty-sec { padding: 16px; border: 1px solid #e2e8f0; text-align: center; font-size: 0.82rem; color: #64748b; }
+
+    .settle-box { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: ${palette.soft}; border: 1px dashed ${palette.accent}66; }
+    .settle-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: ${palette.accent}; margin-bottom: 7px; }
+    .settle-list { display: flex; flex-direction: column; gap: 5px; }
+    .settle-row { display: flex; justify-content: space-between; font-size: 0.84rem; }
+    .settle-amt { font-weight: 700; color: ${palette.accent}; }
+    .settled-ok { font-size: 0.83rem; font-weight: 600; color: #15803d; }
+
+    .tear-foot { border-top: 2px dashed #cbd5e1; padding: 16px 28px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #f8fafc; font-size: 0.76rem; color: #64748b; }
+    .verified-stamp { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; border: 1.5px solid ${palette.accent}; color: ${palette.accent}; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; }
+
+    @media (max-width: 600px) {
+      .hero, .info-strip, .content, .tear-foot { padding-left: 16px; padding-right: 16px; }
+      .hero-meta { text-align: left; }
+      .kpi-grid, .cat-grid { grid-template-columns: 1fr; }
+      table { font-size: 0.76rem; }
+      th, td { padding: 7px 6px; }
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .no-print { display: none !important; }
+      .paper { box-shadow: none; border: 0; border-radius: 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <b>🧾 Erbium Statement Ready</b>
+    <div class="tb-acts">
+      <button type="button" class="tb-btn sec" onclick="window.close()">Close</button>
+      <button type="button" class="tb-btn pri" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+
+  <article class="paper">
+    <header class="hero">
+      <div class="brand-lock">
+        <svg class="brand-mark" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="104" height="104" rx="28" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+          <text x="24" y="34" fill="#ffffff" opacity="0.85" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">68</text>
+          <text x="96" y="34" text-anchor="end" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="15" font-weight="800">₹</text>
+          <text x="60" y="72" text-anchor="middle" fill="#ffffff" font-family="Sora, sans-serif" font-size="40" font-weight="800">Er</text>
+          <path d="M48 86 Q60 94 72 86" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        </svg>
+        <div>
+          <h1>Erbium</h1>
+          <p>Smart Expense &amp; Bill Splitting Statement</p>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="stmt-pill">Official Receipt</div>
+        <div class="id mono">#${stmtId}</div>
+        <small>${esc(rangeLabel)} · ${dateStr}, ${timeStr}</small>
+      </div>
+    </header>
+
+    <div class="info-strip">
+      <div>Prepared for <b>${esc(userLabel)}</b> <span style="color:#64748b;">(@${esc(userHandle)}${userUid ? ` · ${esc(userUid)}` : ""})</span></div>
+      <div class="scope-tags">${sections.map(s => `<span class="scope-tag">${s.icon} ${esc(s.title)}</span>`).join("")}</div>
+    </div>
+
+    <div class="content">
+      <div class="kpi-grid">
+        <div class="kpi main">
+          <small>Total Spend Included</small>
+          <strong class="mono">${fmtINR(grandTotal)}</strong>
+          <span>Across ${sections.length} selected ${sections.length === 1 ? "source" : "sources"}</span>
+        </div>
+        <div class="kpi">
+          <small>Total Entries</small>
+          <strong class="mono">${totalCount}</strong>
+          <span>Period: ${esc(rangeLabel)}</span>
+        </div>
+        <div class="kpi">
+          <small>Top Category</small>
+          <strong>${topCat}</strong>
+          <span>${topCatPct} of total spend</span>
+        </div>
+      </div>
+
+      ${catBarsHtml}
+      ${sectionsHtml}
+    </div>
+
+    <footer class="tear-foot">
+      <span class="verified-stamp">✓ Verified Erbium Statement</span>
+      <div>Generated via <b>Erbium</b> · Built by Aditya &amp; Priyanshu</div>
+    </footer>
+  </article>
+</body>
+</html>`;
+  }
+
+  genBtn?.addEventListener("click", async () => {
+    if (!activeUser || !db) return;
+    const wantPersonal = personalChk.checked;
+    const pickedGids = [...groupsWrap.querySelectorAll("input[data-rcpt-gid]:checked")].map(c => c.dataset.rcptGid);
+
+    if (!wantPersonal && !pickedGids.length) {
+      return showToast("Kam se kam Personal ya koi ek Group select karein!", true);
+    }
+
+    const range = $("rcpt-range").value;
+    const styleMode = $("rcpt-style").value;
+    const includeCats = $("rcpt-opt-cats").checked;
+    const includeSettle = $("rcpt-opt-settle").checked;
+    const includeSettledRows = $("rcpt-opt-settled").checked;
+
+    const now = new Date();
+    const curMonth = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 7);
+    const cutoff30 = Date.now() - 30 * 86400000;
+    const rangeLabel = range === "month"
+      ? now.toLocaleDateString("en-IN", { month: "long", year: "numeric" })
+      : range === "30d" ? "Last 30 Days" : "All Time";
+
+    const matchesDate = (dateStr, createdAtMs) => {
+      if (range === "all") return true;
+      if (range === "month") {
+        if (dateStr) return String(dateStr).startsWith(curMonth);
+        const d = new Date(createdAtMs || 0);
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        return ym === curMonth;
+      }
+      const ms = dateStr ? new Date(dateStr + "T00:00:00").getTime() : (createdAtMs || 0);
+      return ms >= cutoff30;
+    };
+
+    genBtn.disabled = true;
+    genBtn.textContent = "Building Receipt…";
+
+    try {
+      const uSnap = await getDoc(doc(db, "users", activeUser.uid));
+      const uData = uSnap.exists() ? uSnap.data() : {};
+      const handle = uData.username || (activeUser.email ? activeUser.email.split("@")[0] : "user");
+      const userLabel = uData.displayName || handle;
+      const userUid = uData.publicUid || "";
+
+      const sections = [];
+      const catTotals = {};
+      let grandTotal = 0;
+      let totalCount = 0;
+
+      /* 1. Personal Expenses */
+      if (wantPersonal) {
+        const pSnap = await getDocs(collection(db, "users", activeUser.uid, "personal"));
+        const pList = pSnap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(p => matchesDate(p.date, p.createdAt))
+          .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.createdAt || 0) - (a.createdAt || 0));
+
+        const pTotal = pList.reduce((s, p) => s + (p.paise || 0), 0);
+        grandTotal += pTotal;
+        totalCount += pList.length;
+        pList.forEach(p => { const k = p.category || "other"; catTotals[k] = (catTotals[k] || 0) + (p.paise || 0); });
+
+        sections.push({
+          icon: "👛",
+          title: "Personal Expenses",
+          meta: `${pList.length} ${pList.length === 1 ? "entry" : "entries"} · Private spending`,
+          total: pTotal,
+          rows: pList.map(p => ({
+            date: p.date ? new Date(p.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—",
+            desc: p.desc || "Personal Expense",
+            cat: p.category || "other",
+            payer: userLabel,
+            paise: p.paise || 0,
+            isSettlement: false
+          }))
+        });
+      }
+
+      /* 2. Selected Groups */
+      for (const gid of pickedGids) {
+        const g = cachedGroups.find(x => x.id === gid);
+        if (!g) continue;
+        const eSnap = await getDocs(collection(db, "groups", gid, "expenses"));
+        const allGroupExps = eSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        const nameOf = uid => (g.memberNames && g.memberNames[uid]) || (uid === activeUser.uid ? userLabel : "Member");
+        const filtered = allGroupExps.filter(ex => {
+          const isSet = !!ex.isSettlement || ex.category === "settlement";
+          if (isSet && !includeSettledRows) return false;
+          return matchesDate(null, ex.createdAt);
+        });
+
+        const realFiltered = filtered.filter(ex => !ex.isSettlement && ex.category !== "settlement");
+        const gTotal = realFiltered.reduce((s, ex) => s + (ex.paise || 0), 0);
+        grandTotal += gTotal;
+        totalCount += filtered.length;
+        realFiltered.forEach(ex => { const k = ex.category || "other"; catTotals[k] = (catTotals[k] || 0) + (ex.paise || 0); });
+
+        const settlements = includeSettle
+          ? calcSettlements(calcBalances(g, allGroupExps)).map(s => ({ from: nameOf(s.from), to: nameOf(s.to), paise: s.paise }))
+          : undefined;
+
+        sections.push({
+          icon: "👥",
+          title: g.name || "Untitled Group",
+          meta: `Code: ${g.id} · ${(g.members || []).length} members · ${filtered.length} ${filtered.length === 1 ? "entry" : "entries"}`,
+          total: gTotal,
+          settlements,
+          rows: filtered.map(ex => {
+            const isSet = !!ex.isSettlement || ex.category === "settlement";
+            const n = Array.isArray(ex.participants) ? ex.participants.length : 1;
+            const splitTxt = isSet ? "Settlement payment" : (ex.splitType === "percent" ? `Split by % (${n})` : ex.splitType === "exact" ? `Custom split (${n})` : `Split ${n} ways`);
+            return {
+              date: new Date(ex.createdAt || Date.now()).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+              desc: ex.desc || "Group Expense",
+              sub: splitTxt,
+              cat: isSet ? "settlement" : (ex.category || "other"),
+              payer: nameOf(ex.payer || ex.createdBy),
+              paise: ex.paise || 0,
+              isSettlement: isSet
+            };
+          })
+        });
+      }
+
+      const html = buildReceiptHtml({ userLabel, userHandle: handle, userUid, rangeLabel, styleMode, sections, catTotals, grandTotal, totalCount, includeCats, includeSettle });
+
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        rcptModal.classList.remove("is-open");
+      } else {
+        /* Fallback if pop-ups are blocked: download HTML receipt cleanly */
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `erbium-receipt-${curMonth}.html`;
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Receipt downloaded! Open it to Print / Save PDF 🧾");
+        rcptModal.classList.remove("is-open");
+      }
+    } catch (err) {
+      console.error("Receipt build error:", err);
+      showToast("Receipt generate nahi ho payi, dobara try karein", true);
+    } finally {
+      genBtn.disabled = false;
+      genBtn.textContent = "Generate Pro Receipt 🧾";
+    }
+  });
+
+  /* Intercept existing Personal & Group Print buttons so they launch Receipt Studio! */
+  document.addEventListener("click", e => {
+    const el = e.target?.closest?.('[data-act="printPersonalReceipt"], [data-act="printGroupReceipt"]');
+    if (!el) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (el.dataset.act === "printPersonalReceipt") {
+      openReceiptStudio({ personal: true, groupName: null, allGroups: false });
+    } else {
+      const curGroupTitle = document.querySelector("#app header.top .title b")?.textContent?.trim() || null;
+      openReceiptStudio({ personal: false, groupName: curGroupTitle, allGroups: false });
+    }
+  }, true);
+
+  rcptBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    openReceiptStudio({ personal: true, groupName: null, allGroups: true });
+  });
+
+  $("rcpt-close")?.addEventListener("click", () => rcptModal.classList.remove("is-open"));
+  $("rcpt-cancel")?.addEventListener("click", () => rcptModal.classList.remove("is-open"));
+  rcptModal?.addEventListener("click", e => { if (e.target === rcptModal) rcptModal.classList.remove("is-open"); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && rcptModal?.classList.contains("is-open")) rcptModal.classList.remove("is-open"); });
+
+  $("rcpt-sel-all")?.addEventListener("click", () => {
+    personalChk.checked = true;
+    groupsWrap.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = true; });
+  });
+  $("rcpt-sel-none")?.addEventListener("click", () => {
+    personalChk.checked = false;
+    groupsWrap.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = false; });
+  });
+
+  if (auth) {
+    onAuthStateChanged(auth, user => {
+      activeUser = user || null;
+      rcptBtn.classList.toggle("is-visible", !!user);
+      if (!user) rcptModal.classList.remove("is-open");
+    });
+  }
+</script>
+<!-- ===== END ERBIUM PRO RECEIPT STUDIO ===== -->
 </body>
 </html>
