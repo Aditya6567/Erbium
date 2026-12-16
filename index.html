@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
- <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.gstatic.com https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com wss://*.firebaseio.com; base-uri 'self'; form-action 'self';"> 
   <meta charset="UTF-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.gstatic.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com wss://*.firebaseio.com; worker-src 'self'; base-uri 'self'; form-action 'self';">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f8f2">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -59,7 +59,7 @@
     h1, h2, h3, h4,
     #app .title b, #app .brand h1, #app .who b, #app .section, #app .sub,
     .intro-title, .wt-title, .ob-title, .act-title, .gset-title, .calc-head-title,
-    .switcher-dock::before {
+    .rcpt-head h2, .erb-legal-head h3, .switcher-dock::before {
       font-family: var(--font-display) !important;
       font-weight: 700;
       letter-spacing: -0.025em;
@@ -72,7 +72,7 @@
       letter-spacing: -0.02em;
     }
 
-    /* Disable heavy inherited animations/spotlights from style.css for crisp FPS */
+    /* Disable heavy inherited spotlight overlays from style.css for 60fps */
     .ticket::before, .invite::before, .actions .panel::before { display: none !important; }
     #toast { z-index: 100060 !important; }
 
@@ -81,10 +81,9 @@
       position: fixed; inset: 0; z-index: 100050;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 28px 24px max(28px, env(safe-area-inset-bottom));
-      background: var(--paper, #f5f8f2);
-      color: var(--ink, #1f2e24);
+      background: var(--paper, #f5f8f2); color: var(--ink, #1f2e24);
       text-align: center; cursor: pointer; user-select: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.28s ease;
     }
     #intro-screen.is-leaving { opacity: 0; pointer-events: none; }
     #intro-screen.is-gone { display: none; }
@@ -98,7 +97,7 @@
     .intro-note strong { color: var(--ink, #1f2e24); }
     @keyframes introProg { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-    /* ===== 3. STATIC LIGHTWEIGHT WALLPAPER LAYER (ZERO GPU THRASH) ===== */
+    /* ===== 3. STATIC LIGHTWEIGHT WALLPAPER LAYER ===== */
     #bg-layer { position: fixed; inset: 0; z-index: -2; background-size: cover; background-position: center; background-repeat: no-repeat; pointer-events: none; }
     #bg-tint { position: fixed; inset: 0; z-index: -1; background-color: var(--paper, #f5f8f2); opacity: 0; pointer-events: none; }
 
@@ -123,7 +122,7 @@
     html[data-ui-style="crisp"] #app, html[data-ui-style="crisp"] #app .panel, html[data-ui-style="crisp"] #app .list, html[data-ui-style="crisp"] #app .invite, html[data-ui-style="crisp"] #app .tabs { border-radius: 14px !important; }
     html[data-ui-style="crisp"] #app .ticket { border-radius: 14px 14px 0 0 !important; }
 
-    /* ===== 4. CRISP FRAMED FINTECH SHELL (NO NESTED BLUR) ===== */
+    /* ===== 4. CRISP FRAMED FINTECH SHELL ===== */
     #erb-perm-banner {
       display: none; align-items: center; justify-content: space-between; gap: 10px;
       width: min(100% - 20px, 920px); margin: 72px auto 0; padding: 11px 14px; border-radius: 14px;
@@ -141,7 +140,7 @@
 
     #app {
       width: min(100% - 20px, 920px) !important; max-width: 920px !important;
-      margin: 72px auto 28px !important; padding: 18px 16px 24px !important;
+      margin: 72px auto 18px !important; padding: 18px 16px 24px !important;
       border-radius: 22px !important; border: 1.5px solid var(--erb-frame-border) !important;
       background: color-mix(in srgb, var(--card, #ffffff) 94%, var(--paper, #f5f8f2)) !important;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08) !important;
@@ -160,13 +159,19 @@
     #app .tabs { border-radius: 14px !important; padding: 4px !important; gap: 4px !important; background: color-mix(in srgb, var(--paper, #f5f8f2) 82%, var(--card, #ffffff)) !important; }
     #app .tabs button { border-radius: 10px !important; font-weight: 600 !important; font-size: 0.86rem !important; padding: 9px 8px !important; min-height: 38px; }
 
-    #app .btn, #modal .btn, .sheet .btn { border-radius: 13px !important; min-height: 44px; font-weight: 700 !important; font-size: 0.9rem !important; border: 1.5px solid var(--erb-card-border) !important; transition: opacity 0.14s ease, border-color 0.14s ease !important; }
-    #app .btn.primary, #modal .btn.primary, .sheet .btn.primary { border-color: color-mix(in srgb, var(--gold, #5c8d6b) 65%, #ffffff) !important; box-shadow: 0 4px 12px color-mix(in srgb, var(--gold, #5c8d6b) 24%, transparent) !important; }
+    #app .btn, #modal .btn, .sheet .btn, .rcpt-foot .btn, .wt-card .btn, .ob-actions .btn, .calc-footer .btn {
+      border-radius: 13px !important; min-height: 44px; font-weight: 700 !important; font-size: 0.9rem !important;
+      border: 1.5px solid var(--erb-card-border) !important; transition: opacity 0.14s ease, border-color 0.14s ease !important;
+    }
+    #app .btn.primary, #modal .btn.primary, .sheet .btn.primary, .rcpt-foot .btn.primary, .wt-card .btn.primary, .ob-actions .btn.primary, .calc-footer .btn.primary {
+      border-color: color-mix(in srgb, var(--gold, #5c8d6b) 65%, #ffffff) !important;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--gold, #5c8d6b) 24%, transparent) !important;
+    }
 
     input:not([type="checkbox"]):not([type="radio"]), select, textarea { border-radius: 11px !important; border: 1.5px solid color-mix(in srgb, var(--ink, #1f2e24) 15%, transparent) !important; }
     input:focus, select:focus, textarea:focus { border-color: var(--gold, #5c8d6b) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold, #5c8d6b) 14%, transparent) !important; outline: none !important; }
 
-    /* Pure-CSS Header Pills (Zero JS MutationObserver lag!) */
+    /* Pure-CSS Header Pills */
     #app header.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     #app .who b { font-size: clamp(1.04rem, 4vw, 1.36rem); line-height: 1.18; word-break: break-word; }
     #app .top-actions { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
@@ -190,7 +195,7 @@
       position: fixed !important; top: max(10px, env(safe-area-inset-top)) !important; left: 50% !important; right: auto !important;
       transform: translateX(-50%) !important; width: min(100% - 20px, 920px) !important;
       padding: 6px 8px !important; border-radius: 15px !important; border: 1.5px solid var(--erb-frame-border) !important;
-      background: color-mix(in srgb, var(--card, #ffffff) 94%, transparent) !important;
+      background: color-mix(in srgb, var(--card, #ffffff) 95%, transparent) !important;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1) !important;
       display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; z-index: 9000 !important;
     }
@@ -209,8 +214,8 @@
     .bg-btn-icon { width: 15px; height: 15px; color: var(--gold, #5c8d6b); flex-shrink: 0; }
     .picker-chevron { width: 12px; height: 12px; opacity: 0.7; flex-shrink: 0; }
 
-    #act-open-btn, #gset-open-btn { display: none; }
-    #act-open-btn.is-visible, #gset-open-btn.is-visible { display: inline-flex; }
+    #act-open-btn, #gset-open-btn, #rcpt-open-btn { display: none; }
+    #act-open-btn.is-visible, #gset-open-btn.is-visible, #rcpt-open-btn.is-visible { display: inline-flex; }
     #act-bell-badge {
       position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
       background: var(--pro-danger); color: #fff; font-size: 0.65rem; font-weight: 800; line-height: 18px; text-align: center;
@@ -241,25 +246,27 @@
     .mood-btn.is-active { background: var(--card, #ffffff); color: var(--ink, #1f2e24); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
     .menu-action-btn { margin-top: 9px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 12px; border-radius: 12px; border: 1.5px dashed var(--gold, #5c8d6b); background: color-mix(in srgb, var(--gold, #5c8d6b) 10%, transparent); color: var(--ink, #1f2e24); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 
-    /* ===== 6. MODALS (THEME SHOWCASE, CALC, ONBOARDING, ACTIVITY, GROUP SETTINGS) ===== */
+    /* ===== 6. MODALS ===== */
     .erb-overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.54);
       display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .erb-overlay.is-open { display: flex; }
 
+    #act-modal { z-index: 100010; align-items: flex-end; padding: 0; }
+    #gset-modal { z-index: 100012; align-items: flex-end; }
     #welcome-theme-modal { z-index: 100015; }
     #erb-ob-modal { z-index: 100018; }
     #calc-modal { z-index: 100020; align-items: flex-end; }
-    #act-modal { z-index: 100010; align-items: flex-end; padding: 0; }
-    #gset-modal { z-index: 100012; align-items: flex-end; }
+    #rcpt-modal { z-index: 100022; align-items: flex-end; }
+    #erb-legal-modal { z-index: 100028; }
 
     @media (min-width: 640px) {
-      #calc-modal, #gset-modal { align-items: center; }
+      #calc-modal, #gset-modal, #rcpt-modal { align-items: center; }
       #act-modal { align-items: center; justify-content: flex-end; padding: 16px; }
     }
 
-    .wt-card, .ob-card, .calc-card, .gset-card {
+    .wt-card, .ob-card, .calc-card, .gset-card, .rcpt-card, .erb-legal-card {
       width: 100%; background: var(--card, #ffffff); color: var(--ink, #1f2e24);
       border-radius: 22px; border: 1.5px solid var(--erb-frame-border);
       box-shadow: 0 20px 52px rgba(0, 0, 0, 0.26);
@@ -333,11 +340,6 @@
     .ob-opt-txt small { display: block; font-size: 0.74rem; color: var(--muted, #5c6e62); }
     .ob-opt-tick { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line, rgba(0,0,0,0.16)); display: grid; place-items: center; font-size: 0.72rem; color: transparent; flex-shrink: 0; }
     .ob-opt.is-selected .ob-opt-tick { background: var(--gold, #5c8d6b); border-color: var(--gold, #5c8d6b); color: var(--btn-text, #fff); }
-    .ob-founders-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .ob-founder-chip { padding: 11px 10px; border-radius: 15px; background: color-mix(in srgb, var(--paper, #f5f8f2) 72%, var(--card, #ffffff)); border: 1.5px solid var(--line, rgba(0,0,0,0.1)); text-align: center; }
-    .ob-founder-av { width: 40px; height: 40px; margin: 0 auto 6px; border-radius: 50%; background: var(--gold, #5c8d6b); color: var(--btn-text, #fff); font-size: 1.15rem; display: grid; place-items: center; }
-    .ob-founder-chip b { display: block; font-size: 0.88rem; }
-    .ob-founder-chip small { display: block; font-size: 0.71rem; color: var(--muted, #5c6e62); }
     .ob-note-box { padding: 13px 14px; border-radius: 16px; background: color-mix(in srgb, var(--gold, #5c8d6b) 10%, var(--paper, #f5f8f2)); border: 1.5px dashed color-mix(in srgb, var(--gold, #5c8d6b) 40%, transparent); font-size: 0.84rem; line-height: 1.55; margin-bottom: 14px; text-align: left; }
     .ob-note-box p { margin: 0 0 8px; }
     .ob-note-box p:last-child { margin-bottom: 0; }
@@ -435,27 +437,92 @@
     .gset-hint { font-size: 0.75rem; color: var(--muted, #64748b); line-height: 1.45; margin: 6px 0 0; }
     .gset-danger-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
+    /* Receipt Studio Modal */
+    .rcpt-card { max-width: 480px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+    .rcpt-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 12px; border-bottom: 1px solid color-mix(in srgb, var(--ink, #111827) 9%, transparent); flex-shrink: 0; }
+    .rcpt-head h2 { margin: 0; font-size: 1.14rem; }
+    .rcpt-close { width: 32px; height: 32px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ink, #111827) 14%, transparent); background: transparent; color: var(--muted, #64748b); font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+    .rcpt-body { flex: 1; overflow-y: auto; padding: 14px 18px 18px; }
+    .rcpt-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+    .rcpt-lbl { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted, #64748b); }
+    .rcpt-mini-acts { display: flex; gap: 8px; }
+    .rcpt-link { border: 0; background: none; padding: 0; font-size: 0.75rem; font-weight: 700; color: var(--gold, #5c8d6b); cursor: pointer; }
+    .rcpt-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+    .rcpt-check-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 13px; cursor: pointer; border: 1.5px solid color-mix(in srgb, var(--ink, #111827) 11%, transparent); background: color-mix(in srgb, var(--paper, #f5f8f2) 60%, var(--card, #ffffff)); }
+    .rcpt-check-row:has(input:checked) { border-color: var(--gold, #5c8d6b); background: color-mix(in srgb, var(--gold, #5c8d6b) 13%, var(--card, #ffffff)); }
+    .rcpt-check-row input { width: 17px; height: 17px; margin: 0; accent-color: var(--gold, #5c8d6b); flex-shrink: 0; }
+    .rcpt-row-ico { width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0; background: color-mix(in srgb, var(--gold, #5c8d6b) 18%, var(--card, #ffffff)); display: grid; place-items: center; font-size: 0.95rem; }
+    .rcpt-row-txt { flex: 1; min-width: 0; }
+    .rcpt-row-txt b { display: block; font-size: 0.87rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rcpt-row-txt small { display: block; font-size: 0.72rem; color: var(--muted, #64748b); }
+    .rcpt-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .rcpt-field label { display: block; font-size: 0.71rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted, #64748b); margin-bottom: 5px; }
+    .rcpt-field select { width: 100%; height: 40px; padding: 0 10px; background: var(--card, #ffffff); color: var(--ink, #111827); font-size: 0.84rem; font-weight: 600; }
+    .rcpt-toggles { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; margin-bottom: 10px; border: 1px solid color-mix(in srgb, var(--ink, #111827) 10%, transparent); background: color-mix(in srgb, var(--paper, #f5f8f2) 55%, var(--card, #ffffff)); }
+    .rcpt-toggle { display: flex; align-items: center; gap: 9px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .rcpt-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold, #5c8d6b); }
+    .rcpt-foot { padding: 12px 18px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid color-mix(in srgb, var(--ink, #111827) 9%, transparent); display: flex; gap: 8px; flex-shrink: 0; }
+
+    /* Trust Footer & Legal Modal */
+    #erb-trust-footer {
+      width: min(100% - 20px, 920px); max-width: 920px; margin: 0 auto 30px; padding: 15px 18px;
+      border-radius: 18px; border: 1.5px solid var(--erb-card-border);
+      background: color-mix(in srgb, var(--card, #ffffff) 92%, var(--paper, #f5f8f2));
+      color: var(--muted, #64748b); font-size: 0.78rem; line-height: 1.5; text-align: center;
+    }
+    .erb-tf-top { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .erb-tf-brand { font-family: var(--font-display); font-weight: 800; color: var(--ink, #1f2e24); font-size: 0.86rem; }
+    .erb-tf-badge { padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--gold, #5c8d6b) 15%, transparent); color: var(--gold, #5c8d6b); font-size: 0.7rem; font-weight: 700; }
+    .erb-tf-note { margin: 0 auto 10px; max-width: 640px; }
+    .erb-tf-note b { color: var(--ink, #1f2e24); }
+    .erb-tf-links { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .erb-tf-btn { border: 0; background: none; padding: 3px 4px; color: var(--ink, #1f2e24); font-size: 0.78rem; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .erb-tf-btn:hover { color: var(--gold, #5c8d6b); }
+
+    .erb-legal-card { max-width: 520px; max-height: 86vh; display: flex; flex-direction: column; overflow: hidden; }
+    .erb-legal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 12px; border-bottom: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 10%, transparent); }
+    .erb-legal-head h3 { margin: 0; font-size: 1.1rem; }
+    .erb-legal-close { width: 30px; height: 30px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 15%, transparent); background: transparent; color: var(--muted, #64748b); font-weight: 700; cursor: pointer; }
+    .erb-legal-body { flex: 1; overflow-y: auto; padding: 16px 18px 20px; font-size: 0.84rem; line-height: 1.6; }
+    .erb-legal-body h4 { margin: 14px 0 4px; font-size: 0.9rem; }
+    .erb-legal-body h4:first-child { margin-top: 0; }
+    .erb-legal-body p { margin: 0 0 8px; color: var(--muted, #64748b); }
+    .erb-legal-body ul { margin: 4px 0 10px; padding-left: 18px; color: var(--muted, #64748b); }
+    .erb-legal-body li { margin-bottom: 4px; }
+
+    /* Offline / Reliability Pill */
+    #erb-net-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 100070; display: none; align-items: center; gap: 10px;
+      padding: 10px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: #1f2937; color: #ffffff; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      white-space: nowrap; max-width: calc(100vw - 24px);
+    }
+    #erb-net-bar.is-show { display: inline-flex; }
+    #erb-net-bar.is-online { background: #10b981; }
+
     /* ===== 7. RESPONSIVE BREAKPOINTS (MOBILE / TABLET / LAPTOP) ===== */
     @media (max-width: 639px) {
       .switcher-dock { width: calc(100% - 16px) !important; padding: 5px 6px !important; gap: 4px !important; }
-      .switcher-dock::before { content: "Er"; padding: 4px 8px; border-radius: 8px; background: var(--gold, #5c8d6b); color: var(--btn-text, #fff); font-size: 0.8rem; }
+      .switcher-dock::before { content: "Er"; padding: 4px 7px; border-radius: 8px; background: var(--gold, #5c8d6b); color: var(--btn-text, #fff); font-size: 0.78rem; }
       #bg-btn-label, #theme-btn-label { display: none !important; }
-      .switcher-dock .picker-btn { padding: 0 7px !important; height: 32px !important; gap: 3px !important; }
-      .switcher-dock .picker-btn.icon-only { width: 32px !important; height: 32px !important; font-size: 0.86rem; }
-      .picker-menu { position: fixed !important; top: calc(max(10px, env(safe-area-inset-top)) + 50px) !important; right: 10px !important; left: 10px !important; width: auto !important; max-width: 360px !important; margin-left: auto !important; }
-      #erb-perm-banner { width: calc(100% - 16px); margin-top: 62px; }
-      #app { width: calc(100% - 16px) !important; margin: 62px auto 22px !important; padding: 14px 12px 20px !important; border-radius: 18px !important; }
+      .switcher-dock .picker-btn { padding: 0 6px !important; height: 31px !important; gap: 2px !important; }
+      .switcher-dock .picker-btn.icon-only { width: 31px !important; height: 31px !important; font-size: 0.84rem; }
+      .picker-menu { position: fixed !important; top: calc(max(10px, env(safe-area-inset-top)) + 48px) !important; right: 10px !important; left: 10px !important; width: auto !important; max-width: 360px !important; margin-left: auto !important; }
+      #erb-perm-banner { width: calc(100% - 16px); margin-top: 60px; }
+      #app { width: calc(100% - 16px) !important; margin: 60px auto 16px !important; padding: 14px 12px 20px !important; border-radius: 18px !important; }
       #app .tabs button { font-size: 0.79rem !important; padding: 8px 4px !important; }
+      #erb-trust-footer { width: calc(100% - 16px); padding: 14px 12px; }
     }
 
     @media (min-width: 640px) and (max-width: 1023px) {
-      .switcher-dock, #app, #erb-perm-banner { width: min(100% - 32px, 740px) !important; max-width: 740px !important; }
-      #app { margin: 76px auto 32px !important; padding: 22px 24px 28px !important; }
+      .switcher-dock, #app, #erb-perm-banner, #erb-trust-footer { width: min(100% - 32px, 740px) !important; max-width: 740px !important; }
+      #app { margin: 76px auto 20px !important; padding: 22px 24px 28px !important; }
     }
 
     @media (min-width: 1024px) {
-      .switcher-dock, #app, #erb-perm-banner { width: min(100% - 48px, 920px) !important; max-width: 920px !important; }
-      #app { margin: 80px auto 40px !important; padding: 26px 30px 32px !important; border-radius: 24px !important; }
+      .switcher-dock, #app, #erb-perm-banner, #erb-trust-footer { width: min(100% - 48px, 920px) !important; max-width: 920px !important; }
+      #app { margin: 80px auto 22px !important; padding: 26px 30px 32px !important; border-radius: 24px !important; }
       #app .actions { gap: 14px !important; }
       #app .ticket { padding: 22px 24px !important; }
       #app .tabs { max-width: 560px; }
@@ -488,7 +555,7 @@
       <p class="intro-sub">split bills effortlessly</p>
       <div class="intro-loader" aria-hidden="true"><span></span></div>
     </div>
-    <div class="intro-note"><span>crafted by</span><strong>Aditya &amp; Priyanshu</strong></div>
+    <div class="intro-note"><span>crafted by</span><strong>Team Erbium</strong></div>
   </div>
 
   <!-- Welcome Theme Showcase Modal -->
@@ -538,6 +605,34 @@
   <div id="modal" class="modal hidden"></div>
   <div id="toast" role="status"></div>
   <div id="erb-notif-stack" aria-live="polite"></div>
+
+  <!-- Team Erbium Trust & Privacy Footer -->
+  <footer id="erb-trust-footer" aria-label="About Erbium and Privacy">
+    <div class="erb-tf-top">
+      <span class="erb-tf-brand">Er · Erbium</span>
+      <span class="erb-tf-badge">Built by Team Erbium</span>
+    </div>
+    <p class="erb-tf-note">
+      Erbium is an independent personal and group bill-splitting web app built by <b>Team Erbium</b>.
+      Your login is only for your Erbium account — we <b>never</b> ask for bank passwords, UPI PINs, card details, or OTPs.
+    </p>
+    <div class="erb-tf-links">
+      <button type="button" class="erb-tf-btn" data-erb-doc="about">About Erbium</button>
+      <button type="button" class="erb-tf-btn" data-erb-doc="privacy">Privacy Policy</button>
+      <button type="button" class="erb-tf-btn" data-erb-doc="safety">Safety &amp; Security</button>
+    </div>
+  </footer>
+
+  <!-- Legal / About Modal -->
+  <div id="erb-legal-modal" class="erb-overlay" role="dialog" aria-modal="true" aria-label="Erbium Info">
+    <div class="erb-legal-card">
+      <div class="erb-legal-head">
+        <h3 id="erb-legal-title">About Erbium</h3>
+        <button type="button" class="erb-legal-close" id="erb-legal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="erb-legal-body" id="erb-legal-body"></div>
+    </div>
+  </div>
 
   <!-- Mini Calculator Modal -->
   <div id="calc-modal" class="erb-overlay" role="dialog" aria-modal="true" aria-label="Mini Calculator">
@@ -641,8 +736,8 @@
     </div>
   </div>
 
-  <!-- Group Settings & Username Modal -->
-  <div id="gset-modal" class="erb-overlay" role="dialog" aria-modal="true" aria-label="Group Settings and Account">
+  <!-- Group Settings & Display Name Modal -->
+  <div id="gset-modal" class="erb-overlay" role="dialog" aria-modal="true" aria-label="Group Settings and Display Name">
     <div class="gset-card">
       <div class="gset-head">
         <h2 class="gset-title">⚙️ Group Settings &amp; Account</h2>
@@ -650,7 +745,7 @@
       </div>
       <div class="gset-tabs" role="tablist">
         <button type="button" class="gset-tab is-active" data-gset-tab="group">👥 Group Settings</button>
-        <button type="button" class="gset-tab" data-gset-tab="account">👤 My Username</button>
+        <button type="button" class="gset-tab" data-gset-tab="account">👤 Display Name</button>
       </div>
       <div class="gset-body">
         <div class="gset-sec is-active" id="gset-sec-group">
@@ -659,17 +754,77 @@
         </div>
         <div class="gset-sec" id="gset-sec-account">
           <div class="gset-box">
-            <div class="gset-box-head"><span class="gset-label">Change Your Username</span></div>
+            <div class="gset-box-head"><span class="gset-label">Change Display Name</span></div>
             <div class="gset-row">
-              <input type="text" id="gset-username-inp" class="gset-input" placeholder="e.g. priyanshu_07" maxlength="24" autocomplete="off">
+              <input type="text" id="gset-username-inp" class="gset-input" placeholder="e.g. Rohan Sharma" maxlength="24" autocomplete="off">
               <button type="button" class="gset-btn" id="gset-save-username">Save</button>
             </div>
-            <p class="gset-hint">3–24 characters (letters, numbers, underscore). Aapka naya naam aapke profile, saare groups, expenses aur chat mein live update ho jaayega.</p>
+            <p class="gset-hint">
+              <span id="gset-login-id-note" style="display:block;margin-bottom:5px;font-weight:700;color:var(--ink,#111827);"></span>
+              Yeh naam aapke profile, saare groups, expenses aur chat mein live update ho jaayega. Login hamesha aapke permanent Login ID se hoga.
+            </p>
           </div>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- Pro Receipt Studio Modal -->
+  <div id="rcpt-modal" class="erb-overlay" role="dialog" aria-modal="true" aria-label="Receipt Studio">
+    <div class="rcpt-card">
+      <div class="rcpt-head">
+        <h2>🧾 Receipt Studio</h2>
+        <button type="button" class="rcpt-close" id="rcpt-close" aria-label="Close">✕</button>
+      </div>
+      <div class="rcpt-body">
+        <div class="rcpt-sec-head">
+          <span class="rcpt-lbl">Select What to Include</span>
+          <div class="rcpt-mini-acts">
+            <button type="button" class="rcpt-link" id="rcpt-sel-all">Select all</button>
+            <button type="button" class="rcpt-link" id="rcpt-sel-none" style="color:var(--muted,#64748b);">Clear</button>
+          </div>
+        </div>
+        <div class="rcpt-list" id="rcpt-sources-list">
+          <label class="rcpt-check-row">
+            <input type="checkbox" id="rcpt-personal-chk" checked>
+            <span class="rcpt-row-ico">👛</span>
+            <span class="rcpt-row-txt"><b>Personal Expenses</b><small>Your private personal spending entries</small></span>
+          </label>
+          <div id="rcpt-groups-wrap" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+        <div class="rcpt-grid2">
+          <div class="rcpt-field">
+            <label for="rcpt-range">Date Range</label>
+            <select id="rcpt-range">
+              <option value="month">This Month</option>
+              <option value="30d">Last 30 Days</option>
+              <option value="all">All Time</option>
+            </select>
+          </div>
+          <div class="rcpt-field">
+            <label for="rcpt-style">Receipt Theme</label>
+            <select id="rcpt-style">
+              <option value="emerald">Emerald Pro</option>
+              <option value="midnight">Midnight Executive</option>
+              <option value="classic">Minimal Ink (B&amp;W)</option>
+            </select>
+          </div>
+        </div>
+        <div class="rcpt-toggles">
+          <label class="rcpt-toggle"><input type="checkbox" id="rcpt-opt-cats" checked><span>Include Category Breakdown Chart</span></label>
+          <label class="rcpt-toggle"><input type="checkbox" id="rcpt-opt-settle" checked><span>Include Group Settlement Summary</span></label>
+          <label class="rcpt-toggle"><input type="checkbox" id="rcpt-opt-settled"><span>Show Settled / Paid entries in table</span></label>
+        </div>
+      </div>
+      <div class="rcpt-foot">
+        <button type="button" class="btn ghost" id="rcpt-cancel" style="flex:0 0 auto;width:auto;padding:0 16px;">Cancel</button>
+        <button type="button" class="btn primary" id="rcpt-generate-btn" style="flex:1;">Generate Pro Receipt 🧾</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline / Sync Status Pill -->
+  <div id="erb-net-bar" role="status" aria-live="polite"></div>
 
   <!-- Floating Top Toolbar Dock -->
   <div class="switcher-dock" id="switcher-dock">
@@ -681,8 +836,12 @@
       <span id="act-bell-badge">0</span>
     </button>
 
-    <button type="button" id="gset-open-btn" class="picker-btn icon-only" title="Group Settings & Username" aria-label="Open Group Settings">
+    <button type="button" id="gset-open-btn" class="picker-btn icon-only" title="Group Settings & Display Name" aria-label="Open Group Settings">
       <span aria-hidden="true">⚙️</span>
+    </button>
+
+    <button type="button" id="rcpt-open-btn" class="picker-btn icon-only" title="Receipt Studio (Print / PDF)" aria-label="Open Receipt Studio">
+      <span aria-hidden="true">🧾</span>
     </button>
 
     <button type="button" id="calc-open-btn" class="picker-btn icon-only" aria-label="Open Mini Calculator" title="Mini Calculator">
@@ -757,7 +916,7 @@
     </div>
   </div>
 
-  <!-- 1. Theme, Wallpaper, Sound & Intro Controller -->
+  <!-- 1. Theme, Wallpaper, Sound, Intro, Legal Docs & Offline Shield -->
   <script>
     (() => {
       const LIGHT_BASE = { "--pos": "#16986d", "--neg": "#e05263", "--warn": "#d97706", "--pos-bg": "#e4f8f0", "--neg-bg": "#ffecef", "--invite-text": "#ffffff", "--invite-sub": "rgba(255,255,255,0.78)", "--chip-text": "#ffffff", "--toast-text": "#ffffff" };
@@ -775,23 +934,17 @@
         matchanight: { label: "Matcha Night", vars: { ...DARK_BASE, "--ink": "#eef7f2", "--paper": "#101916", "--white": "#192622", "--card": "#192622", "--muted": "#93b0a3", "--line": "rgba(238,247,242,0.13)", "--gold": "#7ad1a3", "--gold-deep": "#56b584", "--accent-soft": "#b69cff", "--btn-text": "#101916", "--invite-bg": "#21332d", "--invite-text": "#eef7f2", "--invite-sub": "#b3ccc0", "--chip-bg": "#7ad1a3", "--chip-text": "#101916", "--toast-bg": "#243831", "--toast-text": "#eef7f2" } }
       };
       const BG_PRESETS = {
-        solid: { label: "Clean", art: "" },
-        aurora: { label: "Aurora", art: "aurora" },
-        dots: { label: "Dot Journal", art: "dots" },
-        grid: { label: "Pastel Grid", art: "grid" },
-        cotton: { label: "Cotton Sky", art: "cotton" },
-        peachsky: { label: "Peach Sky", art: "peachsky" },
-        mintbreeze: { label: "Mint Breeze", art: "mintbreeze" },
-        starry: { label: "Starry Dusk", art: "starry" }
+        solid: { label: "Clean", art: "" }, aurora: { label: "Aurora", art: "aurora" }, dots: { label: "Dot Journal", art: "dots" },
+        grid: { label: "Pastel Grid", art: "grid" }, cotton: { label: "Cotton Sky", art: "cotton" }, peachsky: { label: "Peach Sky", art: "peachsky" },
+        mintbreeze: { label: "Mint Breeze", art: "mintbreeze" }, starry: { label: "Starry Dusk", art: "starry" }
       };
 
       const $ = id => document.getElementById(id);
       const introScreen = $("intro-screen"), welcomeModal = $("welcome-theme-modal"), dock = $("switcher-dock");
-      const bgLayer = $("bg-layer"), modalEl = $("modal"), calcModalEl = $("calc-modal");
+      const bgLayer = $("bg-layer"), modalEl = $("modal"), calcModalEl = $("calc-modal"), legalModal = $("erb-legal-modal");
       const themeWrap = $("theme-switcher"), themeBtn = $("theme-btn"), themeLabel = $("theme-btn-label");
       const bgWrap = $("bg-switcher"), bgBtn = $("bg-btn"), bgLabel = $("bg-btn-label");
-      const wtSkipBox = $("wt-skip-next"), fileInput = $("bg-file-input");
-      const soundBtn = $("sound-btn"), soundIcon = $("sound-icon");
+      const wtSkipBox = $("wt-skip-next"), fileInput = $("bg-file-input"), soundBtn = $("sound-btn"), soundIcon = $("sound-icon");
       const themeMetaTag = document.querySelector('meta[name="theme-color"]');
 
       const closeAll = () => {
@@ -842,21 +995,18 @@
         const item = BG_PRESETS[key];
         bgLayer.style.backgroundImage = "none";
         root.classList.remove("has-bg-photo");
-        if (item.art) bgLayer.setAttribute("data-bg-art", item.art);
-        else bgLayer.removeAttribute("data-bg-art");
+        if (item.art) bgLayer.setAttribute("data-bg-art", item.art); else bgLayer.removeAttribute("data-bg-art");
         bgLabel.textContent = item.label;
         try { localStorage.setItem("erbium-bg-v2", key); } catch {}
         bgWrap.querySelectorAll(".picker-opt").forEach(o => o.classList.toggle("is-active", o.dataset.setBg === key));
         document.querySelectorAll("[data-pick-bg]").forEach(p => p.classList.toggle("is-active", p.dataset.pickBg === key));
       };
 
-      /* Sound Toggle */
       let soundOn = true; try { soundOn = localStorage.getItem("erbium-sound") !== "off"; } catch {}
       const syncSound = () => { if (!soundBtn || !soundIcon) return; soundIcon.textContent = soundOn ? "🔊" : "🔇"; soundBtn.classList.toggle("is-muted", !soundOn); };
       syncSound();
       soundBtn?.addEventListener("click", e => { e.stopPropagation(); soundOn = !soundOn; try { localStorage.setItem("erbium-sound", soundOn ? "on" : "off"); } catch {} syncSound(); });
 
-      /* Welcome Theme Showcase */
       const openWelcomePopup = () => {
         closeAll();
         let skip = true; try { skip = localStorage.getItem("erbium-skip-welcome-theme") !== "0"; } catch {}
@@ -898,10 +1048,54 @@
         r.readAsDataURL(f);
       });
 
+      /* Legal & About Modal */
+      const DOCS = {
+        about: {
+          title: "About Erbium",
+          html: `<h4>What is Erbium?</h4><p>Erbium is a free, lightweight expense tracker and group bill-splitting web app built by <b>Team Erbium</b> to help friends, roommates, and students split shared expenses without awkward math.</p><h4>Key Features</h4><ul><li>Private personal expense tracker with monthly budgets and category charts.</li><li>Private invite-code groups to split trips, dinners, and flat bills equally, by exact ₹, or by percentage.</li><li>Custom PDF/printable expense statements and instant balance settlements.</li></ul><h4>Independent Project</h4><p>Erbium is an original project by <b>Team Erbium</b> and is not affiliated with or impersonating any bank, UPI provider, or third-party financial institution.</p>`
+        },
+        privacy: {
+          title: "Privacy Policy",
+          html: `<h4>1. Information We Store</h4><p>Erbium stores only the username, display name, expenses, group chats, and optional UPI ID / QR image that you voluntarily enter to use the app.</p><h4>2. How Your Data is Protected</h4><ul><li>Authentication and cloud storage are powered securely by Google Firebase.</li><li>Your personal expenses are strictly private and accessible only to your signed-in account.</li><li>Group expenses and chats are visible only to members inside that specific group.</li></ul><h4>3. What We Never Collect</h4><p>Team Erbium never asks for, collects, or stores bank login credentials, UPI PINs, debit/credit card numbers, CVVs, or OTPs. Any UPI button simply opens your own installed UPI app directly on your device.</p><h4>4. Your Control</h4><p>You can edit your profile, remove your UPI ID/QR, delete personal entries, or leave/delete your groups anytime inside the app.</p>`
+        },
+        safety: {
+          title: "Safety & Security",
+          html: `<h4>Why does Erbium have a login?</h4><p>Your Erbium Login ID and password are only used to sync your personal budget and private friend groups across devices via Firebase Authentication.</p><h4>Safe Account Tips</h4><ul><li>Create a unique password for Erbium — never reuse your banking or email password.</li><li>Only share your 6-character group invite code with friends you trust.</li><li>Verify UPI details before making any transfer in your own UPI app.</li></ul><p>Built and maintained by <b>Team Erbium</b>.</p>`
+        }
+      };
+      document.querySelectorAll("[data-erb-doc]").forEach(btn => btn.addEventListener("click", () => {
+        const d = DOCS[btn.dataset.erbDoc]; if (!d) return;
+        $("erb-legal-title").textContent = d.title;
+        $("erb-legal-body").innerHTML = d.html;
+        legalModal?.classList.add("is-open");
+      }));
+      $("erb-legal-close")?.addEventListener("click", () => legalModal?.classList.remove("is-open"));
+      legalModal?.addEventListener("click", e => { if (e.target === legalModal) legalModal.classList.remove("is-open"); });
+
+      /* Offline & Crash Recovery Shield */
+      const netBar = $("erb-net-bar");
+      const showNet = (msg, ok = false) => {
+        if (!netBar) return;
+        netBar.textContent = msg;
+        netBar.className = ok ? "is-show is-online" : "is-show";
+        if (ok) setTimeout(() => { netBar.className = ""; }, 2600);
+      };
+      window.addEventListener("offline", () => showNet("📡 You're offline — waiting to reconnect…", false));
+      window.addEventListener("online", () => showNet("✅ Back online — data synced!", true));
+      if (!navigator.onLine) showNet("📡 You're offline — check your connection", false);
+      window.addEventListener("unhandledrejection", e => console.warn("Handled async error:", e.reason));
+      window.addEventListener("error", e => {
+        if (e.message && /Failed to fetch dynamically imported module/i.test(e.message)) {
+          showNet("⚠️ New update detected — refreshing…", false);
+          setTimeout(() => location.reload(), 1200);
+        }
+      });
+
       document.addEventListener("click", e => { if (!dock.contains(e.target)) closeAll(); });
       document.addEventListener("keydown", e => {
         if (e.key !== "Escape") return;
         closeAll();
+        if (legalModal?.classList.contains("is-open")) return legalModal.classList.remove("is-open");
         if (welcomeModal?.classList.contains("is-open")) return closeWelcomePopup();
         if (calcModalEl?.classList.contains("is-open")) return calcModalEl.classList.remove("is-open");
         if (modalEl && !modalEl.classList.contains("hidden")) { modalEl.classList.add("hidden"); modalEl.innerHTML = ""; }
@@ -918,9 +1112,8 @@
       } catch {}
       applyTheme(savedTheme); applyStyle(savedStyle); applyMood(savedMood); applyBg(savedBg, savedCustom);
 
-      /* Fast 1.2s Intro — runs only once per tab session */
-      let introSeen = false;
-      try { introSeen = sessionStorage.getItem("erbium-intro-seen") === "1"; } catch {}
+      /* Fast 1.2s Intro — runs once per tab session */
+      let introSeen = false; try { introSeen = sessionStorage.getItem("erbium-intro-seen") === "1"; } catch {}
       if (introSeen && introScreen) {
         introScreen.classList.add("is-gone");
       } else if (introScreen) {
@@ -930,7 +1123,7 @@
           dismissed = true;
           try { sessionStorage.setItem("erbium-intro-seen", "1"); } catch {}
           introScreen.classList.add("is-leaving");
-          setTimeout(() => { introScreen.classList.add("is-gone"); if (!skipWelcome) openWelcomePopup(); }, 300);
+          setTimeout(() => { introScreen.classList.add("is-gone"); if (!skipWelcome) openWelcomePopup(); }, 280);
         };
         introScreen.addEventListener("click", dismissIntro);
         setTimeout(dismissIntro, 1200);
@@ -938,8 +1131,8 @@
     })();
   </script>
 
-  <!-- Main App Logic -->
-  <script type="module" src="app.js?v=13"></script>
+  <!-- Main App Logic (v14 High-Load Shared Store) -->
+  <script type="module" src="app.js?v=14"></script>
 
   <!-- 2. Built-in Mini Calculator + Inline Expense Math Engine -->
   <script>
@@ -1047,43 +1240,33 @@
     })();
   </script>
 
-  <!-- 3. Unified Firebase Engine: Onboarding + Activity Feed + OS Notifications + Group Settings -->
+  <!-- 3. Unified Zero-Duplicate Engine: Onboarding + Activity + OS Notifs + Group Settings + Receipt Studio -->
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, getDocs,
+      doc, setDoc, updateDoc, deleteDoc, addDoc, getDocs,
       collection, query, where, orderBy, limit, onSnapshot, arrayUnion
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { firebaseConfig } from "./firebase-config.js";
 
     let swReg = null;
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").then(r => { swReg = r; }).catch(() => {});
     }
 
-    const configMissing = !firebaseConfig || Object.values(firebaseConfig).some(v => !v || String(v).includes("PASTE"));
-    let auth = null, db = null;
-    if (!configMissing) {
-      try {
-        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-        auth = getAuth(app); db = getFirestore(app);
-      } catch (err) { console.error("Firebase enhancement init error:", err); }
-    }
-
     const $ = id => document.getElementById(id);
     const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const toMs = v => !v ? 0 : typeof v === "number" ? v : typeof v.toMillis === "function" ? v.toMillis() : v.seconds ? v.seconds * 1000 : Number(v) || 0;
     const fmtINR = p => { const val = Math.abs((Number(p) || 0) / 100); const dec = !Number.isInteger(Math.round(val * 100) / 100); return "₹" + val.toLocaleString("en-IN", { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: 2 }); };
+    const fmtINRFix = p => "₹" + (Math.abs(Number(p) || 0) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const relTime = ms => { if (!ms) return "Recently"; const m = Math.floor(Math.max(0, Date.now() - ms) / 60000); if (m < 1) return "Just now"; if (m < 60) return `${m} min${m === 1 ? "" : "s"} ago`; const h = Math.floor(m / 60); if (h < 24) return `${h} hour${h === 1 ? "" : "s"} ago`; const d = Math.floor(h / 24); if (d < 30) return `${d} day${d === 1 ? "" : "s"} ago`; return new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
     const showToast = (msg, bad = false) => { const t = $("toast"); if (!t) return; t.textContent = msg; t.className = bad ? "show bad" : "show"; clearTimeout(t._uT); t._uT = setTimeout(() => { t.className = ""; }, 2600); };
     const faviconHref = document.querySelector('link[rel="icon"]')?.href || "";
+    const store = () => window.ErbiumStore || {};
 
     /* ================= A. NOTIFICATIONS ENGINE ================= */
     const notifStack = $("erb-notif-stack"), permBanner = $("erb-perm-banner");
     const notifToggleBtn = $("act-notif-toggle"), notifTestBtn = $("act-notif-test"), notifSubEl = $("act-notif-sub");
     let notifEnabled = true; try { notifEnabled = localStorage.getItem("erbium-notif-enabled") !== "off"; } catch {}
-    let notifAudio = null, currentUser = null;
+    let notifAudio = null;
 
     function playNotifTone() {
       try { if (localStorage.getItem("erbium-sound") === "off") return; } catch {}
@@ -1102,9 +1285,10 @@
     }
 
     function syncNotifUI() {
+      const me = store().me;
       const sup = typeof Notification !== "undefined", perm = sup ? Notification.permission : "unsupported";
       let dismissed = false; try { dismissed = localStorage.getItem("erbium-perm-dismissed") === "1"; } catch {}
-      permBanner?.classList.toggle("is-show", !!currentUser && sup && perm === "default" && !dismissed);
+      permBanner?.classList.toggle("is-show", !!me && sup && perm === "default" && !dismissed);
       if (!notifToggleBtn || !notifSubEl) return;
       if (!notifEnabled) { notifToggleBtn.textContent = "Turn On"; notifToggleBtn.classList.add("is-muted"); notifSubEl.textContent = "Notifications are muted"; }
       else if (!sup) { notifToggleBtn.textContent = "Mute"; notifToggleBtn.classList.remove("is-muted"); notifSubEl.textContent = "Open in Chrome for phone drawer alerts"; }
@@ -1156,7 +1340,7 @@
       fireNotification({ icon: "💬", title: "Erbium Test Alert", body: "Notification drawer bilkul sahi kaam kar raha hai!", tag: "erb-test-" + Date.now() });
     });
 
-    /* ================= B. ONBOARDING (ERBI) ================= */
+    /* ================= B. ONBOARDING (TEAM ERBIUM) ================= */
     const obModal = $("erb-ob-modal"), obDots = $("ob-dots"), obBody = $("ob-body"), obBubble = $("ob-bubble"), obFace = $("ob-face");
     const FACES = {
       curious: `<circle cx="51" cy="75" r="3.6" fill="var(--btn-text,#fff)"/><circle cx="79" cy="75" r="3.6" fill="var(--btn-text,#fff)"/><path d="M59 80 Q65 85 71 80" stroke="var(--btn-text,#fff)" stroke-width="2.5" stroke-linecap="round" fill="none"/>`,
@@ -1170,20 +1354,19 @@
       { id: "track", icon: "📊", title: "Track my daily spending", sub: "See where every rupee goes with clean charts" },
       { id: "all", icon: "✨", title: "All of the above!", sub: "Give me the full Erbium experience" }
     ];
-    let obMode = "first", obSlides = [], obIdx = 0, obAnswers = {}, obName = "", obSaving = false;
+    let obMode = "first", obSlides = [], obIdx = 0, obAnswers = {}, obName = "", obSaving = false, obTriggeredUid = null;
 
     const buildSlides = (m, nm) => {
       const sn = esc(nm || "friend");
       if (m === "first") return [
         { id: "source", mood: "curious", bubble: `Hi ${sn}! I'm Erbi 👋 Quick question!`, title: "Where did you hear about us?", sub: "Helps us know how you discovered Erbium.", options: [{ id: "friend", icon: "👯", title: "A Friend", sub: "Someone recommended Erbium" }, { id: "insta", icon: "📸", title: "Instagram", sub: "Saw a reel, story, or post" }, { id: "youtube", icon: "▶️", title: "YouTube", sub: "Found us through a video or short" }] },
         { id: "focus", mood: "excited", bubble: "Nice! One more quick question", title: "What's your primary focus?", sub: "Pick what matters most to you right now.", options: FOCUS_OPTS },
-        { id: "founders", mood: "proud", bubble: "Meet the two students who built me!", title: "Built by 11th-Grade Aspirants", sub: "Learning real-world product building side by side.", type: "founders" },
-        { id: "letter", mood: "love", bubble: `Welcome note for you, ${sn} 💌`, title: "Welcome to Erbium!", sub: "From Aditya & Priyanshu", type: "letter-first" }
+        { id: "founders", mood: "proud", bubble: "Built by Team Erbium!", title: "Built by Team Erbium", sub: "Fast, clean bill splitting for everyday friend groups.", type: "founders" },
+        { id: "letter", mood: "love", bubble: `Welcome note for you, ${sn} 💌`, title: "Welcome to Erbium!", sub: "From Team Erbium", type: "letter-first" }
       ];
       return [
         { id: "comeback", mood: "excited", bubble: `Welcome back, ${sn}! 👋`, title: "What brings you back today?", sub: "Pick your focus for today's session.", options: FOCUS_OPTS },
-        { id: "founders", mood: "proud", bubble: "Still improving every day 🚀", title: "A Quick Note About Us", sub: "Two 11th-grade aspirants building side by side.", type: "founders" },
-        { id: "letter", mood: "love", bubble: `Good to see you again, ${sn}!`, title: "Welcome Back!", sub: "From Aditya & Priyanshu", type: "letter-back" }
+        { id: "letter", mood: "love", bubble: `Good to see you again, ${sn}!`, title: "Welcome Back!", sub: "From Team Erbium", type: "letter-back" }
       ];
     };
 
@@ -1198,11 +1381,11 @@
         const picked = obAnswers[s.id];
         html += `<div class="ob-options">${s.options.map(o => `<button type="button" class="ob-opt ${picked === o.id ? "is-selected" : ""}" data-ob-pick="${o.id}"><span class="ob-opt-ico">${o.icon}</span><span class="ob-opt-txt"><b>${o.title}</b><small>${o.sub}</small></span><span class="ob-opt-tick">✓</span></button>`).join("")}</div>`;
       } else if (s.type === "founders") {
-        html += `<div class="ob-founders-row"><div class="ob-founder-chip"><div class="ob-founder-av">🧑‍💻</div><b>Aditya</b><small>Co-Founder · Class 11</small></div><div class="ob-founder-chip"><div class="ob-founder-av">🎨</div><b>Priyanshu</b><small>Co-Founder · Class 11</small></div></div><div class="ob-note-box"><p>We’re <b>Aditya &amp; Priyanshu</b> — two 11th-grade aspirants balancing exam prep while learning coding and UI design side by side.</p><p>Erbium started to solve everyday friend bill-splits cleanly, and every feature here is crafted by us.</p></div>`;
+        html += `<div class="ob-note-box"><p>We’re <b>Team Erbium</b> — a student-led team building fast, clean, and stress-free bill splitting for everyday friend groups.</p><p>Every feature here — from smart splits to custom PDF receipts — is crafted to keep your money clear and friendships hassle-free.</p><div class="ob-sign">— Team Erbium</div></div>`;
       } else if (s.type === "letter-first") {
-        html += `<div class="ob-note-box"><p>Hey ${sn}! 👋</p><p>Thank you for trying <b>Erbium</b> — seeing a new user join something we built from scratch really means a lot to us.</p><div class="ob-sign">— Aditya &amp; Priyanshu</div></div>`;
+        html += `<div class="ob-note-box"><p>Hey ${sn}! 👋</p><p>Thank you for trying <b>Erbium</b> — seeing a new user join something we built from scratch really means a lot to us.</p><div class="ob-sign">— Team Erbium</div></div>`;
       } else {
-        html += `<div class="ob-note-box"><p>Welcome back, ${sn}!</p><p>Thank you for coming back to Erbium — everything is right where you left it.</p><div class="ob-sign">— Aditya &amp; Priyanshu</div></div>`;
+        html += `<div class="ob-note-box"><p>Welcome back, ${sn}!</p><p>Everything is right where you left it — let's keep your expenses effortless.</p><div class="ob-sign">— Team Erbium</div></div>`;
       }
 
       const needsPick = !!s.options && !obAnswers[s.id];
@@ -1222,23 +1405,23 @@
     function obNext() { if (obIdx < obSlides.length - 1) { obIdx++; renderObSlide(); } else finishOb(false); }
 
     async function finishOb(skipped = false) {
-      if (currentUser) { try { sessionStorage.setItem("erbium-ob-shown-" + currentUser.uid, "1"); } catch {} }
+      const { db, me } = store();
+      if (me) { try { sessionStorage.setItem("erbium-ob-shown-" + me.uid, "1"); } catch {} }
       obModal.classList.remove("is-open");
-      if (!db || !currentUser || obSaving) return;
+      if (!db || !me || obSaving) return;
       obSaving = true;
-      const uid = currentUser.uid, un = currentUser.email ? currentUser.email.split("@")[0] : "", now = Date.now();
-      const focus = obMode === "first" ? (obAnswers.focus || null) : (obAnswers.comeback || null);
+      const now = Date.now(), focus = obMode === "first" ? (obAnswers.focus || null) : (obAnswers.comeback || null);
       try {
-        await setDoc(doc(db, "users", uid), obMode === "first"
+        await setDoc(doc(db, "users", me.uid), obMode === "first"
           ? { onboardingDone: true, heardFrom: obAnswers.source || (skipped ? "skipped" : null), primaryFocus: focus || (skipped ? "skipped" : null), onboardedAt: now, lastSeenAt: now }
           : { onboardingDone: true, lastFocus: focus || (skipped ? "skipped" : null), lastSeenAt: now }, { merge: true });
-        await addDoc(collection(db, "onboardingResponses"), { uid, username: un, displayName: obName || un, mode: obMode, skipped: !!skipped, heardFrom: obAnswers.source || null, focus, createdAt: now });
+        await addDoc(collection(db, "onboardingResponses"), { uid: me.uid, username: me.username, displayName: obName || me.username, mode: obMode, skipped: !!skipped, heardFrom: obAnswers.source || null, focus, createdAt: now });
       } catch (err) { console.error("Could not save onboarding response:", err); }
       finally { obSaving = false; }
     }
 
     function openOnboarding(m = "first", nameOverride = "") {
-      obMode = m; obName = nameOverride || obName || (currentUser?.email ? currentUser.email.split("@")[0] : "friend");
+      obMode = m; obName = nameOverride || obName || store().me?.username || "friend";
       obAnswers = {}; obSlides = buildSlides(obMode, obName); obIdx = 0; renderObSlide(); obModal.classList.add("is-open");
     }
     window.openErbiumOnboarding = (m = "first") => openOnboarding(m);
@@ -1257,25 +1440,43 @@
       chat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`
     };
 
-    let activeActTab = "all", selectedGid = null;
-    let groupsMap = {}, friendsList = [], prevGroupState = {};
-    let buckets = { groups: [], personal: [], requests: [], groupExp: {}, groupMsg: {} };
-    let unsubs = [], childUnsubs = {};
-    let seenMsgs = new Set(), seenExps = new Set(), seenReqs = new Set();
+    let activeActTab = "all", selectedGid = null, lastUid = null;
+    let groupExpBuckets = {}, groupMsgBuckets = {}, childUnsubs = {};
+    let prevGroupState = {}, seenMsgs = new Set(), seenExps = new Set(), seenReqs = new Set(), initReqDone = false;
 
-    const getReadState = () => { if (!currentUser) return {}; try { return JSON.parse(localStorage.getItem(`erbium-act-state-${currentUser.uid}`) || "{}") || {}; } catch { return {}; } };
-    const saveReadState = s => { if (!currentUser) return; try { localStorage.setItem(`erbium-act-state-${currentUser.uid}`, JSON.stringify(s)); } catch {} };
+    const getReadState = () => { const uid = store().me?.uid; if (!uid) return {}; try { return JSON.parse(localStorage.getItem(`erbium-act-state-${uid}`) || "{}") || {}; } catch { return {}; } };
+    const saveReadState = s => { const uid = store().me?.uid; if (!uid) return; try { localStorage.setItem(`erbium-act-state-${uid}`, JSON.stringify(s)); } catch {} };
     const isUnread = (it, st) => !(st.readIds && st.readIds[it.id]) && !(it.ts && it.ts <= (st.readBefore || 0));
     const isGroupAdmin = (g, uid) => !!(g && uid && (g.createdBy === uid || (Array.isArray(g.admins) && g.admins.includes(uid))));
 
     function renderActivityFeed() {
+      const { me, groups = [], personal = [], friendRequests = [] } = store();
+      if (!me) return;
       const st = getReadState(), cleared = st.clearedBefore || 0;
-      const all = [...buckets.groups, ...buckets.personal, ...buckets.requests, ...Object.values(buckets.groupExp).flat(), ...Object.values(buckets.groupMsg).flat()];
-      const totalPay = buckets.personal.length + Object.values(buckets.groupExp).flat().length;
+
+      const grpItems = groups.map(g => ({
+        id: `grp-${g.id}`, category: "groups", icon: "group", title: "Group Active",
+        desc: `${g.name || "Untitled"} is active with ${(g.members || []).length} member${(g.members || []).length === 1 ? "" : "s"}!`,
+        ts: toMs(g.createdAt)
+      }));
+      const perItems = personal.slice(0, 15).map(p => ({
+        id: `per-${p.id}`, category: "payments", icon: "check", title: "Personal Spend Logged",
+        desc: `You spent ${fmtINR(p.paise || 0)} on ${p.desc || p.category || "Personal Expense"}`,
+        ts: toMs(p.createdAt)
+      }));
+      const reqItems = friendRequests.map(r => ({
+        id: `freq-${r.id}`, category: "groups", icon: "flag", title: "New Friend Request",
+        desc: `${r.fromName || r.fromUsername || "Someone"} wants to connect with you on Erbium!`,
+        ts: toMs(r.sentAt || r.createdAt) || Date.now()
+      }));
+
+      const all = [...grpItems, ...perItems, ...reqItems, ...Object.values(groupExpBuckets).flat(), ...Object.values(groupMsgBuckets).flat()];
+      const totalPay = personal.length + Object.values(groupExpBuckets).flat().length;
       if (totalPay >= 5) {
         const lvl = totalPay >= 25 ? 25 : totalPay >= 10 ? 10 : 5;
         all.push({ id: `ms-${lvl}`, category: "groups", icon: "flag", title: "Milestone Reached!", desc: `You've tracked ${lvl}+ expenses on Erbium!`, ts: Math.max(...all.map(x => x.ts || 0), Date.now()) - 1000 });
       }
+
       const items = all.filter(i => (i.ts || 0) > cleared).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 60);
       const unread = items.filter(i => isUnread(i, st)).length;
       if (badgeEl) { badgeEl.textContent = unread > 99 ? "99+" : String(unread); badgeEl.classList.toggle("has-unread", unread > 0); }
@@ -1305,21 +1506,23 @@
     }
 
     function renderGroupSettings() {
-      if (!currentUser || !groupPillsEl || !groupDetailEl) return;
-      const uid = currentUser.uid, gids = Object.keys(groupsMap);
-      if (!gids.length) {
+      const { db, me, groups = [], friends = [] } = store();
+      if (!me || !groupPillsEl || !groupDetailEl) return;
+      const uid = me.uid;
+      if (!groups.length) {
         groupPillsEl.innerHTML = "";
         groupDetailEl.innerHTML = `<div class="gset-box" style="text-align:center;padding:24px 16px;"><b>Abhi koi group nahi hai</b><p class="gset-hint">Home screen se naya group banayein ya invite code se join karein.</p></div>`;
         return;
       }
-      if (!selectedGid || !groupsMap[selectedGid]) selectedGid = gids[0];
-      groupPillsEl.innerHTML = gids.map(id => `<button type="button" class="gset-gpill ${id === selectedGid ? "is-active" : ""}" data-pick-gid="${esc(id)}">${esc(groupsMap[id].name || "Untitled")}</button>`).join("");
+      if (!selectedGid || !groups.some(x => x.id === selectedGid)) selectedGid = groups[0].id;
+      groupPillsEl.innerHTML = groups.map(g => `<button type="button" class="gset-gpill ${g.id === selectedGid ? "is-active" : ""}" data-pick-gid="${esc(g.id)}">${esc(g.name || "Untitled")}</button>`).join("");
       groupPillsEl.querySelectorAll("[data-pick-gid]").forEach(b => b.addEventListener("click", () => { selectedGid = b.dataset.pickGid; renderGroupSettings(); }));
 
-      const g = groupsMap[selectedGid], isOwner = g.createdBy === uid, isAdmin = isGroupAdmin(g, uid);
+      const g = groups.find(x => x.id === selectedGid); if (!g) return;
+      const isOwner = g.createdBy === uid, isAdmin = isGroupAdmin(g, uid);
       const members = Array.isArray(g.members) ? g.members : [], admins = Array.isArray(g.admins) ? g.admins : [g.createdBy];
-      const mNames = g.memberNames || {}, mAvs = g.memberAvatars || {}, code = g.code || g.inviteCode || selectedGid;
-      const addable = friendsList.filter(f => f.uid && !members.includes(f.uid));
+      const mNames = g.memberNames || {}, mAvs = g.memberAvatars || {}, code = g.id;
+      const addable = friends.filter(f => f.uid && !members.includes(f.uid));
 
       groupDetailEl.innerHTML = `
         <div class="gset-box">
@@ -1334,8 +1537,8 @@
             <div class="gset-row" style="gap:6px;"><button type="button" class="gset-btn ghost" id="gset-copy-code" style="height:34px;padding:0 11px;font-size:0.76rem;">Copy</button><button type="button" class="gset-btn" id="gset-wa-share" style="height:34px;padding:0 11px;font-size:0.76rem;">Share</button></div>
           </div>
           ${isAdmin ? `
-            <div class="gset-row"><input type="text" id="gset-add-user-inp" class="gset-input" placeholder="Add directly by username or UID…" autocomplete="off"><button type="button" class="gset-btn" id="gset-add-user-btn">+ Add</button></div>
-            ${addable.length ? `<div class="gset-quick-friends">${addable.slice(0, 8).map(f => `<button type="button" class="gset-fchip" data-q-add="${esc(f.uid)}" data-q-name="${esc(f.name)}" data-q-av="${esc(f.avatar || "")}">+ ${esc(f.name)}</button>`).join("")}</div>` : ""}
+            <div class="gset-row"><input type="text" id="gset-add-user-inp" class="gset-input" placeholder="Add by exact Login ID or ERB-UID…" autocomplete="off"><button type="button" class="gset-btn" id="gset-add-user-btn">+ Add</button></div>
+            ${addable.length ? `<div class="gset-quick-friends">${addable.slice(0, 8).map(f => `<button type="button" class="gset-fchip" data-q-add="${esc(f.uid)}" data-q-name="${esc(f.displayName || f.username || "Friend")}" data-q-av="${esc(f.avatarEmoji || "")}">+ ${esc(f.displayName || f.username || "Friend")}</button>`).join("")}</div>` : ""}
           ` : `<p class="gset-hint">Invite code share karke kisi ko bhi join karwa sakte hain. Direct add sirf Admins kar sakte hain.</p>`}
         </div>
 
@@ -1363,7 +1566,7 @@
         if (val === g.name) return showToast("Same naam hai");
         btn.disabled = true; btn.textContent = "Saving…";
         try { await updateDoc(doc(db, "groups", selectedGid), { name: val }); showToast(`Group renamed to "${val}" ✓`); }
-        catch (err) { showToast(err?.code === "permission-denied" ? "Firebase Console mein naye rules Publish karein!" : "Rename failed", true); }
+        catch (err) { showToast(err?.code === "permission-denied" ? "Firebase Console mein rules Publish karein!" : "Rename failed", true); }
         finally { btn.disabled = false; btn.textContent = "Save"; }
       });
 
@@ -1379,24 +1582,25 @@
         try {
           await updateDoc(doc(db, "groups", selectedGid), { members: arrayUnion(tUid), [`memberNames.${tUid}`]: tName, [`memberAvatars.${tUid}`]: tAv || "" });
           showToast(`${tName} added to ${g.name} ✓`);
-        } catch (err) { showToast(err?.code === "permission-denied" ? "Firebase Console mein naye firestore.rules Publish karein!" : "Add member failed", true); }
+        } catch (err) { showToast(err?.code === "permission-denied" ? "Firebase Console mein rules Publish karein!" : "Add member failed", true); }
       };
 
+      /* Indexed O(1) lookup */
       $("gset-add-user-btn")?.addEventListener("click", async e => {
         const btn = e.currentTarget, raw = ($("gset-add-user-inp")?.value || "").trim().replace(/^@/, "");
-        if (!raw) return showToast("Username ya UID type karein", true);
-        const low = raw.toLowerCase(), up = raw.toUpperCase();
+        if (!raw) return showToast("Login ID ya ERB-UID type karein", true);
+        const low = raw.toLowerCase(), up = /^\d{6}$/.test(raw) ? "ERB-" + raw : raw.toUpperCase();
         btn.disabled = true; btn.textContent = "Finding…";
         try {
-          let found = null;
-          const allSnap = await getDocs(query(collection(db, "users"), limit(250)));
-          for (const d of allSnap.docs) {
-            const u = d.data();
-            const vals = [u.username, u.usernameLower, u.displayName].filter(Boolean).map(x => String(x).toLowerCase());
-            if (vals.includes(low) || (u.publicUid && u.publicUid.toUpperCase() === up)) { found = { uid: d.id, ...u }; break; }
+          let snap = await getDocs(query(collection(db, "users"), where("publicUid", "==", up), limit(1)));
+          if (snap.empty) snap = await getDocs(query(collection(db, "users"), where("usernameLower", "==", low), limit(1)));
+          if (snap.empty) snap = await getDocs(query(collection(db, "users"), where("username", "==", low), limit(1)));
+          if (snap.empty) showToast(`"${raw}" naam ka koi Erbium user nahi mila`, true);
+          else {
+            const d = snap.docs[0], u = d.data();
+            await addMem(d.id, u.displayName || u.username || raw, u.avatarEmoji || "");
+            if ($("gset-add-user-inp")) $("gset-add-user-inp").value = "";
           }
-          if (!found) showToast(`"${raw}" naam ka koi Erbium user nahi mila`, true);
-          else { await addMem(found.uid, found.displayName || found.username || raw, found.avatarEmoji || ""); if ($("gset-add-user-inp")) $("gset-add-user-inp").value = ""; }
         } catch { showToast("User search fail ho gaya", true); }
         finally { btn.disabled = false; btn.textContent = "+ Add"; }
       });
@@ -1429,27 +1633,26 @@
       });
     }
 
-    async function loadUsername() {
-      if (!currentUser || !db || !usernameInp) return;
-      const fb = currentUser.email ? currentUser.email.split("@")[0] : "";
-      usernameInp.value = fb;
-      try { const snap = await getDoc(doc(db, "users", currentUser.uid)); if (snap.exists()) { const d = snap.data(); usernameInp.value = d.displayName || d.username || fb; } } catch {}
+    function loadDisplayNameField() {
+      const { me, profile } = store();
+      if (!me || !usernameInp) return;
+      usernameInp.value = (profile && profile.displayName) || me.username || "";
+      const note = $("gset-login-id-note");
+      if (note) note.textContent = `Permanent Login ID: @${me.username}`;
     }
 
     saveUsernameBtn?.addEventListener("click", async () => {
-      if (!currentUser || !db) return;
+      const { db, me, groups = [] } = store();
+      if (!me || !db) return;
       const raw = (usernameInp.value || "").trim();
-      if (!/^[a-zA-Z0-9_]{3,24}$/.test(raw)) return showToast("Username 3–24 chars (letters, numbers, _) hona chahiye", true);
-      const low = raw.toLowerCase();
+      if (raw.length < 2 || raw.length > 24) return showToast("Display name 2–24 characters ka hona chahiye", true);
       saveUsernameBtn.disabled = true; saveUsernameBtn.textContent = "Saving…";
       try {
-        const dup = await getDocs(query(collection(db, "users"), where("usernameLower", "==", low), limit(2)));
-        if (dup.docs.some(d => d.id !== currentUser.uid)) return showToast("Yeh username pehle se taken hai", true);
-        await setDoc(doc(db, "users", currentUser.uid), { username: raw, usernameLower: low, displayName: raw, updatedAt: Date.now() }, { merge: true });
-        await Promise.all(Object.keys(groupsMap).map(gid => updateDoc(doc(db, "groups", gid), { [`memberNames.${currentUser.uid}`]: raw }).catch(() => {})));
-        showToast(`Username updated to @${raw} ✓`);
+        await setDoc(doc(db, "users", me.uid), { displayName: raw, updatedAt: Date.now() }, { merge: true });
+        await Promise.allSettled(groups.map(g => updateDoc(doc(db, "groups", g.id), { [`memberNames.${me.uid}`]: raw })));
+        showToast(`Display name updated to "${raw}" ✓`);
         gsetModal.classList.remove("is-open");
-      } catch { showToast("Username update nahi ho paya", true); }
+      } catch { showToast("Name update nahi ho paya", true); }
       finally { saveUsernameBtn.disabled = false; saveUsernameBtn.textContent = "Save"; }
     });
 
@@ -1460,7 +1663,7 @@
     $("act-read-all")?.addEventListener("click", () => { const s = getReadState(); s.readBefore = Date.now(); saveReadState(s); renderActivityFeed(); });
     $("act-clear-all")?.addEventListener("click", () => { const s = getReadState(); s.clearedBefore = Date.now(); s.readBefore = Date.now(); saveReadState(s); renderActivityFeed(); });
 
-    gsetBtn?.addEventListener("click", e => { e.stopPropagation(); loadUsername(); renderGroupSettings(); gsetModal.classList.add("is-open"); });
+    gsetBtn?.addEventListener("click", e => { e.stopPropagation(); loadDisplayNameField(); renderGroupSettings(); gsetModal.classList.add("is-open"); });
     $("gset-close")?.addEventListener("click", () => gsetModal.classList.remove("is-open"));
     gsetModal?.addEventListener("click", e => { if (e.target === gsetModal) gsetModal.classList.remove("is-open"); });
     document.querySelectorAll("[data-gset-tab]").forEach(b => b.addEventListener("click", () => {
@@ -1468,1108 +1671,388 @@
       document.querySelectorAll("[data-gset-tab]").forEach(x => x.classList.toggle("is-active", x === b));
       $("gset-sec-group")?.classList.toggle("is-active", t === "group");
       $("gset-sec-account")?.classList.toggle("is-active", t === "account");
-      if (t === "group") renderGroupSettings();
+      if (t === "group") renderGroupSettings(); else loadDisplayNameField();
     }));
+
+    /* ================= D. PRO RECEIPT STUDIO (USES SHARED STORE) ================= */
+    const rcptBtn = $("rcpt-open-btn"), rcptModal = $("rcpt-modal"), rcptGroupsWrap = $("rcpt-groups-wrap"), rcptPersonalChk = $("rcpt-personal-chk"), rcptGenBtn = $("rcpt-generate-btn");
+    const RCATS = {
+      food: ["🍽️", "Food", "#f59e0b"], groceries: ["🛒", "Groceries", "#14b8a6"], travel: ["🚌", "Travel", "#3b82f6"],
+      fuel: ["⛽", "Fuel", "#f97316"], rent: ["🏠", "Rent/Stay", "#6366f1"], bills: ["💡", "Bills/Wi-Fi", "#334155"],
+      shopping: ["🛍️", "Shopping", "#8b5cf6"], work: ["💼", "Work/Office", "#2563eb"], study: ["📚", "Study/Books", "#0ea5e9"],
+      fun: ["🎬", "Fun/Outing", "#ef4444"], health: ["💊", "Health", "#10b981"], subs: ["📱", "Recharge", "#a855f7"],
+      gifts: ["🎁", "Gifts/Events", "#ec4899"], settlement: ["💸", "Settlement", "#10b981"], other: ["📦", "Other", "#64748b"]
+    };
+    const rCatInfo = k => RCATS[k] || RCATS.other;
+
+    function calcBal(g, exps) {
+      const bal = {}; (g.members || []).forEach(u => { bal[u] = 0; });
+      for (const e of exps) {
+        bal[e.payer] = (bal[e.payer] || 0) + (e.paise || 0);
+        if (e.shares && Object.keys(e.shares).length) { for (const [p, amt] of Object.entries(e.shares)) bal[p] = (bal[p] || 0) - amt; }
+        else if (Array.isArray(e.participants) && e.participants.length) {
+          const ppl = [...e.participants].sort(), sh = Math.floor(e.paise / ppl.length); let rem = e.paise - sh * ppl.length;
+          for (const p of ppl) bal[p] = (bal[p] || 0) - sh - (rem-- > 0 ? 1 : 0);
+        }
+      }
+      return bal;
+    }
+
+    function calcSet(bal) {
+      const cred = [], debt = [];
+      for (const [u, v] of Object.entries(bal)) { if (v > 0) cred.push({ u, v }); else if (v < 0) debt.push({ u, v: -v }); }
+      const ord = (a, b) => b.v - a.v || a.u.localeCompare(b.u);
+      cred.sort(ord); debt.sort(ord);
+      const out = []; let i = 0, j = 0;
+      while (i < debt.length && j < cred.length) {
+        const pay = Math.min(debt[i].v, cred[j].v);
+        out.push({ from: debt[i].u, to: cred[j].u, paise: pay });
+        debt[i].v -= pay; cred[j].v -= pay;
+        if (debt[i].v === 0) i++; if (cred[j].v === 0) j++;
+      }
+      return out;
+    }
+
+    function openReceiptStudio(preset = { personal: true, groupId: null, allGroups: false }) {
+      const { me, groups = [] } = store();
+      if (!me) return showToast("Please log in first", true);
+      rcptPersonalChk.checked = !!preset.personal;
+      rcptGroupsWrap.innerHTML = groups.length ? groups.map(g => {
+        const checked = preset.allGroups || (preset.groupId && g.id === preset.groupId);
+        const cnt = (g.members || []).length;
+        return `<label class="rcpt-check-row"><input type="checkbox" data-rcpt-gid="${esc(g.id)}" ${checked ? "checked" : ""}><span class="rcpt-row-ico">👥</span><span class="rcpt-row-txt"><b>${esc(g.name || "Untitled Group")}</b><small>${cnt} ${cnt === 1 ? "member" : "members"} · Code: ${esc(g.id)}</small></span></label>`;
+      }).join("") : `<div style="font-size:0.78rem;color:var(--muted,#64748b);padding:4px;">No groups yet — you can generate a Personal receipt.</div>`;
+      rcptModal.classList.add("is-open");
+    }
+
+    function buildReceiptHtml({ userLabel, userHandle, userUid, rangeLabel, styleMode, sections, catTotals, grandTotal, totalCount, includeCats, includeSettle }) {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      const timeStr = now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+      const stmtId = `ERB-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const pal = styleMode === "midnight"
+        ? { heroBg: "linear-gradient(135deg,#0f172a 0%,#1e293b 55%,#312e81 100%)", accent: "#6366f1", soft: "#eef2ff", ink: "#0f172a", tagBg: "rgba(255,255,255,0.14)", heroText: "#fff" }
+        : styleMode === "classic"
+          ? { heroBg: "#111827", accent: "#111827", soft: "#f3f4f6", ink: "#111827", tagBg: "rgba(255,255,255,0.15)", heroText: "#fff" }
+          : { heroBg: "linear-gradient(135deg,#1b3a2b 0%,#2d5a42 52%,#477a5d 100%)", accent: "#2d6a4f", soft: "#ecfdf5", ink: "#132a1e", tagBg: "rgba(255,255,255,0.16)", heroText: "#fff" };
+
+      const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      const topCat = catEntries[0] ? `${rCatInfo(catEntries[0][0])[0]} ${rCatInfo(catEntries[0][0])[1]}` : "—";
+      const topPct = catEntries[0] && grandTotal > 0 ? Math.round((catEntries[0][1] / grandTotal) * 100) + "%" : "0%";
+
+      const catBars = includeCats && catEntries.length ? `
+        <section class="block"><div class="block-head"><h3>Category Breakdown</h3><span>${catEntries.length} categories</span></div>
+        <div class="cat-grid">${catEntries.map(([k, val]) => {
+          const [ico, lbl, col] = rCatInfo(k), pct = grandTotal > 0 ? Math.max(2, Math.round((val / grandTotal) * 100)) : 0;
+          return `<div class="cat-item"><div class="cat-top"><span>${ico} <b>${esc(lbl)}</b></span><span class="mono">${fmtINRFix(val)} <em>(${pct}%)</em></span></div><div class="cat-track"><span class="cat-fill" style="width:${pct}%;background:${styleMode === "classic" ? "#374151" : col};"></span></div></div>`;
+        }).join("")}</div></section>` : "";
+
+      const secHtml = sections.map(sec => `
+        <section class="block">
+          <div class="sec-head"><div><h3>${sec.icon} ${esc(sec.title)}</h3><small>${esc(sec.meta)}</small></div><div class="sec-total mono">${fmtINRFix(sec.total)}</div></div>
+          ${sec.rows.length ? `<table><thead><tr><th style="width:15%;">Date</th><th style="width:36%;">Description</th><th style="width:19%;">Category</th><th style="width:15%;">Paid By</th><th class="num" style="width:15%;">Amount</th></tr></thead><tbody>${sec.rows.map(r => {
+            const [ico, lbl] = rCatInfo(r.cat);
+            return `<tr class="${r.isSettlement ? "is-settle" : ""}"><td class="muted">${esc(r.date)}</td><td><b>${esc(r.desc)}</b>${r.sub ? `<div class="row-sub">${esc(r.sub)}</div>` : ""}</td><td><span class="cat-pill">${ico} ${esc(lbl)}</span></td><td>${esc(r.payer)}</td><td class="num mono">${fmtINRFix(r.paise)}</td></tr>`;
+          }).join("")}</tbody></table>` : `<div class="empty-sec">No matching entries in this period.</div>`}
+          ${includeSettle && sec.settlements !== undefined ? `<div class="settle-box"><div class="settle-title">⚖️ Settlement Summary · ${esc(sec.title)}</div>${sec.settlements.length ? `<div class="settle-list">${sec.settlements.map(s => `<div class="settle-row"><span><b>${esc(s.from)}</b> pays <b>${esc(s.to)}</b></span><span class="mono settle-amt">${fmtINRFix(s.paise)}</span></div>`).join("")}</div>` : `<div class="settled-ok">✅ All settled up! Nobody owes anyone in this group.</div>`}</div>` : ""}
+        </section>`).join("");
+
+      return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Erbium Statement · ${stmtId}</title>
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+        <style>
+          *{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+          body{margin:0;background:#eef2f6;color:${pal.ink};font-family:"DM Sans",-apple-system,sans-serif;padding:20px 14px 44px}
+          .mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+          .toolbar{max-width:800px;margin:0 auto 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;padding:10px 14px;border-radius:14px;border:1px solid #e2e8f0}
+          .toolbar b{font-family:"Sora",sans-serif;font-size:.9rem}.tb-acts{display:flex;gap:8px}
+          .tb-btn{border:0;border-radius:10px;padding:9px 15px;font-family:inherit;font-size:.84rem;font-weight:700;cursor:pointer}
+          .tb-btn.pri{background:${pal.accent};color:#fff}.tb-btn.sec{background:#f1f5f9;color:#334155}
+          .paper{max-width:800px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.12);border:1px solid #e2e8f0}
+          .hero{background:${pal.heroBg};color:${pal.heroText};padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+          .brand-lock{display:flex;align-items:center;gap:14px}.brand-mark{width:54px;height:54px;flex-shrink:0}
+          .brand-lock h1{margin:0;font-family:"Sora",sans-serif;font-size:1.55rem;line-height:1.05}.brand-lock p{margin:4px 0 0;font-size:.8rem;opacity:.84}
+          .hero-meta{text-align:right}.stmt-pill{display:inline-block;padding:4px 10px;border-radius:999px;background:${pal.tagBg};font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+          .hero-meta .id{font-size:.94rem;font-weight:700}.hero-meta small{display:block;font-size:.76rem;opacity:.84;margin-top:2px}
+          .info-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 28px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:.82rem}
+          .scope-tags{display:flex;flex-wrap:wrap;gap:6px}.scope-tag{padding:4px 10px;border-radius:999px;background:${pal.soft};color:${pal.accent};font-size:.74rem;font-weight:700}
+          .content{padding:22px 28px 26px}.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+          .kpi{padding:14px 16px;border-radius:14px;border:1px solid #e2e8f0;background:#fff}.kpi.main{background:${pal.soft};border-color:${pal.accent}44}
+          .kpi small{display:block;font-size:.71rem;font-weight:700;text-transform:uppercase;color:#64748b;margin-bottom:4px}
+          .kpi strong{display:block;font-size:1.38rem;line-height:1.15}.kpi.main strong{color:${pal.accent}}.kpi span{display:block;font-size:.74rem;color:#64748b;margin-top:3px}
+          .block{margin-bottom:22px;page-break-inside:avoid}.block-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+          .block-head h3,.sec-head h3{margin:0;font-family:"Sora",sans-serif;font-size:1rem}.block-head span{font-size:.76rem;color:#64748b;font-weight:600}
+          .cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px;padding:14px 16px;border-radius:14px;border:1px solid #e2e8f0;background:#fcfcfd}
+          .cat-top{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;margin-bottom:5px}.cat-top em{font-style:normal;color:#64748b;font-size:.74rem}
+          .cat-track{height:7px;border-radius:999px;background:#e2e8f0;overflow:hidden}.cat-fill{display:block;height:100%;border-radius:999px}
+          .sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px 12px 0 0;background:#f8fafc;border:1px solid #e2e8f0;border-bottom:0}
+          .sec-head small{display:block;font-size:.75rem;color:#64748b;margin-top:1px}.sec-total{font-size:1.04rem;font-weight:700;color:${pal.accent}}
+          table{width:100%;border-collapse:collapse;font-size:.84rem;border:1px solid #e2e8f0}
+          th{text-align:left;padding:9px 10px;font-size:.69rem;font-weight:800;text-transform:uppercase;color:#64748b;background:#fff;border-bottom:1.5px solid #e2e8f0}
+          td{padding:9px 10px;border-bottom:1px solid #f1f5f9;vertical-align:top}tr:last-child td{border-bottom:0}tr.is-settle td{background:#f0fdf4}
+          th.num,td.num{text-align:right;font-weight:700;white-space:nowrap}.muted{color:#64748b;white-space:nowrap}.row-sub{font-size:.72rem;color:#64748b;margin-top:2px}
+          .cat-pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#f1f5f9;font-size:.74rem;font-weight:600;white-space:nowrap}
+          .empty-sec{padding:16px;border:1px solid #e2e8f0;text-align:center;font-size:.82rem;color:#64748b}
+          .settle-box{margin-top:10px;padding:12px 14px;border-radius:12px;background:${pal.soft};border:1px dashed ${pal.accent}66}
+          .settle-title{font-size:.76rem;font-weight:800;text-transform:uppercase;color:${pal.accent};margin-bottom:7px}
+          .settle-list{display:flex;flex-direction:column;gap:5px}.settle-row{display:flex;justify-content:space-between;font-size:.84rem}.settle-amt{font-weight:700;color:${pal.accent}}.settled-ok{font-size:.83rem;font-weight:600;color:#15803d}
+          .tear-foot{border-top:2px dashed #cbd5e1;padding:16px 28px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f8fafc;font-size:.76rem;color:#64748b}
+          .verified-stamp{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;border:1.5px solid ${pal.accent};color:${pal.accent};font-weight:800;font-size:.72rem;text-transform:uppercase}
+          @media(max-width:600px){.hero,.info-strip,.content,.tear-foot{padding-left:16px;padding-right:16px}.hero-meta{text-align:left}.kpi-grid,.cat-grid{grid-template-columns:1fr}table{font-size:.76rem}th,td{padding:7px 6px}}
+          @media print{body{background:#fff;padding:0}.no-print{display:none!important}.paper{box-shadow:none;border:0;border-radius:0;max-width:100%}}
+        </style></head><body>
+        <div class="toolbar no-print"><b>🧾 Erbium Statement Ready</b><div class="tb-acts"><button type="button" class="tb-btn sec" onclick="window.close()">Close</button><button type="button" class="tb-btn pri" onclick="window.print()">🖨️ Print / Save PDF</button></div></div>
+        <article class="paper">
+          <header class="hero">
+            <div class="brand-lock">
+              <svg class="brand-mark" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="8" width="104" height="104" rx="28" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/><text x="24" y="34" fill="#fff" opacity="0.85" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">68</text><text x="96" y="34" text-anchor="end" fill="#fff" font-family="DM Sans,sans-serif" font-size="15" font-weight="800">₹</text><text x="60" y="72" text-anchor="middle" fill="#fff" font-family="Sora,sans-serif" font-size="40" font-weight="800">Er</text><path d="M48 86 Q60 94 72 86" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>
+              <div><h1>Erbium</h1><p>Smart Expense &amp; Bill Splitting Statement</p></div>
+            </div>
+            <div class="hero-meta"><div class="stmt-pill">Official Receipt</div><div class="id mono">#${stmtId}</div><small>${esc(rangeLabel)} · ${dateStr}, ${timeStr}</small></div>
+          </header>
+          <div class="info-strip">
+            <div>Prepared for <b>${esc(userLabel)}</b> <span style="color:#64748b;">(@${esc(userHandle)}${userUid ? ` · ${esc(userUid)}` : ""})</span></div>
+            <div class="scope-tags">${sections.map(s => `<span class="scope-tag">${s.icon} ${esc(s.title)}</span>`).join("")}</div>
+          </div>
+          <div class="content">
+            <div class="kpi-grid">
+              <div class="kpi main"><small>Total Spend Included</small><strong class="mono">${fmtINRFix(grandTotal)}</strong><span>Across ${sections.length} selected ${sections.length === 1 ? "source" : "sources"}</span></div>
+              <div class="kpi"><small>Total Entries</small><strong class="mono">${totalCount}</strong><span>Period: ${esc(rangeLabel)}</span></div>
+              <div class="kpi"><small>Top Category</small><strong>${topCat}</strong><span>${topPct} of total spend</span></div>
+            </div>
+            ${catBars}${secHtml}
+          </div>
+          <footer class="tear-foot"><span class="verified-stamp">✓ Verified Erbium Statement</span><div>Generated via <b>Erbium</b> · Built by Team Erbium</div></footer>
+        </article></body></html>`;
+    }
+
+    rcptGenBtn?.addEventListener("click", async () => {
+      const { db, me, profile = {}, groups = [], personal = [] } = store();
+      if (!me || !db) return;
+      const wantPersonal = rcptPersonalChk.checked;
+      const pickedGids = [...rcptGroupsWrap.querySelectorAll("input[data-rcpt-gid]:checked")].map(c => c.dataset.rcptGid);
+      if (!wantPersonal && !pickedGids.length) return showToast("Kam se kam Personal ya koi ek Group select karein!", true);
+
+      const range = $("rcpt-range").value, styleMode = $("rcpt-style").value;
+      const includeCats = $("rcpt-opt-cats").checked, includeSettle = $("rcpt-opt-settle").checked, includeSettledRows = $("rcpt-opt-settled").checked;
+      const now = new Date(), curMonth = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 7), cutoff30 = Date.now() - 30 * 86400000;
+      const rangeLabel = range === "month" ? now.toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : range === "30d" ? "Last 30 Days" : "All Time";
+
+      const matchesDate = (dateStr, createdAtMs) => {
+        if (range === "all") return true;
+        if (range === "month") {
+          if (dateStr) return String(dateStr).startsWith(curMonth);
+          const d = new Date(createdAtMs || 0);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` === curMonth;
+        }
+        return (dateStr ? new Date(dateStr + "T00:00:00").getTime() : (createdAtMs || 0)) >= cutoff30;
+      };
+
+      rcptGenBtn.disabled = true; rcptGenBtn.textContent = "Building Receipt…";
+      try {
+        const userLabel = profile.displayName || me.username, userHandle = me.username, userUid = profile.publicUid || "";
+        const sections = [], catTotals = {}; let grandTotal = 0, totalCount = 0;
+
+        if (wantPersonal) {
+          const pList = personal.filter(p => matchesDate(p.date, p.createdAt)).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.createdAt || 0) - (a.createdAt || 0));
+          const pTotal = pList.reduce((s, p) => s + (p.paise || 0), 0);
+          grandTotal += pTotal; totalCount += pList.length;
+          pList.forEach(p => { const k = p.category || "other"; catTotals[k] = (catTotals[k] || 0) + (p.paise || 0); });
+          sections.push({
+            icon: "👛", title: "Personal Expenses", meta: `${pList.length} ${pList.length === 1 ? "entry" : "entries"} · Private spending`, total: pTotal,
+            rows: pList.map(p => ({ date: p.date ? new Date(p.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—", desc: p.desc || "Personal Expense", cat: p.category || "other", payer: userLabel, paise: p.paise || 0, isSettlement: false }))
+          });
+        }
+
+        for (const gid of pickedGids) {
+          const g = groups.find(x => x.id === gid); if (!g) continue;
+          const eSnap = await getDocs(collection(db, "groups", gid, "expenses"));
+          const allExps = eSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          const nameOf = uid => (g.memberNames && g.memberNames[uid]) || (uid === me.uid ? userLabel : "Member");
+          const filtered = allExps.filter(ex => {
+            const isSet = !!ex.isSettlement || ex.category === "settlement";
+            if (isSet && !includeSettledRows) return false;
+            return matchesDate(null, ex.createdAt);
+          });
+          const realFiltered = filtered.filter(ex => !ex.isSettlement && ex.category !== "settlement");
+          const gTotal = realFiltered.reduce((s, ex) => s + (ex.paise || 0), 0);
+          grandTotal += gTotal; totalCount += filtered.length;
+          realFiltered.forEach(ex => { const k = ex.category || "other"; catTotals[k] = (catTotals[k] || 0) + (ex.paise || 0); });
+          const settlements = includeSettle ? calcSet(calcBal(g, allExps)).map(s => ({ from: nameOf(s.from), to: nameOf(s.to), paise: s.paise })) : undefined;
+          sections.push({
+            icon: "👥", title: g.name || "Untitled Group", meta: `Code: ${g.id} · ${(g.members || []).length} members · ${filtered.length} ${filtered.length === 1 ? "entry" : "entries"}`, total: gTotal, settlements,
+            rows: filtered.map(ex => {
+              const isSet = !!ex.isSettlement || ex.category === "settlement", n = Array.isArray(ex.participants) ? ex.participants.length : 1;
+              return { date: new Date(ex.createdAt || Date.now()).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }), desc: ex.desc || "Group Expense", sub: isSet ? "Settlement payment" : (ex.splitType === "percent" ? `Split by % (${n})` : ex.splitType === "exact" ? `Custom split (${n})` : `Split ${n} ways`), cat: isSet ? "settlement" : (ex.category || "other"), payer: nameOf(ex.payer || ex.createdBy), paise: ex.paise || 0, isSettlement: isSet };
+            })
+          });
+        }
+
+        const html = buildReceiptHtml({ userLabel, userHandle, userUid, rangeLabel, styleMode, sections, catTotals, grandTotal, totalCount, includeCats, includeSettle });
+        const win = window.open("", "_blank");
+        if (win) { win.document.open(); win.document.write(html); win.document.close(); }
+        else {
+          const blob = new Blob([html], { type: "text/html;charset=utf-8" }), url = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = url; a.download = `erbium-receipt-${curMonth}.html`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+          showToast("Receipt downloaded! Open it to Print / Save PDF 🧾");
+        }
+        rcptModal.classList.remove("is-open");
+      } catch (err) { console.error("Receipt build error:", err); showToast("Receipt generate nahi ho payi", true); }
+      finally { rcptGenBtn.disabled = false; rcptGenBtn.textContent = "Generate Pro Receipt 🧾"; }
+    });
+
+    /* Intercept Personal & Group Print buttons to launch Pro Receipt Studio */
+    document.addEventListener("click", e => {
+      const el = e.target?.closest?.('[data-act="printPersonalReceipt"], [data-act="printGroupReceipt"]');
+      if (!el) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (el.dataset.act === "printPersonalReceipt") openReceiptStudio({ personal: true, groupId: null, allGroups: false });
+      else openReceiptStudio({ personal: false, groupId: store().currentGroupId || null, allGroups: false });
+    }, true);
+
+    rcptBtn?.addEventListener("click", e => { e.stopPropagation(); openReceiptStudio({ personal: true, groupId: null, allGroups: true }); });
+    $("rcpt-close")?.addEventListener("click", () => rcptModal.classList.remove("is-open"));
+    $("rcpt-cancel")?.addEventListener("click", () => rcptModal.classList.remove("is-open"));
+    rcptModal?.addEventListener("click", e => { if (e.target === rcptModal) rcptModal.classList.remove("is-open"); });
+    $("rcpt-sel-all")?.addEventListener("click", () => { rcptPersonalChk.checked = true; rcptGroupsWrap.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = true; }); });
+    $("rcpt-sel-none")?.addEventListener("click", () => { rcptPersonalChk.checked = false; rcptGroupsWrap.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = false; }); });
 
     document.addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
+      if (rcptModal?.classList.contains("is-open")) rcptModal.classList.remove("is-open");
       if (actModal?.classList.contains("is-open")) actModal.classList.remove("is-open");
       if (gsetModal?.classList.contains("is-open")) gsetModal.classList.remove("is-open");
       if (obModal?.classList.contains("is-open")) finishOb(true);
     });
 
-    /* ================= D. UNIFIED FIRESTORE LISTENERS ================= */
-    function cleanupAll() {
-      unsubs.forEach(f => { try { f(); } catch {} }); unsubs = [];
-      Object.values(childUnsubs).forEach(arr => arr.forEach(f => { try { f(); } catch {} })); childUnsubs = {};
-      groupsMap = {}; friendsList = []; prevGroupState = {};
-      buckets = { groups: [], personal: [], requests: [], groupExp: {}, groupMsg: {} };
-      seenMsgs.clear(); seenExps.clear(); seenReqs.clear();
+    /* ================= E. CAPPED CHILD LISTENERS (MAX 5 ACTIVE GROUPS) ================= */
+    function cleanupChildren() {
+      Object.values(childUnsubs).forEach(arr => arr.forEach(f => { try { f(); } catch {} }));
+      childUnsubs = {}; groupExpBuckets = {}; groupMsgBuckets = {};
+      prevGroupState = {}; seenMsgs.clear(); seenExps.clear(); seenReqs.clear(); initReqDone = false;
     }
 
-    function watchGroupChildren(gid, uid) {
-      if (childUnsubs[gid]) return;
-      const arr = [];
-      const nameOf = id => { const g = groupsMap[gid] || {}; return id === uid ? "You" : (g.memberNames?.[id] || "A friend"); };
+    function syncGroupChildWatchers(uid, groups) {
+      const { db } = store(); if (!db) return;
+      const topGroups = groups.slice(0, 5), keepIds = new Set(topGroups.map(g => g.id));
 
-      let initExp = true;
-      arr.push(onSnapshot(query(collection(db, "groups", gid, "expenses"), orderBy("createdAt", "desc"), limit(12)), snap => {
-        const gName = groupsMap[gid]?.name || "Group";
-        buckets.groupExp[gid] = snap.docs.map(d => {
-          const x = d.data(), isSet = x.isSettlement || x.category === "settlement";
-          const who = nameOf(x.payer || x.paidBy || x.createdBy), amt = fmtINR(x.paise || 0), lbl = x.desc || x.title || "Group Expense";
-          return { id: `gexp-${gid}-${d.id}`, category: "payments", icon: isSet ? "check" : "payment", title: isSet ? "Payment Confirmed" : "Expense Added", desc: isSet ? `${who} settled ${amt} in ${gName}` : `${who} paid ${amt} for ${lbl} in ${gName}`, ts: toMs(x.createdAt) };
-        });
-        snap.docChanges().forEach(ch => {
-          const k = `${gid}-${ch.doc.id}`;
-          if (initExp) { seenExps.add(k); return; }
-          if (ch.type === "added" && !seenExps.has(k)) {
-            seenExps.add(k); const x = ch.doc.data();
-            if (x.createdBy && x.createdBy !== uid) {
-              const isSet = x.isSettlement || x.category === "settlement", who = nameOf(x.payer || x.paidBy || x.createdBy), amt = fmtINR(x.paise || 0);
-              fireNotification({ icon: isSet ? "✅" : "💸", title: isSet ? `Payment Confirmed · ${gName}` : `New Expense · ${gName}`, body: isSet ? `${who} settled ${amt}` : `${who} paid ${amt} for ${x.desc || "an expense"}`, tag: `exp-${gid}` });
+      Object.keys(childUnsubs).forEach(gid => {
+        if (!keepIds.has(gid)) { childUnsubs[gid].forEach(f => { try { f(); } catch {} }); delete childUnsubs[gid]; delete groupExpBuckets[gid]; delete groupMsgBuckets[gid]; }
+      });
+
+      topGroups.forEach(g => {
+        const gid = g.id; if (childUnsubs[gid]) return;
+        const arr = [];
+        const getG = () => (store().groups || []).find(x => x.id === gid) || g;
+        const nameOf = id => id === uid ? "You" : (getG().memberNames?.[id] || "A friend");
+
+        let initExp = true;
+        arr.push(onSnapshot(query(collection(db, "groups", gid, "expenses"), orderBy("createdAt", "desc"), limit(8)), snap => {
+          const gName = getG().name || "Group";
+          groupExpBuckets[gid] = snap.docs.map(d => {
+            const x = d.data(), isSet = x.isSettlement || x.category === "settlement";
+            const who = nameOf(x.payer || x.createdBy), amt = fmtINR(x.paise || 0), lbl = x.desc || "Group Expense";
+            return { id: `gexp-${gid}-${d.id}`, category: "payments", icon: isSet ? "check" : "payment", title: isSet ? "Payment Confirmed" : "Expense Added", desc: isSet ? `${who} settled ${amt} in ${gName}` : `${who} paid ${amt} for ${lbl} in ${gName}`, ts: toMs(x.createdAt) };
+          });
+          snap.docChanges().forEach(ch => {
+            const k = `${gid}-${ch.doc.id}`;
+            if (initExp) { seenExps.add(k); return; }
+            if (ch.type === "added" && !seenExps.has(k)) {
+              seenExps.add(k); const x = ch.doc.data();
+              if (x.createdBy && x.createdBy !== uid) {
+                const isSet = x.isSettlement || x.category === "settlement", who = nameOf(x.payer || x.createdBy), amt = fmtINR(x.paise || 0);
+                fireNotification({ icon: isSet ? "✅" : "💸", title: isSet ? `Payment Confirmed · ${gName}` : `New Expense · ${gName}`, body: isSet ? `${who} settled ${amt}` : `${who} paid ${amt} for ${x.desc || "an expense"}`, tag: `exp-${gid}` });
+              }
             }
-          }
-        });
-        initExp = false; renderActivityFeed();
-      }, () => {}));
+          });
+          initExp = false; renderActivityFeed();
+        }, () => {}));
 
-      let initMsg = true;
-      arr.push(onSnapshot(query(collection(db, "groups", gid, "messages"), orderBy("createdAt", "desc"), limit(10)), snap => {
-        const gName = groupsMap[gid]?.name || "Group Chat";
-        buckets.groupMsg[gid] = snap.docs.map(d => {
-          const m = d.data(), sender = m.senderId === uid ? "You" : (m.senderName || nameOf(m.senderId));
-          const preview = (m.text || "").length > 68 ? m.text.slice(0, 68) + "…" : (m.text || "");
-          return { id: `gmsg-${gid}-${d.id}`, category: "chat", icon: "chat", title: `New message in ${gName}`, desc: `${sender}: ${preview}`, ts: toMs(m.createdAt) };
-        });
-        snap.docChanges().forEach(ch => {
-          const k = `${gid}-${ch.doc.id}`;
-          if (initMsg) { seenMsgs.add(k); return; }
-          if (ch.type === "added" && !seenMsgs.has(k)) {
-            seenMsgs.add(k); const m = ch.doc.data();
-            if (m.senderId && m.senderId !== uid) {
-              const sender = m.senderName || nameOf(m.senderId);
-              fireNotification({ icon: "💬", title: gName, body: `${sender}: ${m.text || "Sent a message"}`, tag: `chat-${gid}` });
+        let initMsg = true;
+        arr.push(onSnapshot(query(collection(db, "groups", gid, "messages"), orderBy("createdAt", "desc"), limit(8)), snap => {
+          const gName = getG().name || "Group Chat";
+          groupMsgBuckets[gid] = snap.docs.map(d => {
+            const m = d.data(), sender = m.senderId === uid ? "You" : (m.senderName || nameOf(m.senderId));
+            const preview = (m.text || "").length > 68 ? m.text.slice(0, 68) + "…" : (m.text || "");
+            return { id: `gmsg-${gid}-${d.id}`, category: "chat", icon: "chat", title: `New message in ${gName}`, desc: `${sender}: ${preview}`, ts: toMs(m.createdAt) };
+          });
+          snap.docChanges().forEach(ch => {
+            const k = `${gid}-${ch.doc.id}`;
+            if (initMsg) { seenMsgs.add(k); return; }
+            if (ch.type === "added" && !seenMsgs.has(k)) {
+              seenMsgs.add(k); const m = ch.doc.data();
+              if (m.senderId && m.senderId !== uid) {
+                const sender = m.senderName || nameOf(m.senderId);
+                fireNotification({ icon: "💬", title: gName, body: `${sender}: ${m.text || "Sent a message"}`, tag: `chat-${gid}` });
+              }
             }
-          }
-        });
-        initMsg = false; renderActivityFeed();
-      }, () => {}));
+          });
+          initMsg = false; renderActivityFeed();
+        }, () => {}));
 
-      childUnsubs[gid] = arr;
-    }
-
-    function startAllWatchers(uid) {
-      cleanupAll();
-      let initGrp = true;
-      unsubs.push(onSnapshot(query(collection(db, "groups"), where("members", "array-contains", uid)), snap => {
-        const active = new Set();
-        buckets.groups = snap.docs.map(d => {
-          const g = d.data(), gid = d.id; active.add(gid);
-          const prev = prevGroupState[gid];
-          if (!initGrp && prev) {
-            if (g.name && prev.name && g.name !== prev.name) fireNotification({ icon: "✏️", title: "Group Renamed", body: `"${prev.name}" is now "${g.name}"`, tag: `ren-${gid}` });
-            if ((g.members || []).length > prev.count) fireNotification({ icon: "👋", title: g.name || "Group Update", body: `A new member joined ${g.name || "your group"}!`, tag: `join-${gid}` });
-          }
-          groupsMap[gid] = g; prevGroupState[gid] = { name: g.name || "", count: (g.members || []).length };
-          watchGroupChildren(gid, uid);
-          return { id: `grp-${gid}`, category: "groups", icon: "group", title: "Group Active", desc: `${g.name || "Untitled Group"} is active with ${(g.members || []).length} member${(g.members || []).length === 1 ? "" : "s"}!`, ts: toMs(g.createdAt) };
-        });
-        Object.keys(childUnsubs).forEach(gid => {
-          if (!active.has(gid)) { childUnsubs[gid].forEach(f => { try { f(); } catch {} }); delete childUnsubs[gid]; delete groupsMap[gid]; delete prevGroupState[gid]; delete buckets.groupExp[gid]; delete buckets.groupMsg[gid]; }
-        });
-        initGrp = false; renderActivityFeed();
-        if (gsetModal?.classList.contains("is-open")) renderGroupSettings();
-      }, () => {}));
-
-      unsubs.push(onSnapshot(query(collection(db, "users", uid, "personal"), orderBy("createdAt", "desc"), limit(15)), snap => {
-        buckets.personal = snap.docs.map(d => {
-          const p = d.data();
-          return { id: `per-${d.id}`, category: "payments", icon: "check", title: "Personal Spend Logged", desc: `You spent ${fmtINR(p.paise || 0)} on ${p.desc || p.title || p.category || "Personal Expense"}`, ts: toMs(p.createdAt) };
-        });
-        renderActivityFeed();
-      }, () => {}));
-
-      unsubs.push(onSnapshot(collection(db, "users", uid, "friends"), async snap => {
-        friendsList = await Promise.all(snap.docs.map(async d => {
-          try { const u = await getDoc(doc(db, "users", d.id)); const x = u.exists() ? u.data() : {}; return { uid: d.id, name: x.displayName || x.username || "Friend", avatar: x.avatarEmoji || "" }; }
-          catch { return { uid: d.id, name: "Friend", avatar: "" }; }
-        }));
-        if (gsetModal?.classList.contains("is-open")) renderGroupSettings();
-      }, () => {}));
-
-      let initReq = true;
-      unsubs.push(onSnapshot(collection(db, "users", uid, "friendRequests"), snap => {
-        buckets.requests = snap.docs.map(d => {
-          const r = d.data(), from = r.fromName || r.displayName || r.fromUsername || "Someone";
-          return { id: `freq-${d.id}`, category: "groups", icon: "flag", title: "New Friend Request", desc: `${from} wants to connect with you on Erbium!`, ts: toMs(r.sentAt || r.createdAt) || Date.now() };
-        });
-        snap.docChanges().forEach(ch => {
-          if (initReq) { seenReqs.add(ch.doc.id); return; }
-          if (ch.type === "added" && !seenReqs.has(ch.doc.id)) {
-            seenReqs.add(ch.doc.id); const r = ch.doc.data();
-            fireNotification({ icon: "🤝", title: "New Friend Request", body: `${r.fromName || r.fromUsername || "Someone"} sent you a friend request!`, tag: `freq-${ch.doc.id}` });
-          }
-        });
-        initReq = false; renderActivityFeed();
-      }, () => {}));
-    }
-
-    if (auth && db) {
-      onAuthStateChanged(auth, async user => {
-        currentUser = user || null;
-        syncNotifUI();
-        if (!user) {
-          cleanupAll();
-          bellBtn?.classList.remove("is-visible"); gsetBtn?.classList.remove("is-visible");
-          actModal?.classList.remove("is-open"); gsetModal?.classList.remove("is-open"); obModal?.classList.remove("is-open");
-          return;
-        }
-        bellBtn?.classList.add("is-visible"); gsetBtn?.classList.add("is-visible");
-        startAllWatchers(user.uid);
-
-        let shown = false; try { shown = sessionStorage.getItem("erbium-ob-shown-" + user.uid) === "1"; } catch {}
-        if (!shown) {
-          let flow = "first", dn = user.email ? user.email.split("@")[0] : "friend";
-          try { const snap = await getDoc(doc(db, "users", user.uid)); if (snap.exists()) { const d = snap.data(); if (d.displayName) dn = d.displayName; if (d.onboardingDone) flow = "back"; } } catch {}
-          obName = dn;
-          const waitOpen = () => {
-            if (!currentUser || currentUser.uid !== user.uid) return;
-            const intro = $("intro-screen"), wt = $("welcome-theme-modal");
-            if ((intro && !intro.classList.contains("is-gone")) || (wt && wt.classList.contains("is-open"))) setTimeout(waitOpen, 250);
-            else setTimeout(() => { if (currentUser?.uid === user.uid) openOnboarding(flow, dn); }, 180);
-          };
-          setTimeout(waitOpen, 350);
-        }
+        childUnsubs[gid] = arr;
       });
     }
-  </script>
-  <!-- ===== ERBIUM PRO RECEIPT STUDIO (MULTI-SOURCE + BRANDED PDF DESIGN) ===== -->
-<style>
-  #rcpt-open-btn { display: none; }
-  #rcpt-open-btn.is-visible { display: inline-flex; }
 
-  #rcpt-modal {
-    position: fixed; inset: 0; z-index: 100022;
-    background: rgba(15, 23, 42, 0.56);
-    display: none; align-items: flex-end; justify-content: center; padding: 12px;
-  }
-  #rcpt-modal.is-open { display: flex; }
-  @media (min-width: 640px) { #rcpt-modal { align-items: center; padding: 18px; } }
+    function handleStoreSync(e) {
+      const reason = e?.detail?.reason || "sync";
+      const { me, profile = {}, groups = [], friendRequests = [] } = store();
+      syncNotifUI();
 
-  .rcpt-card {
-    width: 100%; max-width: 480px; max-height: 90vh;
-    display: flex; flex-direction: column; overflow: hidden;
-    border-radius: 22px; background: var(--card, #ffffff); color: var(--ink, #111827);
-    border: 1.5px solid var(--erb-frame-border, rgba(92, 141, 107, 0.35));
-    box-shadow: 0 22px 56px rgba(0, 0, 0, 0.28);
-  }
-  .rcpt-head {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 18px 12px; border-bottom: 1px solid color-mix(in srgb, var(--ink, #111827) 9%, transparent);
-    flex-shrink: 0;
-  }
-  .rcpt-head h2 { margin: 0; font-family: var(--font-display); font-size: 1.14rem; }
-  .rcpt-close {
-    width: 32px; height: 32px; border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--ink, #111827) 14%, transparent);
-    background: transparent; color: var(--muted, #64748b); font-weight: 700; cursor: pointer;
-    display: grid; place-items: center;
-  }
-  .rcpt-body { flex: 1; overflow-y: auto; padding: 14px 18px 18px; }
-  .rcpt-sec-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin: 0 0 8px;
-  }
-  .rcpt-lbl {
-    font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
-    letter-spacing: 0.06em; color: var(--muted, #64748b);
-  }
-  .rcpt-mini-acts { display: flex; gap: 8px; }
-  .rcpt-link {
-    border: 0; background: none; padding: 0; font-size: 0.75rem; font-weight: 700;
-    color: var(--gold, #5c8d6b); cursor: pointer;
-  }
-
-  .rcpt-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
-  .rcpt-check-row {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 12px; border-radius: 13px; cursor: pointer;
-    border: 1.5px solid color-mix(in srgb, var(--ink, #111827) 11%, transparent);
-    background: color-mix(in srgb, var(--paper, #f5f8f2) 60%, var(--card, #ffffff));
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-  }
-  .rcpt-check-row:has(input:checked) {
-    border-color: var(--gold, #5c8d6b);
-    background: color-mix(in srgb, var(--gold, #5c8d6b) 13%, var(--card, #ffffff));
-  }
-  .rcpt-check-row input { width: 17px; height: 17px; margin: 0; accent-color: var(--gold, #5c8d6b); flex-shrink: 0; cursor: pointer; }
-  .rcpt-row-ico {
-    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
-    background: color-mix(in srgb, var(--gold, #5c8d6b) 18%, var(--card, #ffffff));
-    display: grid; place-items: center; font-size: 0.95rem;
-  }
-  .rcpt-row-txt { flex: 1; min-width: 0; }
-  .rcpt-row-txt b { display: block; font-size: 0.87rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rcpt-row-txt small { display: block; font-size: 0.72rem; color: var(--muted, #64748b); }
-
-  .rcpt-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-  .rcpt-field label { display: block; font-size: 0.71rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted, #64748b); margin-bottom: 5px; }
-  .rcpt-field select {
-    width: 100%; height: 40px; padding: 0 10px; border-radius: 11px;
-    background: var(--card, #ffffff); color: var(--ink, #111827); font-size: 0.84rem; font-weight: 600;
-  }
-
-  .rcpt-toggles {
-    display: flex; flex-direction: column; gap: 8px; padding: 12px;
-    border-radius: 14px; margin-bottom: 14px;
-    border: 1px solid color-mix(in srgb, var(--ink, #111827) 10%, transparent);
-    background: color-mix(in srgb, var(--paper, #f5f8f2) 55%, var(--card, #ffffff));
-  }
-  .rcpt-toggle {
-    display: flex; align-items: center; gap: 9px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
-  }
-  .rcpt-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold, #5c8d6b); }
-
-  .rcpt-foot {
-    padding: 12px 18px max(14px, env(safe-area-inset-bottom));
-    border-top: 1px solid color-mix(in srgb, var(--ink, #111827) 9%, transparent);
-    display: flex; gap: 8px; flex-shrink: 0;
-  }
-</style>
-
-<!-- Receipt Studio Modal -->
-<div id="rcpt-modal" role="dialog" aria-modal="true" aria-label="Receipt Studio">
-  <div class="rcpt-card">
-    <div class="rcpt-head">
-      <h2>🧾 Receipt Studio</h2>
-      <button type="button" class="rcpt-close" id="rcpt-close" aria-label="Close">✕</button>
-    </div>
-
-    <div class="rcpt-body">
-      <div class="rcpt-sec-head">
-        <span class="rcpt-lbl">Select What to Include</span>
-        <div class="rcpt-mini-acts">
-          <button type="button" class="rcpt-link" id="rcpt-sel-all">Select all</button>
-          <button type="button" class="rcpt-link" id="rcpt-sel-none" style="color:var(--muted,#64748b);">Clear</button>
-        </div>
-      </div>
-
-      <div class="rcpt-list" id="rcpt-sources-list">
-        <label class="rcpt-check-row">
-          <input type="checkbox" id="rcpt-personal-chk" checked>
-          <span class="rcpt-row-ico">👛</span>
-          <span class="rcpt-row-txt">
-            <b>Personal Expenses</b>
-            <small>Your private personal spending entries</small>
-          </span>
-        </label>
-        <div id="rcpt-groups-wrap" style="display:flex;flex-direction:column;gap:7px;"></div>
-      </div>
-
-      <div class="rcpt-grid2">
-        <div class="rcpt-field">
-          <label for="rcpt-range">Date Range</label>
-          <select id="rcpt-range">
-            <option value="month">This Month</option>
-            <option value="30d">Last 30 Days</option>
-            <option value="all">All Time</option>
-          </select>
-        </div>
-        <div class="rcpt-field">
-          <label for="rcpt-style">Receipt Theme</label>
-          <select id="rcpt-style">
-            <option value="emerald">Emerald Pro</option>
-            <option value="midnight">Midnight Executive</option>
-            <option value="classic">Minimal Ink (B&amp;W)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="rcpt-toggles">
-        <label class="rcpt-toggle"><input type="checkbox" id="rcpt-opt-cats" checked><span>Include Category Breakdown Chart</span></label>
-        <label class="rcpt-toggle"><input type="checkbox" id="rcpt-opt-settle" checked><span>Include Group Settlement Summary</span></label>
-        <label class="rcpt-toggle"><input type="checkbox" id="rcpt-opt-settled"><span>Show Settled / Paid entries in table</span></label>
-      </div>
-    </div>
-
-    <div class="rcpt-foot">
-      <button type="button" class="btn ghost" id="rcpt-cancel" style="flex:0 0 auto;width:auto;padding:0 16px;">Cancel</button>
-      <button type="button" class="btn primary" id="rcpt-generate-btn" style="flex:1;">Generate Pro Receipt 🧾</button>
-    </div>
-  </div>
-</div>
-
-<script type="module">
-  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import {
-    getFirestore, doc, getDoc, getDocs, collection, query, where
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-  import { firebaseConfig } from "./firebase-config.js";
-
-  const configMissing = !firebaseConfig || Object.values(firebaseConfig).some(v => !v || String(v).includes("PASTE"));
-  let auth = null, db = null;
-  if (!configMissing) {
-    try {
-      const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
-    } catch (err) { console.error("Receipt Studio Firebase init error:", err); }
-  }
-
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fmtINR = p => "₹" + (Math.abs(Number(p) || 0) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const showToast = (msg, bad = false) => {
-    const t = $("toast"); if (!t) return;
-    t.textContent = msg; t.className = bad ? "show bad" : "show";
-    clearTimeout(t._rcptT); t._rcptT = setTimeout(() => { t.className = ""; }, 2600);
-  };
-
-  const CATS = {
-    food: ["🍽️", "Food", "#f59e0b"],
-    groceries: ["🛒", "Groceries", "#14b8a6"],
-    travel: ["🚌", "Travel", "#3b82f6"],
-    fuel: ["⛽", "Fuel", "#f97316"],
-    rent: ["🏠", "Rent/Stay", "#6366f1"],
-    bills: ["💡", "Bills/Wi-Fi", "#334155"],
-    shopping: ["🛍️", "Shopping", "#8b5cf6"],
-    work: ["💼", "Work/Office", "#2563eb"],
-    study: ["📚", "Study/Books", "#0ea5e9"],
-    fun: ["🎬", "Fun/Outing", "#ef4444"],
-    health: ["💊", "Health", "#10b981"],
-    subs: ["📱", "Recharge", "#a855f7"],
-    gifts: ["🎁", "Gifts/Events", "#ec4899"],
-    settlement: ["💸", "Settlement", "#10b981"],
-    other: ["📦", "Other", "#64748b"]
-  };
-  const catInfo = k => CATS[k] || CATS.other;
-
-  /* Add Receipt Studio shortcut button into Top Dock */
-  const dock = $("switcher-dock");
-  const rcptBtn = document.createElement("button");
-  rcptBtn.type = "button";
-  rcptBtn.id = "rcpt-open-btn";
-  rcptBtn.className = "picker-btn icon-only";
-  rcptBtn.title = "Receipt Studio (Print / Save PDF)";
-  rcptBtn.setAttribute("aria-label", "Open Receipt Studio");
-  rcptBtn.innerHTML = `<span aria-hidden="true">🧾</span>`;
-  if (dock) {
-    const gset = $("gset-open-btn");
-    if (gset && gset.nextSibling) dock.insertBefore(rcptBtn, gset.nextSibling);
-    else dock.prepend(rcptBtn);
-  }
-
-  const rcptModal = $("rcpt-modal");
-  const groupsWrap = $("rcpt-groups-wrap");
-  const personalChk = $("rcpt-personal-chk");
-  const genBtn = $("rcpt-generate-btn");
-
-  let activeUser = null;
-  let cachedGroups = [];
-
-  function calcBalances(g, exps) {
-    const bal = {};
-    (g.members || []).forEach(u => { bal[u] = 0; });
-    for (const e of exps) {
-      bal[e.payer] = (bal[e.payer] || 0) + (e.paise || 0);
-      if (e.shares && Object.keys(e.shares).length) {
-        for (const [p, amt] of Object.entries(e.shares)) bal[p] = (bal[p] || 0) - amt;
-      } else if (Array.isArray(e.participants) && e.participants.length) {
-        const ppl = [...e.participants].sort();
-        const sh = Math.floor(e.paise / ppl.length);
-        let rem = e.paise - sh * ppl.length;
-        for (const p of ppl) bal[p] = (bal[p] || 0) - sh - (rem-- > 0 ? 1 : 0);
-      }
-    }
-    return bal;
-  }
-
-  function calcSettlements(bal) {
-    const cred = [], debt = [];
-    for (const [u, v] of Object.entries(bal)) {
-      if (v > 0) cred.push({ u, v });
-      else if (v < 0) debt.push({ u, v: -v });
-    }
-    const ord = (a, b) => b.v - a.v || a.u.localeCompare(b.u);
-    cred.sort(ord); debt.sort(ord);
-    const out = [];
-    let i = 0, j = 0;
-    while (i < debt.length && j < cred.length) {
-      const pay = Math.min(debt[i].v, cred[j].v);
-      out.push({ from: debt[i].u, to: cred[j].u, paise: pay });
-      debt[i].v -= pay; cred[j].v -= pay;
-      if (debt[i].v === 0) i++;
-      if (cred[j].v === 0) j++;
-    }
-    return out;
-  }
-
-  async function openReceiptStudio(preset = { personal: true, groupName: null, allGroups: false }) {
-    if (!activeUser || !db) return showToast("Please log in first", true);
-    rcptModal.classList.add("is-open");
-    personalChk.checked = !!preset.personal;
-    groupsWrap.innerHTML = `<div style="font-size:0.8rem;color:var(--muted,#64748b);padding:6px 4px;">Loading your groups…</div>`;
-
-    try {
-      const gSnap = await getDocs(query(collection(db, "groups"), where("members", "array-contains", activeUser.uid)));
-      cachedGroups = gSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      if (!cachedGroups.length) {
-        groupsWrap.innerHTML = `<div style="font-size:0.78rem;color:var(--muted,#64748b);padding:4px;">No groups yet — you can still generate a Personal receipt.</div>`;
+      if (!me) {
+        if (lastUid) { cleanupChildren(); lastUid = null; obTriggeredUid = null; }
+        bellBtn?.classList.remove("is-visible"); gsetBtn?.classList.remove("is-visible"); rcptBtn?.classList.remove("is-visible");
+        actModal?.classList.remove("is-open"); gsetModal?.classList.remove("is-open"); obModal?.classList.remove("is-open"); rcptModal?.classList.remove("is-open");
         return;
       }
 
-      groupsWrap.innerHTML = cachedGroups.map(g => {
-        const checked = preset.allGroups || (preset.groupName && g.name === preset.groupName);
-        const cnt = (g.members || []).length;
-        return `
-          <label class="rcpt-check-row">
-            <input type="checkbox" data-rcpt-gid="${esc(g.id)}" ${checked ? "checked" : ""}>
-            <span class="rcpt-row-ico">👥</span>
-            <span class="rcpt-row-txt">
-              <b>${esc(g.name || "Untitled Group")}</b>
-              <small>${cnt} ${cnt === 1 ? "member" : "members"} · Code: ${esc(g.id)}</small>
-            </span>
-          </label>`;
-      }).join("");
-    } catch (err) {
-      console.error(err);
-      groupsWrap.innerHTML = `<div style="font-size:0.78rem;color:var(--neg,#e05263);padding:4px;">Could not load groups.</div>`;
-    }
-  }
+      if (lastUid !== me.uid) { cleanupChildren(); lastUid = me.uid; }
+      bellBtn?.classList.add("is-visible"); gsetBtn?.classList.add("is-visible"); rcptBtn?.classList.add("is-visible");
 
-  function buildReceiptHtml({ userLabel, userHandle, userUid, rangeLabel, styleMode, sections, catTotals, grandTotal, totalCount, includeCats, includeSettle }) {
-    const now = new Date();
-    const dateStr = now.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-    const timeStr = now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-    const stmtId = `ERB-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}-${Math.floor(1000 + Math.random() * 9000)}`;
-
-    const palette = styleMode === "midnight"
-      ? { heroBg: "linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%)", accent: "#6366f1", soft: "#eef2ff", ink: "#0f172a", tagBg: "rgba(255,255,255,0.14)", heroText: "#ffffff" }
-      : styleMode === "classic"
-        ? { heroBg: "#111827", accent: "#111827", soft: "#f3f4f6", ink: "#111827", tagBg: "rgba(255,255,255,0.15)", heroText: "#ffffff" }
-        : { heroBg: "linear-gradient(135deg, #1b3a2b 0%, #2d5a42 52%, #477a5d 100%)", accent: "#2d6a4f", soft: "#ecfdf5", ink: "#132a1e", tagBg: "rgba(255,255,255,0.16)", heroText: "#ffffff" };
-
-    const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-    const topCat = catEntries[0] ? `${catInfo(catEntries[0][0])[0]} ${catInfo(catEntries[0][0])[1]}` : "—";
-    const topCatPct = catEntries[0] && grandTotal > 0 ? Math.round((catEntries[0][1] / grandTotal) * 100) + "%" : "0%";
-
-    const catBarsHtml = includeCats && catEntries.length ? `
-      <section class="block">
-        <div class="block-head"><h3>Category Breakdown</h3><span>${catEntries.length} categories</span></div>
-        <div class="cat-grid">
-          ${catEntries.map(([k, val]) => {
-            const [ico, lbl, col] = catInfo(k);
-            const pct = grandTotal > 0 ? Math.max(2, Math.round((val / grandTotal) * 100)) : 0;
-            const barCol = styleMode === "classic" ? "#374151" : col;
-            return `
-              <div class="cat-item">
-                <div class="cat-top"><span>${ico} <b>${esc(lbl)}</b></span><span class="mono">${fmtINR(val)} <em>(${pct}%)</em></span></div>
-                <div class="cat-track"><span class="cat-fill" style="width:${pct}%;background:${barCol};"></span></div>
-              </div>`;
-          }).join("")}
-        </div>
-      </section>` : "";
-
-    const sectionsHtml = sections.map(sec => `
-      <section class="block">
-        <div class="sec-head">
-          <div>
-            <h3>${sec.icon} ${esc(sec.title)}</h3>
-            <small>${esc(sec.meta)}</small>
-          </div>
-          <div class="sec-total mono">${fmtINR(sec.total)}</div>
-        </div>
-        ${sec.rows.length ? `
-          <table>
-            <thead>
-              <tr>
-                <th style="width:15%;">Date</th>
-                <th style="width:36%;">Description</th>
-                <th style="width:19%;">Category</th>
-                <th style="width:15%;">Paid By</th>
-                <th class="num" style="width:15%;">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sec.rows.map(r => {
-                const [ico, lbl] = catInfo(r.cat);
-                return `
-                  <tr class="${r.isSettlement ? "is-settle" : ""}">
-                    <td class="muted">${esc(r.date)}</td>
-                    <td><b>${esc(r.desc)}</b>${r.sub ? `<div class="row-sub">${esc(r.sub)}</div>` : ""}</td>
-                    <td><span class="cat-pill">${ico} ${esc(lbl)}</span></td>
-                    <td>${esc(r.payer)}</td>
-                    <td class="num mono">${fmtINR(r.paise)}</td>
-                  </tr>`;
-              }).join("")}
-            </tbody>
-          </table>` : `<div class="empty-sec">No matching entries in this period.</div>`}
-        ${includeSettle && sec.settlements !== undefined ? `
-          <div class="settle-box">
-            <div class="settle-title">⚖️ Settlement Summary · ${esc(sec.title)}</div>
-            ${sec.settlements.length
-              ? `<div class="settle-list">${sec.settlements.map(s => `<div class="settle-row"><span><b>${esc(s.from)}</b> pays <b>${esc(s.to)}</b></span><span class="mono settle-amt">${fmtINR(s.paise)}</span></div>`).join("")}</div>`
-              : `<div class="settled-ok">✅ All settled up! Nobody owes anyone in this group.</div>`}
-          </div>` : ""}
-      </section>`).join("");
-
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Erbium Statement · ${stmtId}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    body { margin: 0; background: #eef2f6; color: ${palette.ink}; font-family: "DM Sans", -apple-system, sans-serif; padding: 20px 14px 44px; }
-    .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
-    .toolbar { max-width: 800px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #ffffff; padding: 10px 14px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(15,23,42,0.06); }
-    .toolbar b { font-family: "Sora", sans-serif; font-size: 0.9rem; }
-    .tb-acts { display: flex; gap: 8px; }
-    .tb-btn { border: 0; border-radius: 10px; padding: 9px 15px; font-family: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
-    .tb-btn.pri { background: ${palette.accent}; color: #fff; }
-    .tb-btn.sec { background: #f1f5f9; color: #334155; }
-
-    .paper { max-width: 800px; margin: 0 auto; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12); border: 1px solid #e2e8f0; }
-
-    .hero { background: ${palette.heroBg}; color: ${palette.heroText}; padding: 26px 28px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
-    .brand-lock { display: flex; align-items: center; gap: 14px; }
-    .brand-mark { width: 54px; height: 54px; flex-shrink: 0; }
-    .brand-lock h1 { margin: 0; font-family: "Sora", sans-serif; font-size: 1.55rem; letter-spacing: -0.03em; line-height: 1.05; }
-    .brand-lock p { margin: 4px 0 0; font-size: 0.8rem; opacity: 0.82; }
-    .hero-meta { text-align: right; }
-    .stmt-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: ${palette.tagBg}; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
-    .hero-meta .id { font-size: 0.94rem; font-weight: 700; }
-    .hero-meta small { display: block; font-size: 0.76rem; opacity: 0.82; margin-top: 2px; }
-
-    .info-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 28px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 0.82rem; }
-    .info-strip b { color: ${palette.ink}; }
-    .scope-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .scope-tag { padding: 4px 10px; border-radius: 999px; background: ${palette.soft}; color: ${palette.accent}; font-size: 0.74rem; font-weight: 700; border: 1px solid rgba(0,0,0,0.06); }
-
-    .content { padding: 22px 28px 26px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
-    .kpi { padding: 14px 16px; border-radius: 14px; border: 1px solid #e2e8f0; background: #ffffff; }
-    .kpi.main { background: ${palette.soft}; border-color: ${palette.accent}44; }
-    .kpi small { display: block; font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 4px; }
-    .kpi strong { display: block; font-size: 1.38rem; color: ${palette.ink}; line-height: 1.15; }
-    .kpi.main strong { color: ${palette.accent}; }
-    .kpi span { display: block; font-size: 0.74rem; color: #64748b; margin-top: 3px; }
-
-    .block { margin-bottom: 22px; page-break-inside: avoid; }
-    .block-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .block-head h3, .sec-head h3 { margin: 0; font-family: "Sora", sans-serif; font-size: 1rem; letter-spacing: -0.02em; }
-    .block-head span { font-size: 0.76rem; color: #64748b; font-weight: 600; }
-
-    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 18px; padding: 14px 16px; border-radius: 14px; border: 1px solid #e2e8f0; background: #fcfcfd; }
-    .cat-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; margin-bottom: 5px; }
-    .cat-top em { font-style: normal; color: #64748b; font-size: 0.74rem; }
-    .cat-track { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
-    .cat-fill { display: block; height: 100%; border-radius: 999px; }
-
-    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px 12px 0 0; background: #f8fafc; border: 1px solid #e2e8f0; border-bottom: 0; }
-    .sec-head small { display: block; font-size: 0.75rem; color: #64748b; margin-top: 1px; }
-    .sec-total { font-size: 1.04rem; font-weight: 700; color: ${palette.accent}; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; border: 1px solid #e2e8f0; }
-    th { text-align: left; padding: 9px 10px; font-size: 0.69rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; background: #ffffff; border-bottom: 1.5px solid #e2e8f0; }
-    td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
-    tr:last-child td { border-bottom: 0; }
-    tr.is-settle td { background: #f0fdf4; }
-    th.num, td.num { text-align: right; font-weight: 700; white-space: nowrap; }
-    .muted { color: #64748b; white-space: nowrap; }
-    .row-sub { font-size: 0.72rem; color: #64748b; margin-top: 2px; }
-    .cat-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
-    .empty-sec { padding: 16px; border: 1px solid #e2e8f0; text-align: center; font-size: 0.82rem; color: #64748b; }
-
-    .settle-box { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: ${palette.soft}; border: 1px dashed ${palette.accent}66; }
-    .settle-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: ${palette.accent}; margin-bottom: 7px; }
-    .settle-list { display: flex; flex-direction: column; gap: 5px; }
-    .settle-row { display: flex; justify-content: space-between; font-size: 0.84rem; }
-    .settle-amt { font-weight: 700; color: ${palette.accent}; }
-    .settled-ok { font-size: 0.83rem; font-weight: 600; color: #15803d; }
-
-    .tear-foot { border-top: 2px dashed #cbd5e1; padding: 16px 28px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #f8fafc; font-size: 0.76rem; color: #64748b; }
-    .verified-stamp { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; border: 1.5px solid ${palette.accent}; color: ${palette.accent}; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; }
-
-    @media (max-width: 600px) {
-      .hero, .info-strip, .content, .tear-foot { padding-left: 16px; padding-right: 16px; }
-      .hero-meta { text-align: left; }
-      .kpi-grid, .cat-grid { grid-template-columns: 1fr; }
-      table { font-size: 0.76rem; }
-      th, td { padding: 7px 6px; }
-    }
-    @media print {
-      body { background: #ffffff; padding: 0; }
-      .no-print { display: none !important; }
-      .paper { box-shadow: none; border: 0; border-radius: 0; max-width: 100%; }
-    }
-  </style>
-</head>
-<body>
-  <div class="toolbar no-print">
-    <b>🧾 Erbium Statement Ready</b>
-    <div class="tb-acts">
-      <button type="button" class="tb-btn sec" onclick="window.close()">Close</button>
-      <button type="button" class="tb-btn pri" onclick="window.print()">🖨️ Print / Save PDF</button>
-    </div>
-  </div>
-
-  <article class="paper">
-    <header class="hero">
-      <div class="brand-lock">
-        <svg class="brand-mark" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="8" y="8" width="104" height="104" rx="28" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
-          <text x="24" y="34" fill="#ffffff" opacity="0.85" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">68</text>
-          <text x="96" y="34" text-anchor="end" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="15" font-weight="800">₹</text>
-          <text x="60" y="72" text-anchor="middle" fill="#ffffff" font-family="Sora, sans-serif" font-size="40" font-weight="800">Er</text>
-          <path d="M48 86 Q60 94 72 86" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" fill="none"/>
-        </svg>
-        <div>
-          <h1>Erbium</h1>
-          <p>Smart Expense &amp; Bill Splitting Statement</p>
-        </div>
-      </div>
-      <div class="hero-meta">
-        <div class="stmt-pill">Official Receipt</div>
-        <div class="id mono">#${stmtId}</div>
-        <small>${esc(rangeLabel)} · ${dateStr}, ${timeStr}</small>
-      </div>
-    </header>
-
-    <div class="info-strip">
-      <div>Prepared for <b>${esc(userLabel)}</b> <span style="color:#64748b;">(@${esc(userHandle)}${userUid ? ` · ${esc(userUid)}` : ""})</span></div>
-      <div class="scope-tags">${sections.map(s => `<span class="scope-tag">${s.icon} ${esc(s.title)}</span>`).join("")}</div>
-    </div>
-
-    <div class="content">
-      <div class="kpi-grid">
-        <div class="kpi main">
-          <small>Total Spend Included</small>
-          <strong class="mono">${fmtINR(grandTotal)}</strong>
-          <span>Across ${sections.length} selected ${sections.length === 1 ? "source" : "sources"}</span>
-        </div>
-        <div class="kpi">
-          <small>Total Entries</small>
-          <strong class="mono">${totalCount}</strong>
-          <span>Period: ${esc(rangeLabel)}</span>
-        </div>
-        <div class="kpi">
-          <small>Top Category</small>
-          <strong>${topCat}</strong>
-          <span>${topCatPct} of total spend</span>
-        </div>
-      </div>
-
-      ${catBarsHtml}
-      ${sectionsHtml}
-    </div>
-
-    <footer class="tear-foot">
-      <span class="verified-stamp">✓ Verified Erbium Statement</span>
-      <div>Generated via <b>Erbium</b> · Built by Aditya &amp; Priyanshu</div>
-    </footer>
-  </article>
-</body>
-</html>`;
-  }
-
-  genBtn?.addEventListener("click", async () => {
-    if (!activeUser || !db) return;
-    const wantPersonal = personalChk.checked;
-    const pickedGids = [...groupsWrap.querySelectorAll("input[data-rcpt-gid]:checked")].map(c => c.dataset.rcptGid);
-
-    if (!wantPersonal && !pickedGids.length) {
-      return showToast("Kam se kam Personal ya koi ek Group select karein!", true);
-    }
-
-    const range = $("rcpt-range").value;
-    const styleMode = $("rcpt-style").value;
-    const includeCats = $("rcpt-opt-cats").checked;
-    const includeSettle = $("rcpt-opt-settle").checked;
-    const includeSettledRows = $("rcpt-opt-settled").checked;
-
-    const now = new Date();
-    const curMonth = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 7);
-    const cutoff30 = Date.now() - 30 * 86400000;
-    const rangeLabel = range === "month"
-      ? now.toLocaleDateString("en-IN", { month: "long", year: "numeric" })
-      : range === "30d" ? "Last 30 Days" : "All Time";
-
-    const matchesDate = (dateStr, createdAtMs) => {
-      if (range === "all") return true;
-      if (range === "month") {
-        if (dateStr) return String(dateStr).startsWith(curMonth);
-        const d = new Date(createdAtMs || 0);
-        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-        return ym === curMonth;
-      }
-      const ms = dateStr ? new Date(dateStr + "T00:00:00").getTime() : (createdAtMs || 0);
-      return ms >= cutoff30;
-    };
-
-    genBtn.disabled = true;
-    genBtn.textContent = "Building Receipt…";
-
-    try {
-      const uSnap = await getDoc(doc(db, "users", activeUser.uid));
-      const uData = uSnap.exists() ? uSnap.data() : {};
-      const handle = uData.username || (activeUser.email ? activeUser.email.split("@")[0] : "user");
-      const userLabel = uData.displayName || handle;
-      const userUid = uData.publicUid || "";
-
-      const sections = [];
-      const catTotals = {};
-      let grandTotal = 0;
-      let totalCount = 0;
-
-      /* 1. Personal Expenses */
-      if (wantPersonal) {
-        const pSnap = await getDocs(collection(db, "users", activeUser.uid, "personal"));
-        const pList = pSnap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(p => matchesDate(p.date, p.createdAt))
-          .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.createdAt || 0) - (a.createdAt || 0));
-
-        const pTotal = pList.reduce((s, p) => s + (p.paise || 0), 0);
-        grandTotal += pTotal;
-        totalCount += pList.length;
-        pList.forEach(p => { const k = p.category || "other"; catTotals[k] = (catTotals[k] || 0) + (p.paise || 0); });
-
-        sections.push({
-          icon: "👛",
-          title: "Personal Expenses",
-          meta: `${pList.length} ${pList.length === 1 ? "entry" : "entries"} · Private spending`,
-          total: pTotal,
-          rows: pList.map(p => ({
-            date: p.date ? new Date(p.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—",
-            desc: p.desc || "Personal Expense",
-            cat: p.category || "other",
-            payer: userLabel,
-            paise: p.paise || 0,
-            isSettlement: false
-          }))
+      if (reason === "groups") {
+        groups.forEach(g => {
+          const prev = prevGroupState[g.id];
+          if (prev) {
+            if (g.name && prev.name && g.name !== prev.name) fireNotification({ icon: "✏️", title: "Group Renamed", body: `"${prev.name}" is now "${g.name}"`, tag: `ren-${g.id}` });
+            if ((g.members || []).length > prev.count) fireNotification({ icon: "👋", title: g.name || "Group Update", body: `A new member joined ${g.name || "your group"}!`, tag: `join-${g.id}` });
+          }
+          prevGroupState[g.id] = { name: g.name || "", count: (g.members || []).length };
         });
+        syncGroupChildWatchers(me.uid, groups);
       }
 
-      /* 2. Selected Groups */
-      for (const gid of pickedGids) {
-        const g = cachedGroups.find(x => x.id === gid);
-        if (!g) continue;
-        const eSnap = await getDocs(collection(db, "groups", gid, "expenses"));
-        const allGroupExps = eSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        const nameOf = uid => (g.memberNames && g.memberNames[uid]) || (uid === activeUser.uid ? userLabel : "Member");
-        const filtered = allGroupExps.filter(ex => {
-          const isSet = !!ex.isSettlement || ex.category === "settlement";
-          if (isSet && !includeSettledRows) return false;
-          return matchesDate(null, ex.createdAt);
+      if (reason === "requests") {
+        friendRequests.forEach(r => {
+          if (!initReqDone) { seenReqs.add(r.id); return; }
+          if (!seenReqs.has(r.id)) {
+            seenReqs.add(r.id);
+            fireNotification({ icon: "🤝", title: "New Friend Request", body: `${r.fromName || r.fromUsername || "Someone"} sent you a friend request!`, tag: `freq-${r.id}` });
+          }
         });
-
-        const realFiltered = filtered.filter(ex => !ex.isSettlement && ex.category !== "settlement");
-        const gTotal = realFiltered.reduce((s, ex) => s + (ex.paise || 0), 0);
-        grandTotal += gTotal;
-        totalCount += filtered.length;
-        realFiltered.forEach(ex => { const k = ex.category || "other"; catTotals[k] = (catTotals[k] || 0) + (ex.paise || 0); });
-
-        const settlements = includeSettle
-          ? calcSettlements(calcBalances(g, allGroupExps)).map(s => ({ from: nameOf(s.from), to: nameOf(s.to), paise: s.paise }))
-          : undefined;
-
-        sections.push({
-          icon: "👥",
-          title: g.name || "Untitled Group",
-          meta: `Code: ${g.id} · ${(g.members || []).length} members · ${filtered.length} ${filtered.length === 1 ? "entry" : "entries"}`,
-          total: gTotal,
-          settlements,
-          rows: filtered.map(ex => {
-            const isSet = !!ex.isSettlement || ex.category === "settlement";
-            const n = Array.isArray(ex.participants) ? ex.participants.length : 1;
-            const splitTxt = isSet ? "Settlement payment" : (ex.splitType === "percent" ? `Split by % (${n})` : ex.splitType === "exact" ? `Custom split (${n})` : `Split ${n} ways`);
-            return {
-              date: new Date(ex.createdAt || Date.now()).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
-              desc: ex.desc || "Group Expense",
-              sub: splitTxt,
-              cat: isSet ? "settlement" : (ex.category || "other"),
-              payer: nameOf(ex.payer || ex.createdBy),
-              paise: ex.paise || 0,
-              isSettlement: isSet
-            };
-          })
-        });
+        initReqDone = true;
       }
 
-      const html = buildReceiptHtml({ userLabel, userHandle: handle, userUid, rangeLabel, styleMode, sections, catTotals, grandTotal, totalCount, includeCats, includeSettle });
-
-      const win = window.open("", "_blank");
-      if (win) {
-        win.document.open();
-        win.document.write(html);
-        win.document.close();
-        rcptModal.classList.remove("is-open");
-      } else {
-        /* Fallback if pop-ups are blocked: download HTML receipt cleanly */
-        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = `erbium-receipt-${curMonth}.html`;
-        document.body.appendChild(a); a.click(); a.remove();
-        URL.revokeObjectURL(url);
-        showToast("Receipt downloaded! Open it to Print / Save PDF 🧾");
-        rcptModal.classList.remove("is-open");
+      if (reason === "profile" && obTriggeredUid !== me.uid) {
+        obTriggeredUid = me.uid;
+        let shown = false; try { shown = sessionStorage.getItem("erbium-ob-shown-" + me.uid) === "1"; } catch {}
+        if (!shown) {
+          const flow = profile.onboardingDone ? "back" : "first";
+          const dn = profile.displayName || me.username;
+          const waitOpen = () => {
+            if (store().me?.uid !== me.uid) return;
+            const intro = $("intro-screen"), wt = $("welcome-theme-modal");
+            if ((intro && !intro.classList.contains("is-gone")) || (wt && wt.classList.contains("is-open"))) setTimeout(waitOpen, 250);
+            else setTimeout(() => { if (store().me?.uid === me.uid) openOnboarding(flow, dn); }, 180);
+          };
+          setTimeout(waitOpen, 350);
+        }
       }
-    } catch (err) {
-      console.error("Receipt build error:", err);
-      showToast("Receipt generate nahi ho payi, dobara try karein", true);
-    } finally {
-      genBtn.disabled = false;
-      genBtn.textContent = "Generate Pro Receipt 🧾";
+
+      renderActivityFeed();
+      if (gsetModal?.classList.contains("is-open")) renderGroupSettings();
     }
-  });
 
-  /* Intercept existing Personal & Group Print buttons so they launch Receipt Studio! */
-  document.addEventListener("click", e => {
-    const el = e.target?.closest?.('[data-act="printPersonalReceipt"], [data-act="printGroupReceipt"]');
-    if (!el) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if (el.dataset.act === "printPersonalReceipt") {
-      openReceiptStudio({ personal: true, groupName: null, allGroups: false });
-    } else {
-      const curGroupTitle = document.querySelector("#app header.top .title b")?.textContent?.trim() || null;
-      openReceiptStudio({ personal: false, groupName: curGroupTitle, allGroups: false });
-    }
-  }, true);
-
-  rcptBtn.addEventListener("click", e => {
-    e.stopPropagation();
-    openReceiptStudio({ personal: true, groupName: null, allGroups: true });
-  });
-
-  $("rcpt-close")?.addEventListener("click", () => rcptModal.classList.remove("is-open"));
-  $("rcpt-cancel")?.addEventListener("click", () => rcptModal.classList.remove("is-open"));
-  rcptModal?.addEventListener("click", e => { if (e.target === rcptModal) rcptModal.classList.remove("is-open"); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && rcptModal?.classList.contains("is-open")) rcptModal.classList.remove("is-open"); });
-
-  $("rcpt-sel-all")?.addEventListener("click", () => {
-    personalChk.checked = true;
-    groupsWrap.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = true; });
-  });
-  $("rcpt-sel-none")?.addEventListener("click", () => {
-    personalChk.checked = false;
-    groupsWrap.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = false; });
-  });
-
-  if (auth) {
-    onAuthStateChanged(auth, user => {
-      activeUser = user || null;
-      rcptBtn.classList.toggle("is-visible", !!user);
-      if (!user) rcptModal.classList.remove("is-open");
-    });
-  }
-</script>
-<!-- ===== END ERBIUM PRO RECEIPT STUDIO ===== -->
- <!-- ===== RELIABILITY SHIELD (OFFLINE BANNER + SAFE ERROR GUARD) ===== -->
-<style>
-  #erb-net-bar {
-    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-    z-index: 100070; display: none; align-items: center; gap: 10px;
-    padding: 10px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-    background: #1f2937; color: #ffffff; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-  }
-  #erb-net-bar.is-show { display: inline-flex; }
-  #erb-net-bar.is-online { background: #10b981; }
-</style>
-<div id="erb-net-bar" role="status" aria-live="polite"></div>
-<script>
-  (() => {
-    const bar = document.getElementById("erb-net-bar");
-    const showNet = (msg, ok = false) => {
-      if (!bar) return;
-      bar.textContent = msg;
-      bar.className = ok ? "is-show is-online" : "is-show";
-      if (ok) setTimeout(() => { bar.className = ""; }, 2600);
-    };
-    window.addEventListener("offline", () => showNet("📡 You're offline — waiting to reconnect…", false));
-    window.addEventListener("online", () => showNet("✅ Back online — data synced!", true));
-    if (!navigator.onLine) showNet("📡 You're offline — check your connection", false);
-
-    window.addEventListener("unhandledrejection", e => {
-      console.warn("Handled async error:", e.reason);
-    });
-    window.addEventListener("error", e => {
-      if (e.message && /Failed to fetch dynamically imported module/i.test(e.message)) {
-        showNet("⚠️ New update detected — refreshing…", false);
-        setTimeout(() => location.reload(), 1200);
-      }
-    });
-  })();
-</script> 
- <!-- ===== TEAM ERBIUM TRUST FOOTER, ABOUT & PRIVACY POLICY ===== -->
-<style>
-  #erb-trust-footer {
-    width: min(100% - 20px, 920px);
-    max-width: 920px;
-    margin: 0 auto 30px;
-    padding: 16px 18px;
-    border-radius: 18px;
-    border: 1.5px solid var(--erb-card-border, rgba(128, 128, 128, 0.2));
-    background: color-mix(in srgb, var(--card, #ffffff) 92%, var(--paper, #f5f8f2));
-    color: var(--muted, #64748b);
-    font-family: var(--font-sans, "DM Sans", sans-serif);
-    font-size: 0.78rem;
-    line-height: 1.5;
-    text-align: center;
-  }
-  .erb-tf-top {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    flex-wrap: wrap; margin-bottom: 6px;
-  }
-  .erb-tf-brand {
-    font-family: var(--font-display, "Sora", sans-serif);
-    font-weight: 800; color: var(--ink, #1f2e24); font-size: 0.86rem;
-  }
-  .erb-tf-badge {
-    padding: 2px 9px; border-radius: 999px;
-    background: color-mix(in srgb, var(--gold, #5c8d6b) 15%, transparent);
-    color: var(--gold, #5c8d6b); font-size: 0.7rem; font-weight: 700;
-  }
-  .erb-tf-note { margin: 0 auto 10px; max-width: 640px; }
-  .erb-tf-note b { color: var(--ink, #1f2e24); }
-  .erb-tf-links {
-    display: flex; align-items: center; justify-content: center;
-    gap: 14px; flex-wrap: wrap;
-  }
-  .erb-tf-btn {
-    border: 0; background: none; padding: 3px 4px;
-    color: var(--ink, #1f2e24); font-size: 0.78rem; font-weight: 700;
-    cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
-  }
-  .erb-tf-btn:hover { color: var(--gold, #5c8d6b); }
-
-  #erb-legal-modal {
-    position: fixed; inset: 0; z-index: 100028;
-    background: rgba(15, 23, 42, 0.56);
-    display: none; align-items: center; justify-content: center; padding: 14px;
-  }
-  #erb-legal-modal.is-open { display: flex; }
-  .erb-legal-card {
-    width: 100%; max-width: 520px; max-height: 86vh;
-    display: flex; flex-direction: column; overflow: hidden;
-    border-radius: 22px; background: var(--card, #ffffff); color: var(--ink, #1f2e24);
-    border: 1.5px solid var(--erb-frame-border, rgba(92, 141, 107, 0.35));
-    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28);
-  }
-  .erb-legal-head {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 18px 12px;
-    border-bottom: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 10%, transparent);
-  }
-  .erb-legal-head h3 { margin: 0; font-family: var(--font-display, "Sora", sans-serif); font-size: 1.1rem; }
-  .erb-legal-close {
-    width: 30px; height: 30px; border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 15%, transparent);
-    background: transparent; color: var(--muted, #64748b); font-weight: 700; cursor: pointer;
-  }
-  .erb-legal-body {
-    flex: 1; overflow-y: auto; padding: 16px 18px 20px;
-    font-size: 0.84rem; line-height: 1.6; color: var(--ink, #1f2e24);
-  }
-  .erb-legal-body h4 { margin: 14px 0 4px; font-size: 0.9rem; font-family: var(--font-display, "Sora", sans-serif); }
-  .erb-legal-body h4:first-child { margin-top: 0; }
-  .erb-legal-body p { margin: 0 0 8px; color: var(--muted, #64748b); }
-  .erb-legal-body ul { margin: 4px 0 10px; padding-left: 18px; color: var(--muted, #64748b); }
-  .erb-legal-body li { margin-bottom: 4px; }
-
-  @media (max-width: 639px) {
-    #erb-trust-footer { width: calc(100% - 16px); padding: 14px 12px; }
-  }
-  @media (min-width: 640px) and (max-width: 1023px) {
-    #erb-trust-footer { width: min(100% - 32px, 740px); max-width: 740px; }
-  }
-  @media (min-width: 1024px) {
-    #erb-trust-footer { width: min(100% - 48px, 920px); max-width: 920px; }
-  }
-</style>
-
-<footer id="erb-trust-footer" aria-label="About Erbium and Privacy">
-  <div class="erb-tf-top">
-    <span class="erb-tf-brand">Er · Erbium</span>
-    <span class="erb-tf-badge">Built by Team Erbium</span>
-  </div>
-  <p class="erb-tf-note">
-    Erbium is an independent personal and group bill-splitting web app built by <b>Team Erbium</b>.
-    Your login is only for your Erbium account — we <b>never</b> ask for bank passwords, UPI PINs, card details, or OTPs.
-  </p>
-  <div class="erb-tf-links">
-    <button type="button" class="erb-tf-btn" data-erb-doc="about">About Erbium</button>
-    <button type="button" class="erb-tf-btn" data-erb-doc="privacy">Privacy Policy</button>
-    <button type="button" class="erb-tf-btn" data-erb-doc="safety">Safety &amp; Security</button>
-  </div>
-</footer>
-
-<div id="erb-legal-modal" role="dialog" aria-modal="true" aria-label="Erbium Info">
-  <div class="erb-legal-card">
-    <div class="erb-legal-head">
-      <h3 id="erb-legal-title">About Erbium</h3>
-      <button type="button" class="erb-legal-close" id="erb-legal-close" aria-label="Close">✕</button>
-    </div>
-    <div class="erb-legal-body" id="erb-legal-body"></div>
-  </div>
-</div>
-
-<script>
-  (() => {
-    const DOCS = {
-      about: {
-        title: "About Erbium",
-        html: `
-          <h4>What is Erbium?</h4>
-          <p>Erbium is a free, lightweight expense tracker and group bill-splitting web application built by <b>Team Erbium</b> to help friends, roommates, and students split shared expenses without awkward math.</p>
-          <h4>What you can do</h4>
-          <ul>
-            <li>Track private personal expenses with monthly budgets and category charts.</li>
-            <li>Create private invite-code groups to split trips, dinners, and flat bills equally, by exact ₹, or by percentage.</li>
-            <li>Generate clean PDF/printable expense statements and settle balances smoothly.</li>
-          </ul>
-          <h4>Independent Project</h4>
-          <p>Erbium is an original project by <b>Team Erbium</b> and is not affiliated with or impersonating any bank, UPI provider, or third-party financial institution.</p>`
-      },
-      privacy: {
-        title: "Privacy Policy",
-        html: `
-          <h4>1. Information We Store</h4>
-          <p>Erbium stores only the username, display name, expenses, group chats, and optional UPI ID / QR image that you voluntarily enter to use the app.</p>
-          <h4>2. How Your Data is Protected</h4>
-          <ul>
-            <li>Authentication and cloud storage are powered securely by Google Firebase.</li>
-            <li>Your personal expenses are strictly private and accessible only to your signed-in account.</li>
-            <li>Group expenses and chats are visible only to members inside that specific group.</li>
-          </ul>
-          <h4>3. What We Never Collect</h4>
-          <p>Team Erbium never asks for, collects, or stores bank login credentials, UPI PINs, debit/credit card numbers, CVVs, or OTPs. Any UPI payment button simply opens your own installed UPI app directly on your device.</p>
-          <h4>4. Your Control</h4>
-          <p>You can edit your profile, remove your UPI ID/QR, delete personal entries, or leave/delete your groups anytime inside the app.</p>`
-      },
-      safety: {
-        title: "Safety & Security",
-        html: `
-          <h4>Why does Erbium have a login?</h4>
-          <p>Your Erbium username and password are only used to sync your personal budget and private friend groups across devices via Firebase Authentication.</p>
-          <h4>Safe Account Tips</h4>
-          <ul>
-            <li>Create a unique password for Erbium — never reuse your banking or email password.</li>
-            <li>Only share your 6-character group invite code with friends you trust.</li>
-            <li>Verify UPI details before making any transfer in your own UPI app.</li>
-          </ul>
-          <p>Built and maintained with care by <b>Team Erbium</b>.</p>`
-      }
-    };
-
-    const modal = document.getElementById("erb-legal-modal");
-    const titleEl = document.getElementById("erb-legal-title");
-    const bodyEl = document.getElementById("erb-legal-body");
-
-    document.querySelectorAll("[data-erb-doc]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const d = DOCS[btn.dataset.erbDoc];
-        if (!d) return;
-        titleEl.textContent = d.title;
-        bodyEl.innerHTML = d.html;
-        modal.classList.add("is-open");
-      });
-    });
-
-    document.getElementById("erb-legal-close")?.addEventListener("click", () => modal.classList.remove("is-open"));
-    modal?.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("is-open"); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && modal?.classList.contains("is-open")) modal.classList.remove("is-open"); });
-  })();
-</script>
-<!-- ===== END TEAM ERBIUM TRUST FOOTER, ABOUT & PRIVACY POLICY ===== -->
+    window.addEventListener("erbium:sync", handleStoreSync);
+    if (store().ready) handleStoreSync({ detail: { reason: "init" } });
+  </script>
 </body>
 </html>
