@@ -1,7 +1,7 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
-  EmailAuthProvider, reauthenticateWithCredential, updatePassword
+  EmailAuthProvider, reauthenticateWithCredential, updatePassword, GoogleAuthProvider, signInWithPopup
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getFirestore,
@@ -9,17 +9,13 @@ import {
   getDocs, onSnapshot, arrayUnion, arrayRemove, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+
 const configMissing = !firebaseConfig || Object.values(firebaseConfig).some(v => !v || String(v).includes("PASTE"));
 let app = null, auth = null, db = null;
 if (!configMissing) {
   try {
     app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     auth = getAuth(app);
-    initializeAppCheck(app, {
-  provider: new ReCaptchaV3Provider("YAHAN_APNI_SITE_KEY_PASTE_KARO"),
-  isTokenAutoRefreshEnabled: true
-});
     try {
       db = initializeFirestore(app, {
         localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
@@ -80,6 +76,11 @@ const shiftMonth = (m, n) => {
   const [y, mo] = m.split("-").map(Number);
   const d = new Date(y, mo - 1 + n, 1);
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+};
+
+const incomeForMonth = m => {
+  if (profile.incomes && typeof profile.incomes[m] === "number") return profile.incomes[m];
+  return profile.monthlyIncome || 0;
 };
 
 function makeCode() {
@@ -162,14 +163,16 @@ function authError(code) {
     "auth/requires-recent-login": "Please log out and log back in, then try again.",
     "auth/too-many-requests": "Too many attempts. Wait a minute and try again.",
     "auth/network-request-failed": "No internet connection.",
-    "auth/operation-not-allowed": "Turn on Email/Password sign-in in the Firebase console (Authentication)."
+    "auth/popup-blocked": "Pop-up was blocked by browser. Allow pop-ups and try again.",
+    "auth/unauthorized-domain": "Add this domain in Firebase Console → Authentication → Settings → Authorized domains.",
+    "auth/operation-not-allowed": "Enable this sign-in method in Firebase Console (Authentication)."
   })[code] || "Something went wrong. Try again.";
 }
 
 /* ================= state ================= */
 let ready = false;
 let me = null;
-let profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0, publicUid: "", bio: "", upiId: "", paymentQr: "" };
+let profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0, monthlyIncome: 0, incomes: {}, publicUid: "", bio: "", upiId: "", paymentQr: "" };
 let groups = [];
 let expenses = [];
 let currentGroupId = null;
@@ -200,6 +203,7 @@ let expLimit = 40;
 let pendingReceiptData = "";
 let pendingQrData = "";
 let pendingJoinCode = (new URLSearchParams(location.search).get("join") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+let netSummary = { gets: 0, owes: 0, breakdown: [], loading: false, ts: 0 };
 
 /* Shared state bridge so index.html modules don't create duplicate Firestore listeners */
 function publishStore(reason = "sync") {
@@ -212,10 +216,10 @@ function publishStore(reason = "sync") {
 publishStore("init");
 
 /* ================= MONEY MATH ================= */
-function calcBalances(g) {
+function calcBalancesForList(g, expList) {
   const bal = {};
-  g.members.forEach(u => { bal[u] = 0; });
-  for (const e of expenses) {
+  (g.members || []).forEach(u => { bal[u] = 0; });
+  for (const e of expList) {
     bal[e.payer] = (bal[e.payer] || 0) + e.paise;
     if (e.shares && Object.keys(e.shares).length) {
       for (const [p, amt] of Object.entries(e.shares)) bal[p] = (bal[p] || 0) - amt;
@@ -228,6 +232,8 @@ function calcBalances(g) {
   }
   return bal;
 }
+
+const calcBalances = g => calcBalancesForList(g, expenses);
 
 function pctToShares(paise, entries) {
   const totalPct = entries.reduce((s, e) => s + e.pct, 0);
@@ -264,6 +270,44 @@ function calcSettlements(bal) {
     if (creditors[j].v === 0) j++;
   }
   return out;
+}
+
+/* Cross-Group Total Net Balance (Cached 45s to keep reads minimal under high load) */
+async function refreshCrossGroupNet(force = false) {
+  if (!me || !db) return;
+  if (!groups.length) {
+    netSummary = { gets: 0, owes: 0, breakdown: [], loading: false, ts: Date.now() };
+    return;
+  }
+  if (!force && netSummary.ts && Date.now() - netSummary.ts < 45000) return;
+  if (netSummary.loading) return;
+
+  netSummary.loading = true;
+  try {
+    const results = await Promise.all(
+      groups.slice(0, 12).map(async g => {
+        if (currentGroupId === g.id && expenses.length) {
+          return { g, bal: calcBalancesForList(g, expenses)[me.uid] || 0 };
+        }
+        const snap = await getDocs(collection(db, "groups", g.id, "expenses"));
+        const list = snap.docs.map(d => d.data());
+        return { g, bal: calcBalancesForList(g, list)[me.uid] || 0 };
+      })
+    );
+    let gets = 0, owes = 0;
+    const breakdown = [];
+    results.forEach(({ g, bal }) => {
+      if (bal > 0) gets += bal;
+      else if (bal < 0) owes += -bal;
+      if (bal !== 0) breakdown.push({ id: g.id, name: g.name, bal });
+    });
+    breakdown.sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal));
+    netSummary = { gets, owes, breakdown, loading: false, ts: Date.now() };
+    if (!currentGroupId && homeTab === "dashboard") scheduleRender();
+  } catch (err) {
+    console.warn("Cross-group net check skipped:", err);
+    netSummary.loading = false;
+  }
 }
 
 /* ================= CHARTS (Pure SVG) ================= */
@@ -472,6 +516,16 @@ function renderAuth() {
     </div>
     <div class="panel">
       ${pendingJoinCode.length === 6 ? `<p class="note" style="margin:0 0 12px;font-weight:700;color:var(--gold,#5c8d6b);">Log in or sign up to join group <b>${esc(pendingJoinCode)}</b></p>` : ""}
+      <button type="button" class="btn ghost" data-act="googleAuth" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.6 2.8C6.1 7.2 8.8 5 12 5z"/>
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+          <path fill="#FBBC05" d="M5.2 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.6-2.8z"/>
+          <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.2 0-5.9-2.2-6.8-5.1l-3.6 2.8C3.5 19.9 7.4 23 12 23z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+      <div style="text-align:center;font-size:0.75rem;color:var(--muted,#64748b);margin-bottom:12px;font-weight:700;">— OR USE USERNAME —</div>
       <div class="seg">
         <button class="${login ? "on" : ""}" data-act="authMode" data-mode="login">Log in</button>
         <button class="${login ? "" : "on"}" data-act="authMode" data-mode="signup">Sign up</button>
@@ -484,7 +538,7 @@ function renderAuth() {
         <div class="err"></div>
         <button class="btn primary" type="submit">${login ? "Log in" : "Create account"}</button>
       </form>
-      ${login ? "" : `<p class="note">Remember your Login ID &amp; password — there is no email reset yet.</p>`}
+      ${login ? "" : `<p class="note">Tip: Use "Continue with Google" for 1-tap login and automatic account recovery.</p>`}
     </div>`;
 }
 
@@ -631,6 +685,34 @@ function budgetBlock(spentPaise, compact = false) {
     </div>`;
 }
 
+function incomeSavingsBlock(spentPaise, selectedMonth, compact = false) {
+  const inc = incomeForMonth(selectedMonth);
+  if (!(inc > 0)) {
+    if (compact) return "";
+    return `
+      <div class="panel budget-empty" style="margin-top:10px;">
+        <div><b>Monthly income &amp; savings</b><small>Add pocket money or salary to track net savings.</small></div>
+        <button class="mini neutral" data-act="openIncome">+ Set income</button>
+      </div>`;
+  }
+  const saved = inc - spentPaise;
+  const rate = Math.round((saved / inc) * 100);
+  const fillPct = Math.max(0, Math.min(100, rate));
+  const cls = saved < 0 ? "over" : rate < 20 ? "warn" : "ok";
+  return `
+    <div class="panel budget-card" style="margin-top:10px;">
+      <div class="budget-head">
+        <div>
+          <small>Income &amp; Savings (${shortMonthLabel(selectedMonth)})</small>
+          <b>${saved >= 0 ? money(saved) + " saved" : "Overspent " + money(-saved)} <span class="budget-of">/ ${money(inc)}</span></b>
+        </div>
+        <button class="mini neutral" data-act="openIncome">Edit</button>
+      </div>
+      <div class="budget-bar"><span class="budget-fill ${cls}" style="width:${fillPct}%"></span></div>
+      <div class="budget-sub ${cls}"><span>${saved >= 0 ? `Savings rate: ${rate}%` : "Expenses exceeded income"}</span><span>Spent ${Math.round((spentPaise / inc) * 100)}%</span></div>
+    </div>`;
+}
+
 function personalView() {
   const list = personal
     .filter(p => p.date && p.date.startsWith(month))
@@ -669,6 +751,7 @@ function personalView() {
       <div class="dash">Private. Only you can see these. ${list.length} ${list.length === 1 ? "entry" : "entries"} this month.</div>
     </section>
     ${budgetBlock(total, false)}
+    ${incomeSavingsBlock(total, month, false)}
     ${list.length ? `
       <div class="export-bar">
         <button type="button" class="export-btn" data-act="exportPersonalCsv">📥 Export CSV</button>
@@ -679,6 +762,31 @@ function personalView() {
     <h3 class="sub">Your expenses</h3>
     <div class="list">${rows || empty("👛", "Nothing logged this month", "Tap Add expense to record what you spend.")}</div>
     <button class="fab" data-act="openAddPersonal">+ Add expense</button>`;
+}
+
+function crossGroupNetCard() {
+  if (!groups.length) return "";
+  const { gets, owes, breakdown, loading } = netSummary;
+  const pills = breakdown.slice(0, 4).map(b => `
+    <button type="button" class="cat-pill" data-act="openGroup" data-id="${esc(b.id)}" style="font-size:0.76rem;padding:5px 10px;">
+      ${esc(b.name)}: <b style="color:${b.bal > 0 ? "var(--pos,#16986d)" : "var(--neg,#e05263)"};">${b.bal > 0 ? "+" : "-"}${money(b.bal)}</b>
+    </button>`).join("");
+
+  return `
+    <h2 class="section">Across all groups</h2>
+    <div class="panel" style="margin-bottom:14px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="padding:10px 12px;border-radius:12px;background:var(--pos-bg,#e4f8f0);">
+          <small style="display:block;font-size:0.72rem;font-weight:700;color:var(--pos,#16986d);">OVERALL YOU GET</small>
+          <b style="font-family:var(--font-mono);font-size:1.22rem;color:var(--pos,#16986d);">${loading && !netSummary.ts ? "…" : money(gets)}</b>
+        </div>
+        <div style="padding:10px 12px;border-radius:12px;background:var(--neg-bg,#ffecef);">
+          <small style="display:block;font-size:0.72rem;font-weight:700;color:var(--neg,#e05263);">OVERALL YOU OWE</small>
+          <b style="font-family:var(--font-mono);font-size:1.22rem;color:var(--neg,#e05263);">${loading && !netSummary.ts ? "…" : money(owes)}</b>
+        </div>
+      </div>
+      ${pills ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">${pills}</div>` : `<small class="note" style="margin:8px 0 0;">${loading ? "Syncing balances…" : "All settled across your groups ✓"}</small>`}
+    </div>`;
 }
 
 function dashboardView() {
@@ -693,6 +801,8 @@ function dashboardView() {
       <div class="dash">${monthlyExpenses.length} personal ${monthlyExpenses.length === 1 ? "expense" : "expenses"} recorded</div>
     </section>
     ${budgetBlock(monthlyTotal, true)}
+    ${incomeSavingsBlock(monthlyTotal, currentMonth, true)}
+    ${crossGroupNetCard()}
     <h2 class="section">Your overview</h2>
     <div class="actions">
       <div class="panel"><small>Total groups</small><h2>${groups.length}</h2></div>
@@ -828,7 +938,7 @@ function expenseItemsHtml(g) {
         </div>`;
     }
     const c = catOf(e.category), n = (e.participants || []).length;
-    const splitLabel = e.splitType === "percent" ? `by % (${n})` : e.splitType === "exact" ? `custom split (${n})` : `split ${n} ${n === 1 ? "way" : "ways"}`;
+    const splitLabel = e.splitType === "itemized" ? `itemized (${n})` : e.splitType === "percent" ? `by % (${n})` : e.splitType === "exact" ? `custom split (${n})` : `split ${n} ${n === 1 ? "way" : "ways"}`;
     const canEdit = e.createdBy === me.uid || isAdmin(g);
     return `
       <div class="item">
@@ -1042,6 +1152,24 @@ function openBudget() {
     </form>`);
 }
 
+function openIncome() {
+  const curPaise = incomeForMonth(month);
+  const cur = curPaise ? (curPaise / 100).toFixed(2).replace(/\.00$/, "") : "";
+  openModal(`
+    <h3>Monthly income &amp; pocket money</h3>
+    <p class="help">Track your savings for <b>${esc(monthLabel(month))}</b>. Enter 0 to clear.</p>
+    <form id="incomeForm">
+      <label for="incAmt">Income amount in ₹</label>
+      <input id="incAmt" name="income" type="number" inputmode="decimal" min="0" step="1" placeholder="15000" value="${esc(cur)}">
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:0.84rem;cursor:pointer;">
+        <input type="checkbox" name="asDefault" checked style="width:16px;height:16px;margin:0;">
+        <span>Use as default monthly income for future months</span>
+      </label>
+      <div class="err"></div>
+      <div class="row-btns"><button type="button" class="btn ghost" data-act="closeModal">Cancel</button><button type="submit" class="btn primary">Save income</button></div>
+    </form>`);
+}
+
 function openProfile(activeTab = "profile") {
   const curName = myName(), curEmoji = myEmoji(), curBio = profile.bio || "", curUpi = profile.upiId || "", curUid = profile.publicUid || "Generating…";
   pendingQrData = profile.paymentQr || "";
@@ -1049,11 +1177,12 @@ function openProfile(activeTab = "profile") {
 
   openModal(`
     <h3>Profile settings</h3>
-    <p class="help">Login ID: <b>@${esc(me.username)}</b> · UID: <b>${esc(curUid)}</b> <button type="button" class="link-btn" style="padding:0 4px;font-size:0.82rem;" data-act="copyMyUid">Copy</button></p>
-    <div class="seg" style="margin-top:14px;">
-      <button type="button" class="${isProf ? "on" : ""}" data-act="profileTab" data-tab="profile">Profile &amp; QR</button>
-      <button type="button" class="${isProf ? "" : "on"}" data-act="profileTab" data-tab="password">Password</button>
-    </div>
+    <p class="help">${me.isGoogle ? "Signed in with Google" : `Login ID: <b>@${esc(me.username)}</b>`} · UID: <b>${esc(curUid)}</b> <button type="button" class="link-btn" style="padding:0 4px;font-size:0.82rem;" data-act="copyMyUid">Copy</button></p>
+    ${me.isGoogle ? "" : `
+      <div class="seg" style="margin-top:14px;">
+        <button type="button" class="${isProf ? "on" : ""}" data-act="profileTab" data-tab="profile">Profile &amp; QR</button>
+        <button type="button" class="${isProf ? "" : "on"}" data-act="profileTab" data-tab="password">Password</button>
+      </div>`}
     <div id="prof-pane-profile" class="${isProf ? "" : "hidden"}">
       <form id="profileForm">
         <input type="hidden" name="avatarEmoji" value="${esc(curEmoji)}">
@@ -1251,16 +1380,67 @@ async function openUserProfile(uid) {
   }
 }
 
+/* Itemized Restaurant Split Helpers */
+function makeItemRowHtml(g, item = { name: "", price: "", who: g.members }) {
+  const whoSet = new Set(item.who || g.members);
+  return `
+    <div class="itm-row" style="padding:10px;border-radius:12px;border:1.5px solid var(--erb-card-border);background:var(--card,#fff);margin-bottom:8px;">
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:7px;">
+        <input type="text" data-itm-name placeholder="Item (e.g. Pizza, Coffee)" value="${esc(item.name || "")}" maxlength="40" style="flex:1;padding:8px 10px;font-size:0.84rem;">
+        <input type="number" data-itm-price inputmode="decimal" min="0" step="0.01" placeholder="₹0" value="${esc(item.price || "")}" style="width:94px;padding:8px 10px;font-size:0.84rem;font-family:var(--font-mono);">
+        <button type="button" class="mini" data-act="delBillItem" style="margin:0;padding:6px 9px;" aria-label="Remove item">✕</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        ${g.members.map(u => `
+          <label style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;border:1px solid var(--line,rgba(0,0,0,0.14));font-size:0.74rem;font-weight:600;cursor:pointer;">
+            <input type="checkbox" data-itm-uid="${esc(u)}" ${whoSet.has(u) ? "checked" : ""} style="width:13px;height:13px;margin:0;">
+            <span>${esc(nameOf(g, u))}</span>
+          </label>`).join("")}
+      </div>
+    </div>`;
+}
+
+function computeItemizedShares(form) {
+  const rows = [...form.querySelectorAll("#itemized-rows .itm-row")];
+  const raw = {};
+  let itemsSum = 0;
+  for (const r of rows) {
+    const pricePaise = Math.round((parseFloat(r.querySelector("[data-itm-price]")?.value) || 0) * 100);
+    const uids = [...r.querySelectorAll("input[data-itm-uid]:checked")].map(c => c.dataset.itmUid);
+    if (pricePaise > 0 && uids.length) {
+      itemsSum += pricePaise;
+      const each = pricePaise / uids.length;
+      uids.forEach(u => { raw[u] = (raw[u] || 0) + each; });
+    }
+  }
+  const taxPaise = Math.round((parseFloat(form.querySelector("#itm-tax")?.value) || 0) * 100);
+  const grandPaise = itemsSum + taxPaise;
+  const activeUids = Object.keys(raw);
+  if (!activeUids.length || grandPaise <= 0) return { shares: {}, grandPaise: 0 };
+
+  if (taxPaise > 0 && itemsSum > 0) {
+    activeUids.forEach(u => { raw[u] += (raw[u] / itemsSum) * taxPaise; });
+  }
+  const floored = activeUids.map(uid => ({ uid, base: Math.floor(raw[uid]), frac: raw[uid] - Math.floor(raw[uid]) }));
+  let rem = grandPaise - floored.reduce((s, x) => s + x.base, 0);
+  [...floored].sort((a, b) => b.frac - a.frac || a.uid.localeCompare(b.uid)).forEach((x, i) => { if (i < rem) x.base += 1; });
+  const shares = {};
+  floored.forEach(x => { if (x.base > 0) shares[x.uid] = x.base; });
+  return { shares, grandPaise };
+}
+
 function openAdd(editExp = null) {
   const g = currentGroup();
   if (!g) return;
-  const isEdit = !!(editExp && editExp.id), hasSrc = !!editExp, splitMode = (editExp && editExp.splitType) || "equal";
+  const isEdit = !!(editExp && editExp.id), hasSrc = !!editExp;
+  const rawMode = (editExp && editExp.splitType) || "equal";
+  const splitMode = ["equal", "exact", "percent", "itemized"].includes(rawMode) ? rawMode : "equal";
   const selCat = (editExp && editExp.category) || CATS[0][0], selPayer = (editExp && editExp.payer) || me.uid;
   const initAmt = editExp ? (editExp.paise / 100).toFixed(2).replace(/\.00$/, "") : "";
   pendingReceiptData = (editExp && editExp.receiptUrl) || "";
 
   const exactRows = g.members.map(u => {
-    const val = (hasSrc && splitMode === "exact" && editExp.shares && editExp.shares[u]) ? (editExp.shares[u] / 100).toFixed(2) : "";
+    const val = (hasSrc && (splitMode === "exact" || splitMode === "itemized") && editExp.shares && editExp.shares[u]) ? (editExp.shares[u] / 100).toFixed(2) : "";
     return `<div class="split-row"><span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span><span class="split-inp"><span class="unit">₹</span><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${esc(val)}" data-uid="${esc(u)}"></span></div>`;
   }).join("");
 
@@ -1268,6 +1448,11 @@ function openAdd(editExp = null) {
     const val = (hasSrc && splitMode === "percent" && editExp.shares && editExp.shares[u] && editExp.paise > 0) ? Number(((editExp.shares[u] / editExp.paise) * 100).toFixed(2)) : "";
     return `<div class="split-row"><span class="l">${avatar(nameOf(g, u), "sm", emojiOf(g, u))}<span>${esc(nameOf(g, u))}${u === me.uid ? " (you)" : ""}</span></span><span class="split-inp"><span class="split-sub" data-pct-amt="${esc(u)}">₹0.00</span><input type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0" value="${esc(val)}" data-uid="${esc(u)}"><span class="unit">%</span></span></div>`;
   }).join("");
+
+  const initItems = [
+    makeItemRowHtml(g, { name: "", price: "", who: g.members }),
+    makeItemRowHtml(g, { name: "", price: "", who: g.members })
+  ].join("");
 
   openModal(`
     <h3>${isEdit ? "Edit expense" : "Add expense"}</h3>
@@ -1294,10 +1479,11 @@ function openAdd(editExp = null) {
         </div>
       </div>
       <span class="lbl">Split type</span>
-      <div class="seg three">
+      <div class="seg" style="grid-template-columns:repeat(4,1fr);">
         <button type="button" class="${splitMode === "equal" ? "on" : ""}" data-act="splitMode" data-mode="equal">Equal</button>
         <button type="button" class="${splitMode === "exact" ? "on" : ""}" data-act="splitMode" data-mode="exact">Exact ₹</button>
         <button type="button" class="${splitMode === "percent" ? "on" : ""}" data-act="splitMode" data-mode="percent">Percent %</button>
+        <button type="button" class="${splitMode === "itemized" ? "on" : ""}" data-act="splitMode" data-mode="itemized">🍕 Items</button>
       </div>
       <div id="split-equal" class="split-pane ${splitMode === "equal" ? "" : "hidden"}">
         <div class="splitlabel" style="margin-top:10px"><span class="lbl" style="margin:0">Split equally between</span><button type="button" class="link-btn" data-act="toggleAll">Clear all</button></div>
@@ -1313,6 +1499,14 @@ function openAdd(editExp = null) {
       <div id="split-percent" class="split-pane ${splitMode === "percent" ? "" : "hidden"}">
         <div class="splitlabel" style="margin-top:10px"><span class="lbl" style="margin:0">Enter each person's % share</span><button type="button" class="link-btn" data-act="fillSplit">Fill equally</button></div>
         <div class="split-rows">${pctRows}</div>
+      </div>
+      <div id="split-itemized" class="split-pane ${splitMode === "itemized" ? "" : "hidden"}">
+        <div class="splitlabel" style="margin-top:10px"><span class="lbl" style="margin:0">Assign dishes/items to people</span><button type="button" class="link-btn" data-act="addBillItem">+ Add item</button></div>
+        <div id="itemized-rows">${initItems}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;">
+          <span style="font-size:0.8rem;font-weight:700;">Extra Tax / GST / Tip (₹)</span>
+          <input type="number" id="itm-tax" inputmode="decimal" min="0" step="0.01" placeholder="0.00" style="width:110px;padding:7px 9px;font-family:var(--font-mono);">
+        </div>
       </div>
       <div class="hint" id="perPerson"></div>
       <div class="err"></div>
@@ -1336,7 +1530,7 @@ function openAddPersonal() {
 }
 
 function updatePreview() {
-  const f = $("expForm"), el = $("perPerson");
+  const f = $("expForm"), el = $("perPerson"), g = currentGroup();
   if (!f || !el) return;
   const paise = Math.round(parseFloat(f.elements.amount.value || 0) * 100);
   const mode = f.elements.splitType.value;
@@ -1372,6 +1566,19 @@ function updatePreview() {
     if (Math.abs(totalPct - 100) <= 0.01) { el.className = "hint ok"; el.textContent = "100% matched ✓"; }
     else if (totalPct < 100) { el.className = "hint bad"; el.textContent = `${fmt(100 - totalPct)}% left (${fmt(totalPct)}% / 100%)`; }
     else { el.className = "hint bad"; el.textContent = `${fmt(totalPct - 100)}% extra (total must be 100%)`; }
+    return;
+  }
+  if (mode === "itemized" && g) {
+    const { shares, grandPaise } = computeItemizedShares(f);
+    if (grandPaise > 0) {
+      f.elements.amount.value = (grandPaise / 100).toFixed(2).replace(/\.00$/, "");
+      const summary = Object.entries(shares).map(([uid, amt]) => `${nameOf(g, uid)}: ${money(amt)}`).join(" · ");
+      el.className = "hint ok";
+      el.textContent = `Items Total ${money(grandPaise)} → ${summary}`;
+    } else {
+      el.className = "hint";
+      el.textContent = "Enter item prices and tick who shared each item.";
+    }
   }
 }
 
@@ -1481,6 +1688,7 @@ function openGroup(id) {
     snap => {
       if (currentGroupId !== id) return;
       expenses = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      netSummary.ts = 0;
       scheduleRender();
     },
     err => { console.error(err); toast("Could not load expenses.", "bad"); }
@@ -1505,7 +1713,20 @@ function closeGroup() {
   if (unsubMessages) { unsubMessages(); unsubMessages = null; }
   currentGroupId = null; expenses = []; messages = []; expSearch = ""; expCat = "all"; expLimit = 40;
   publishStore("closeGroup");
+  refreshCrossGroupNet(false);
   scheduleRender();
+}
+
+async function doGoogleAuth() {
+  if (!auth) return;
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+    toast("Signed in with Google! ✨");
+  } catch (err) {
+    if (err?.code === "auth/popup-closed-by-user") return;
+    console.error("Google sign-in error:", err);
+    toast(authError(err.code), "bad");
+  }
 }
 
 async function doAuth(form, fail) {
@@ -1583,6 +1804,25 @@ async function doSaveBudget(form, fail) {
   } catch (err) { console.error(err); fail("Could not save budget."); }
 }
 
+async function doSaveIncome(form, fail) {
+  const raw = form.elements.income.value.trim(), num = raw === "" ? 0 : parseFloat(raw);
+  if (isNaN(num) || num < 0) return fail("Enter a valid amount (0 or more).");
+  if (num > 1e8) return fail("That income amount is too large.");
+  const incPaise = Math.round(num * 100);
+  const asDefault = !!form.elements.asDefault?.checked;
+  const nextIncomes = { ...(profile.incomes || {}), [month]: incPaise };
+  const patch = { incomes: nextIncomes };
+  if (asDefault) patch.monthlyIncome = incPaise;
+  try {
+    await setDoc(doc(db, "users", me.uid), patch, { merge: true });
+    profile.incomes = nextIncomes;
+    if (asDefault) profile.monthlyIncome = incPaise;
+    closeModal();
+    toast(incPaise > 0 ? "Income saved! Savings tracker updated." : "Income cleared.");
+    scheduleRender();
+  } catch (err) { console.error(err); fail("Could not save income."); }
+}
+
 async function doSaveProfile(form, fail) {
   const displayName = form.elements.displayName.value.trim();
   const avatarEmoji = form.elements.avatarEmoji.value || "";
@@ -1638,38 +1878,46 @@ async function doChangePassword(form, fail) {
 async function doAddExpense(form, fail) {
   const editId = form.elements.editId ? form.elements.editId.value.trim() : "";
   const desc = form.elements.desc.value.trim();
-  const paise = Math.round(parseFloat(form.elements.amount.value) * 100);
+  let paise = Math.round(parseFloat(form.elements.amount.value) * 100);
   const payer = form.elements.payer.value, category = form.elements.category ? form.elements.category.value : "other";
   const splitType = form.elements.splitType.value || "equal";
   if (!desc) return fail("Write what the expense was for.");
-  if (!(paise > 0)) return fail("Enter an amount above ₹0.");
-  if (paise > 1e9) return fail("That amount is too large.");
 
   let participants = [], shares = null;
-  if (splitType === "equal") {
-    participants = [...form.querySelectorAll("#split-equal input[type=checkbox]:checked")].map(c => c.value);
-    if (!participants.length) return fail("Pick at least one person to split with.");
-  } else if (splitType === "exact") {
-    shares = {}; let sum = 0;
-    for (const inp of form.querySelectorAll("#split-exact input[data-uid]")) {
-      const val = inp.value.trim() === "" ? 0 : parseFloat(inp.value);
-      if (isNaN(val) || val < 0) return fail("Enter valid amounts (0 or more).");
-      const p = Math.round(val * 100); sum += p;
-      if (p > 0) { shares[inp.dataset.uid] = p; participants.push(inp.dataset.uid); }
-    }
-    if (!participants.length) return fail("Enter an amount for at least one person.");
-    if (sum !== paise) return fail(sum < paise ? `Total is short by ${money(paise - sum)}.` : `Total exceeds bill by ${money(sum - paise)}.`);
-  } else if (splitType === "percent") {
-    const entries = []; let totalPct = 0;
-    for (const inp of form.querySelectorAll("#split-percent input[data-uid]")) {
-      const pct = inp.value.trim() === "" ? 0 : parseFloat(inp.value);
-      if (isNaN(pct) || pct < 0) return fail("Enter valid percentages (0 or more).");
-      totalPct += pct; if (pct > 0) entries.push({ uid: inp.dataset.uid, pct });
-    }
-    if (!entries.length) return fail("Enter a percentage for at least one person.");
-    if (Math.abs(totalPct - 100) > 0.01) return fail(`Percentages must add up to 100% (currently ${Number(totalPct.toFixed(2))}%).`);
-    shares = pctToShares(paise, entries);
+  if (splitType === "itemized") {
+    const res = computeItemizedShares(form);
+    if (!(res.grandPaise > 0)) return fail("Add at least one item with a price and select who shared it.");
+    paise = res.grandPaise;
+    shares = res.shares;
     participants = Object.keys(shares);
+  } else {
+    if (!(paise > 0)) return fail("Enter an amount above ₹0.");
+    if (paise > 1e9) return fail("That amount is too large.");
+    if (splitType === "equal") {
+      participants = [...form.querySelectorAll("#split-equal input[type=checkbox]:checked")].map(c => c.value);
+      if (!participants.length) return fail("Pick at least one person to split with.");
+    } else if (splitType === "exact") {
+      shares = {}; let sum = 0;
+      for (const inp of form.querySelectorAll("#split-exact input[data-uid]")) {
+        const val = inp.value.trim() === "" ? 0 : parseFloat(inp.value);
+        if (isNaN(val) || val < 0) return fail("Enter valid amounts (0 or more).");
+        const p = Math.round(val * 100); sum += p;
+        if (p > 0) { shares[inp.dataset.uid] = p; participants.push(inp.dataset.uid); }
+      }
+      if (!participants.length) return fail("Enter an amount for at least one person.");
+      if (sum !== paise) return fail(sum < paise ? `Total is short by ${money(paise - sum)}.` : `Total exceeds bill by ${money(sum - paise)}.`);
+    } else if (splitType === "percent") {
+      const entries = []; let totalPct = 0;
+      for (const inp of form.querySelectorAll("#split-percent input[data-uid]")) {
+        const pct = inp.value.trim() === "" ? 0 : parseFloat(inp.value);
+        if (isNaN(pct) || pct < 0) return fail("Enter valid percentages (0 or more).");
+        totalPct += pct; if (pct > 0) entries.push({ uid: inp.dataset.uid, pct });
+      }
+      if (!entries.length) return fail("Enter a percentage for at least one person.");
+      if (Math.abs(totalPct - 100) > 0.01) return fail(`Percentages must add up to 100% (currently ${Number(totalPct.toFixed(2))}%).`);
+      shares = pctToShares(paise, entries);
+      participants = Object.keys(shares);
+    }
   }
 
   try {
@@ -1683,6 +1931,7 @@ async function doAddExpense(form, fail) {
       await addDoc(collection(db, "groups", currentGroupId, "expenses"), payload);
       closeModal(); toast("Expense added.");
     }
+    netSummary.ts = 0;
   } catch (err) { console.error(err); fail("Could not save. Publish the latest Firestore rules."); }
 }
 
@@ -1707,6 +1956,7 @@ async function doSettleUp(g, from, to, paise) {
       participants: [to], shares: { [to]: paise }, splitType: "exact", category: "settlement",
       isSettlement: true, createdBy: me.uid, createdAt: Date.now()
     });
+    netSummary.ts = 0;
     toast("Marked as paid! ✨");
   } catch (err) { console.error(err); toast("Could not settle up.", "bad"); }
 }
@@ -1762,6 +2012,7 @@ document.addEventListener("submit", async e => {
     else if (form.id === "messageForm") await doSendMessage(form);
     else if (form.id === "personalForm") await doAddPersonal(form, fail);
     else if (form.id === "budgetForm") await doSaveBudget(form, fail);
+    else if (form.id === "incomeForm") await doSaveIncome(form, fail);
     else if (form.id === "profileForm") await doSaveProfile(form, fail);
     else if (form.id === "passwordForm") await doChangePassword(form, fail);
     else if (form.id === "uidSearchForm") await doSearchUid(form);
@@ -1771,6 +2022,7 @@ document.addEventListener("submit", async e => {
 });
 
 document.addEventListener("change", async e => {
+  if (e.target.closest && e.target.closest("#expForm")) updatePreview();
   if (e.target.id === "receiptFileInput") {
     const file = e.target.files && e.target.files[0]; if (!file) return;
     try {
@@ -1818,12 +2070,14 @@ document.addEventListener("click", async e => {
   if (!el) return;
   const g = currentGroup();
   switch (el.dataset.act) {
+    case "googleAuth": await doGoogleAuth(); break;
     case "authMode": authMode = el.dataset.mode; scheduleRender(); break;
     case "logout": await signOut(auth); break;
     case "openCreate": openCreate(); break;
     case "openJoin": openJoin(); break;
     case "openRename": openRename(); break;
     case "openBudget": openBudget(); break;
+    case "openIncome": openIncome(); break;
     case "openProfile": openProfile("profile"); break;
     case "pickReceipt": $("receiptFileInput")?.click(); break;
     case "removeReceipt": pendingReceiptData = ""; if ($("receiptPreviewWrap")) $("receiptPreviewWrap").innerHTML = `<small class="note" style="margin:0;">Attach a bill or receipt photo.</small>`; break;
@@ -1832,6 +2086,18 @@ document.addEventListener("click", async e => {
     case "viewReceipt": openReceiptModal(el.dataset.id); break;
     case "editExp": { const target = expenses.find(x => x.id === el.dataset.id); if (target) openAdd(target); break; }
     case "repeatExp": { const orig = expenses.find(x => x.id === el.dataset.id); if (orig) openAdd({ ...orig, id: "", receiptUrl: "" }); break; }
+    case "addBillItem": {
+      const box = $("itemized-rows");
+      if (g && box) { box.insertAdjacentHTML("beforeend", makeItemRowHtml(g)); updatePreview(); }
+      break;
+    }
+    case "delBillItem": {
+      const row = el.closest(".itm-row");
+      const box = $("itemized-rows");
+      if (row && box && box.children.length > 1) { row.remove(); updatePreview(); }
+      else toast("At least 1 item row is required.", "bad");
+      break;
+    }
     case "loadMoreExp": expLimit += 40; if (g && $("expListWrap")) $("expListWrap").innerHTML = expenseItemsHtml(g); break;
     case "exportPersonalCsv": {
       const list = personal.filter(p => p.date && p.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date));
@@ -1888,7 +2154,7 @@ document.addEventListener("click", async e => {
     case "back": closeGroup(); break;
     case "tab": tab = el.dataset.tab; if (tab === "chat") chatShown = -1; scheduleRender(); break;
     case "openAdd": openAdd(null); break;
-    case "homeTab": homeTab = el.dataset.tab; scheduleRender(); break;
+    case "homeTab": homeTab = el.dataset.tab; if (homeTab === "dashboard") refreshCrossGroupNet(false); scheduleRender(); break;
     case "monthPrev": month = shiftMonth(month, -1); scheduleRender(); break;
     case "monthNext": if (month < thisMonth()) { month = shiftMonth(month, 1); scheduleRender(); } break;
     case "openAddPersonal": openAddPersonal(); break;
@@ -1914,7 +2180,7 @@ document.addEventListener("click", async e => {
       const f = $("expForm"); if (!f) break;
       const mode = el.dataset.mode; f.elements.splitType.value = mode;
       f.querySelectorAll('[data-act="splitMode"]').forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
-      ["equal", "exact", "percent"].forEach(m => $("split-" + m)?.classList.toggle("hidden", m !== mode));
+      ["equal", "exact", "percent", "itemized"].forEach(m => $("split-" + m)?.classList.toggle("hidden", m !== mode));
       const errEl = f.querySelector(".err"); if (errEl) errEl.textContent = "";
       updatePreview(); break;
     }
@@ -1937,7 +2203,7 @@ document.addEventListener("click", async e => {
       const boxes = [...document.querySelectorAll("#split-equal input[type=checkbox]")], all = boxes.every(b => b.checked);
       boxes.forEach(b => { b.checked = !all; }); el.textContent = all ? "Select all" : "Clear all"; updatePreview(); break;
     }
-    case "delExp": if (confirm("Delete this entry?")) { try { await deleteDoc(doc(db, "groups", currentGroupId, "expenses", el.dataset.id)); toast("Entry deleted."); } catch { toast("Could not delete.", "bad"); } } break;
+    case "delExp": if (confirm("Delete this entry?")) { try { await deleteDoc(doc(db, "groups", currentGroupId, "expenses", el.dataset.id)); toast("Entry deleted."); netSummary.ts = 0; } catch { toast("Could not delete.", "bad"); } } break;
     case "delMsg": if (confirm("Delete this message?")) { try { await deleteDoc(doc(db, "groups", currentGroupId, "messages", el.dataset.id)); toast("Message deleted."); } catch { toast("Could not delete.", "bad"); } } break;
     case "toggleAdmin": {
       const uid = el.dataset.uid; if (!g || !isAdmin(g) || uid === g.createdBy) break;
@@ -1974,14 +2240,24 @@ if (configMissing || !auth || !db) {
     [unsubProfile, unsubGroups, unsubExp, unsubMessages, unsubPersonal, unsubFriends, unsubFriendReqs].forEach(fn => { if (fn) fn(); });
     unsubProfile = unsubGroups = unsubExp = unsubMessages = unsubPersonal = unsubFriends = unsubFriendReqs = null;
 
-    profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0, publicUid: "", bio: "", upiId: "", paymentQr: "" };
+    profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0, monthlyIncome: 0, incomes: {}, publicUid: "", bio: "", upiId: "", paymentQr: "" };
     messages = []; chatDraft = ""; personal = []; friends = []; friendRequests = [];
     friendSearchQuery = ""; friendSearchResult = null; friendSearchError = ""; ensuringUid = false;
     homeTab = "dashboard"; month = thisMonth(); groups = []; expenses = []; currentGroupId = null; expSearch = ""; expCat = "all"; expLimit = 40;
+    netSummary = { gets: 0, owes: 0, breakdown: [], loading: false, ts: 0 };
     userCache.clear();
     closeModal();
 
-    me = user ? { uid: user.uid, username: user.email.split("@")[0] } : null;
+    if (user) {
+      const rawPrefix = (user.email || "user").split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "_").replace(/^_+|_+$/g, "").slice(0, 20);
+      me = {
+        uid: user.uid,
+        username: rawPrefix || "user",
+        isGoogle: !!(user.providerData && user.providerData.some(p => p.providerId === "google.com"))
+      };
+    } else {
+      me = null;
+    }
     ready = true;
     publishStore("auth");
 
@@ -1990,6 +2266,7 @@ if (configMissing || !auth || !db) {
         const d = snap.exists() ? snap.data() : {};
         profile = {
           displayName: d.displayName || "", avatarEmoji: d.avatarEmoji || "", monthlyBudget: d.monthlyBudget || 0,
+          monthlyIncome: d.monthlyIncome || 0, incomes: d.incomes || {},
           publicUid: d.publicUid || "", bio: d.bio || "", upiId: d.upiId || "", paymentQr: d.paymentQr || "",
           onboardingDone: !!d.onboardingDone
         };
@@ -2000,7 +2277,7 @@ if (configMissing || !auth || !db) {
               publicUid: d.publicUid || makePublicUid(),
               username: me.username,
               usernameLower: me.username.toLowerCase(),
-              displayName: d.displayName || me.username
+              displayName: d.displayName || user.displayName || me.username
             }, { merge: true });
           } catch (err) { console.error("Profile sync error:", err); }
         }
@@ -2010,6 +2287,8 @@ if (configMissing || !auth || !db) {
 
       unsubGroups = onSnapshot(query(collection(db, "groups"), where("members", "array-contains", me.uid)), snap => {
         groups = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        netSummary.ts = 0;
+        refreshCrossGroupNet(true);
         if (pendingJoinCode && pendingJoinCode.length === 6) {
           const codeToJoin = pendingJoinCode;
           pendingJoinCode = "";
