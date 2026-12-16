@@ -164,11 +164,12 @@ function authError(code) {
     "auth/too-many-requests": "Too many attempts. Wait a minute and try again.",
     "auth/network-request-failed": "No internet connection.",
     "auth/popup-blocked": "Pop-up was blocked by browser. Allow pop-ups and try again.",
-    "auth/unauthorized-domain": "Add this domain in Firebase Console → Authentication → Settings → Authorized domains.",
-    "auth/operation-not-allowed": "Enable this sign-in method in Firebase Console (Authentication)."
-  })[code] || "Something went wrong. Try again.";
+    "auth/cancelled-popup-request": "Login pop-up was cancelled. Try again.",
+    "auth/internal-error": "Google login failed. Hard refresh (Ctrl+Shift+R) and try again.",
+    "auth/unauthorized-domain": "Add this domain in Firebase Console -> Authentication -> Settings -> Authorized domains.",
+    "auth/operation-not-allowed": "Enable Google sign-in in Firebase Console (Authentication -> Sign-in method)."
+  })[code] || `Login error (${code || "unknown"}). Try again.`;
 }
-
 /* ================= state ================= */
 let ready = false;
 let me = null;
