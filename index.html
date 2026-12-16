@@ -1363,7 +1363,10 @@
       applyTheme(savedTheme); applyStyle(savedStyle); applyMood(savedMood); applyBg(savedBg, savedCustom);
 
      /* 2.8s Smooth Intro synced with Auth Ready (Zero Extra Loading & Jitter) */
-    if (introScreen) {
+    if (introScreen && document.documentElement.classList.contains("in-app")) {
+  introScreen.classList.add("is-gone");
+  if (!skipWelcome) openWelcomePopup();
+} else if (introScreen) {
       let dismissed = false;
       let minDone = false;
       let appReady = !!(window.ErbiumStore && window.ErbiumStore.ready);
