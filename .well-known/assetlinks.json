@@ -1,1 +1,9 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.workers.erbium_97.erbium.twa",
+        "sha256_cert_fingerprints": ["69:D8:2A:18:52:E7:BD:59:BF:1E:54:4E:61:C4:AB:EB:D8:34:AB:4E:9F:B9:50:8D:29:EB:2A:B4:19:ED:61:0A"]
+      }
+    }]
 
