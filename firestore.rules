@@ -11,72 +11,75 @@ service cloud.firestore {
         g.createdBy == request.auth.uid
       );
     }
+    function validPaise(p) { return p is int && p > 0 && p <= 1000000000; }
+    function validDesc(d) { return d is string && d.size() >= 1 && d.size() <= 100; }
 
-    // User profile
     match /users/{uid} {
       allow read: if signedIn();
-      allow write: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && (!('displayName' in request.resource.data) || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 30))
+        && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 120))
+        && (!('upiId' in request.resource.data) || (request.resource.data.upiId is string && request.resource.data.upiId.size() <= 80))
+        && (!('paymentQr' in request.resource.data) || (request.resource.data.paymentQr is string && request.resource.data.paymentQr.size() <= 450000));
+      allow delete: if false;
 
-      // Personal expenses (strictly private)
       match /personal/{eid} {
         allow read, delete: if signedIn() && request.auth.uid == uid;
-        allow create, update: if signedIn() && request.auth.uid == uid
-          && request.resource.data.paise is int
-          && request.resource.data.paise > 0;
+        allow create: if signedIn() && request.auth.uid == uid
+          && validPaise(request.resource.data.paise)
+          && validDesc(request.resource.data.desc);
+        allow update: if false;
       }
 
-      // Incoming friend requests
       match /friendRequests/{senderUid} {
         allow read, delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == senderUid);
-        allow create, update: if signedIn() && request.auth.uid == senderUid;
+        allow create: if signedIn()
+          && request.auth.uid == senderUid
+          && request.auth.uid != uid;
       }
 
-      // Confirmed friends list
       match /friends/{friendUid} {
         allow read: if signedIn() && request.auth.uid == uid;
-        allow create, update, delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == friendUid);
+        allow create, delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == friendUid);
       }
     }
 
-    // Onboarding analytics
     match /onboardingResponses/{rid} {
       allow create: if signedIn()
-        && request.resource.data.uid == request.auth.uid;
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().size() <= 12;
       allow read, update, delete: if false;
     }
 
-    // Groups
     match /groups/{gid} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
 
       allow create: if signedIn()
         && request.resource.data.members == [request.auth.uid]
         && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.admins == [request.auth.uid];
+        && request.resource.data.admins == [request.auth.uid]
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 40;
 
       allow delete: if signedIn() && resource.data.createdBy == request.auth.uid;
 
       allow update: if signedIn() && (
-        // 1. Joining via invite code
+        // 1. Joining via invite code (max 50 members per group)
         (
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberNames', 'memberAvatars'])
           && request.resource.data.members.hasAll(resource.data.members)
           && request.resource.data.members.size() == resource.data.members.size() + 1
+          && request.resource.data.members.size() <= 50
           && request.auth.uid in request.resource.data.members
         ) ||
-        // 2. Member directly adding a friend to the group
-        (
-          request.auth.uid in resource.data.members
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberNames', 'memberAvatars'])
-          && request.resource.data.members.hasAll(resource.data.members)
-          && request.resource.data.members.size() == resource.data.members.size() + 1
-        ) ||
-        // 3. Member syncing display name, username, or avatar
+        // 2. Member syncing Display Name / Avatar
         (
           request.auth.uid in resource.data.members
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberNames', 'memberAvatars'])
         ) ||
-        // 4. Non-owner leaving the group
+        // 3. Non-owner leaving the group
         (
           request.auth.uid in resource.data.members
           && request.auth.uid != resource.data.createdBy
@@ -86,40 +89,73 @@ service cloud.firestore {
           && !(request.auth.uid in request.resource.data.members)
           && resource.data.createdBy in request.resource.data.members
         ) ||
-        // 5. Admin renaming group, managing admins, or removing/adding members (owner cannot be removed)
+        // 4. Admin toggling admin role or removing a member
         (
           isGroupAdmin(resource.data)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'members', 'memberNames', 'memberAvatars', 'admins'])
-          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['admins', 'members'])
           && resource.data.createdBy in request.resource.data.members
+          && resource.data.members.hasAll(request.resource.data.members)
+          && (
+            !('admins' in request.resource.data) ||
+            (request.resource.data.admins is list && resource.data.createdBy in request.resource.data.admins)
+          )
+        ) ||
+        // 5. Admin or Owner renaming the group
+        (
+          isGroupAdmin(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 40
+        ) ||
+        // 6. Admin or Owner directly adding a member
+        (
+          isGroupAdmin(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberNames', 'memberAvatars'])
+          && request.resource.data.members.hasAll(resource.data.members)
+          && request.resource.data.members.size() == resource.data.members.size() + 1
+          && request.resource.data.members.size() <= 50
         )
       );
 
-      // Group expenses
       match /expenses/{eid} {
         allow read: if isMember(gid);
+
         allow create: if isMember(gid)
           && request.resource.data.createdBy == request.auth.uid
-          && request.resource.data.paise is int
-          && request.resource.data.paise > 0;
+          && validPaise(request.resource.data.paise)
+          && validDesc(request.resource.data.desc)
+          && request.resource.data.participants is list
+          && request.resource.data.participants.size() > 0
+          && request.resource.data.participants.size() <= 50
+          && (!('receiptUrl' in request.resource.data) || (request.resource.data.receiptUrl is string && request.resource.data.receiptUrl.size() <= 500000));
+
         allow update: if isMember(gid)
           && (resource.data.createdBy == request.auth.uid || isGroupAdmin(groupData(gid)))
-          && request.resource.data.paise is int
-          && request.resource.data.paise > 0;
-        allow delete: if isMember(gid)
-          && (resource.data.createdBy == request.auth.uid || isGroupAdmin(groupData(gid)));
+          && request.resource.data.createdBy == resource.data.createdBy
+          && validPaise(request.resource.data.paise)
+          && validDesc(request.resource.data.desc)
+          && (!('receiptUrl' in request.resource.data) || (request.resource.data.receiptUrl is string && request.resource.data.receiptUrl.size() <= 500000));
+
+        allow delete: if isMember(gid) && (
+          resource.data.createdBy == request.auth.uid || isGroupAdmin(groupData(gid))
+        );
       }
 
-      // Group chat messages
       match /messages/{mid} {
         allow read: if isMember(gid);
+
         allow create: if isMember(gid)
           && request.resource.data.senderId == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 1000;
-        allow delete: if isMember(gid)
-          && (resource.data.senderId == request.auth.uid || isGroupAdmin(groupData(gid)));
+
+        allow update: if false;
+
+        allow delete: if isMember(gid) && (
+          resource.data.senderId == request.auth.uid || isGroupAdmin(groupData(gid))
+        );
       }
     }
   }
