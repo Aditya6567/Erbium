@@ -1596,17 +1596,35 @@ async function doSaveProfile(form, fail) {
 }
 
 async function doChangePassword(form, fail) {
-  const cur = form.elements.currentPassword.value, next = form.elements.newPassword.value, conf = form.elements.confirmPassword.value;
+  fail("");
+  const cur = form.elements.currentPassword.value;
+  const next = form.elements.newPassword.value;
+  const conf = form.elements.confirmPassword.value;
+  if (!auth || !auth.currentUser) return fail("Session expired. Please log out and log in again.");
   if (!cur) return fail("Enter your current password.");
   if (next.length < 6) return fail("New password must be at least 6 characters.");
   if (next !== conf) return fail("New passwords do not match.");
-  if (next === cur) return fail("New password must be different.");
+  if (next === cur) return fail("New password must be different from current password.");
+  const btn = form.querySelector("button[type=submit]");
+  const oldTxt = btn ? btn.textContent : "";
+  if (btn) btn.textContent = "Updating…";
   try {
-    const cred = EmailAuthProvider.credential(auth.currentUser.email, cur);
+    const email = auth.currentUser.email || toEmail(me.username);
+    const cred = EmailAuthProvider.credential(email, cur);
     await reauthenticateWithCredential(auth.currentUser, cred);
     await updatePassword(auth.currentUser, next);
-    closeModal(); toast("Password updated.");
-  } catch (err) { console.error(err); fail(authError(err.code)); }
+    closeModal();
+    toast("Password updated successfully! 🔒");
+  } catch (err) {
+    console.error("Password update error:", err);
+    if (["auth/invalid-credential", "auth/invalid-login-credentials", "auth/wrong-password"].includes(err.code)) {
+      fail("Current password is incorrect.");
+    } else {
+      fail(authError(err.code));
+    }
+  } finally {
+    if (btn && oldTxt) btn.textContent = oldTxt;
+  }
 }
 
 async function doAddExpense(form, fail) {
