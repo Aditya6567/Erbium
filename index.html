@@ -16,8 +16,8 @@
   <meta name="google-adsense-account" content="ca-pub-2721363180622977">
   <title>Erbium</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%235c8d6b'/%3E%3Ctext x='32' y='37' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='26' font-weight='bold'%3EEr%3C/text%3E%3Ccircle cx='22' cy='47' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='42' cy='47' r='2.5' fill='%23ffffff'/%3E%3Cpath d='M27 49 Q32 54 37 49' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -103,7 +103,7 @@
     #intro-screen.is-leaving { opacity: 0; pointer-events: none; }
     #intro-screen.is-gone { display: none; }
     .intro-center { display: flex; flex-direction: column; align-items: center; margin: auto 0; }
-    .erbium-svg { width: 96px; height: 96px; }
+    <img src="icons/icon-512.png" width="96" height="96" alt="Erbium" class="erbium-logo-img" decoding="async" fetchpriority="high" onerror="this.src='icon.svg'"> 
     .intro-title { font-size: clamp(2rem, 8vw, 2.6rem); margin: 12px 0 4px; line-height: 1.05; }
     .intro-sub { font-size: 0.9rem; font-weight: 500; color: var(--muted, #5c6e62); margin: 0 0 18px; }
     .intro-loader { width: 120px; height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--ink, #1f2e24) 10%, transparent); overflow: hidden; }
@@ -2108,6 +2108,141 @@
             ${catBars}${secHtml}
           </div>
           <footer class="tear-foot"><span class="verified-stamp">✓ Verified Erbium Statement</span><div>Generated via <b>Erbium</b> · Built by Team Erbium</div></footer>
+          <style id="erb-butter-engine">
+    /* ===== CRAZY SMOOTH 60/120FPS ENGINE ===== */
+    :root {
+      --erb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --erb-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, a, input, select, .item, .picker-opt, .cat-pill {
+      touch-action: manipulation;
+    }
+
+    /* GPU-composited Intro Exit + Fixed Logo Size (Zero CLS) */
+    #intro-screen {
+      will-change: opacity, transform;
+      transform: translateZ(0);
+      transition: opacity 0.36s var(--erb-ease), transform 0.36s var(--erb-ease) !important;
+    }
+    #intro-screen.is-leaving {
+      opacity: 0 !important;
+      transform: scale(1.035) translateZ(0) !important;
+      pointer-events: none;
+    }
+    .erbium-logo-img {
+      width: 96px; height: 96px; border-radius: 26px; object-fit: cover;
+      box-shadow: 0 14px 32px color-mix(in srgb, var(--gold, #5c8d6b) 28%, rgba(0, 0, 0, 0.14));
+      will-change: transform;
+      animation: erbLogoPop 0.55s var(--erb-spring) both;
+    }
+    @keyframes erbLogoPop {
+      from { opacity: 0; transform: scale(0.86) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Kill Vertical Jump: Make Permission Banner a Floating Bottom Pill */
+    #erb-perm-banner {
+      position: fixed !important;
+      bottom: max(14px, env(safe-area-inset-bottom)) !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      margin: 0 !important;
+      width: min(calc(100vw - 24px), 440px) !important;
+      z-index: 9600 !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2) !important;
+      animation: erbSlideUp 0.32s var(--erb-ease) both;
+    }
+    #erb-perm-banner.is-show + #app {
+      margin-top: 72px !important;
+    }
+
+    /* Smooth View Switch Animation (Only fires when changing screens/tabs) */
+    #app {
+      contain: layout style;
+      will-change: contents;
+    }
+    #app.erb-view-enter {
+      animation: erbViewIn 0.24s var(--erb-ease) both;
+    }
+    @keyframes erbViewIn {
+      from { opacity: 0.01; transform: translateY(7px) translateZ(0); }
+      to   { opacity: 1; transform: translateY(0) translateZ(0); }
+    }
+    @keyframes erbSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px) translateZ(0); }
+      to   { opacity: 1; transform: translate(-50%, 0) translateZ(0); }
+    }
+
+    /* Native App Tactile Feel (Pure GPU transform, zero repaint) */
+    #app .btn, #app .item, #app .tabs button, #app .cat-pill,
+    #app .export-btn, .picker-btn, .rev-card, #modal .btn {
+      transition: transform 0.16s var(--erb-ease), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s var(--erb-ease) !important;
+      backface-visibility: hidden;
+    }
+    #app .btn:active, #app .tabs button:active, .picker-btn:active,
+    #app .export-btn:active, #modal .btn:active {
+      transform: scale(0.968) translateZ(0) !important;
+    }
+    #app button.item:active {
+      transform: scale(0.985) translateZ(0) !important;
+    }
+    @media (hover: hover) {
+      #app button.item:hover {
+        transform: translateY(-1px) translateZ(0);
+        border-color: var(--erb-card-border-hover);
+      }
+      #app .btn.primary:hover {
+        transform: translateY(-1px) translateZ(0);
+      }
+    }
+
+    /* Butter-Smooth Modals & Bottom Sheets */
+    #modal:not(.hidden) {
+      animation: erbFadeBg 0.2s ease both;
+    }
+    #modal:not(.hidden) .sheet,
+    .erb-overlay.is-open .wt-card,
+    .erb-overlay.is-open .ob-card,
+    .erb-overlay.is-open .calc-card,
+    .erb-overlay.is-open .gset-card,
+    .erb-overlay.is-open .rcpt-card,
+    .erb-overlay.is-open .erb-legal-card {
+      animation: erbSheetIn 0.28s var(--erb-ease) both;
+      will-change: transform, opacity;
+    }
+    .erb-overlay.is-open .act-sheet {
+      animation: erbDrawerIn 0.28s var(--erb-ease) both;
+      will-change: transform, opacity;
+    }
+    @keyframes erbFadeBg { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes erbSheetIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97) translateZ(0); }
+      to   { opacity: 1; transform: translateY(0) scale(1) translateZ(0); }
+    }
+    @keyframes erbDrawerIn {
+      from { opacity: 0; transform: translateX(24px) translateZ(0); }
+      to   { opacity: 1; transform: translateX(0) translateZ(0); }
+    }
+
+    /* Defer Below-the-Fold Paint for Instant Startup */
+    #erb-reviews, #erb-trust-footer {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 320px;
+    }
+
+    /* Respect OS Reduce Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
         </article></body></html>`;
     }
 
