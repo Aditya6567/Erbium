@@ -2346,3 +2346,10 @@ if (configMissing || !auth || !db) {
     scheduleRender(true);
   });
 }
+if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+  const { PushNotifications } = window.Capacitor.Plugins;
+  PushNotifications.requestPermissions().then(r => {
+    if (r.receive === 'granted') PushNotifications.register();
+  });
+  PushNotifications.addListener('registration', t => console.log('token', t.value));
+}
