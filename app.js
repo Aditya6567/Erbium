@@ -457,18 +457,77 @@ function buildGroupAnalytics(g) {
 
 /* ================= batched rendering (60fps under load) ================= */
 const $app = $("app");
-const currentGroup = () => groups.find(g => g.id === currentGroupId);
-let renderRaf = 0;
+  let renderRaf = 0;
+let renderTimer = 0;
+let lastViewKey = "";
+let hydrateUntil = Date.now() + 1800;
 
-function scheduleRender() {
-  if (!ready || renderRaf) return;
-  renderRaf = requestAnimationFrame(() => {
-    renderRaf = 0;
-    renderNow();
-  });
+function scheduleRender(immediate = false) {
+  if (!ready) return;
+  const run = () => {
+    renderTimer = 0;
+    if (renderRaf) return;
+    renderRaf = requestAnimationFrame(() => {
+      renderRaf = 0;
+      renderNow();
+    });
+  };
+  if (immediate || Date.now() > hydrateUntil) {
+    if (renderTimer) { clearTimeout(renderTimer); renderTimer = 0; }
+    run();
+  } else {
+    /* Batch rapid startup Firebase snapshots into one clean frame */
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(run, 130);
+  }
 }
 
 function renderNow() {
+  if (!ready) return;
+  const ae = document.activeElement;
+  const typingChat = !!(ae && ae.closest && ae.closest("#messageForm"));
+  const typingSearch = !!(ae && ae.id === "expSearchInput");
+  const typingUid = !!(ae && ae.id === "uidSearchInput");
+  const oldScroll = $("chatScroll");
+  const oldTop = oldScroll ? oldScroll.scrollTop : null;
+
+  if (!me) renderAuth();
+  else {
+    const g = currentGroup();
+    if (currentGroupId && g) renderGroup(g);
+    else renderHome();
+  }
+
+  const viewKey = !me ? "auth" : currentGroupId ? `g:${currentGroupId}:${tab}` : `h:${homeTab}`;
+  if (viewKey !== lastViewKey) {
+    lastViewKey = viewKey;
+    $app.classList.remove("erb-view-enter");
+    void $app.offsetWidth;
+    $app.classList.add("erb-view-enter");
+  }
+
+  const chatInput = document.querySelector('#messageForm input[name="text"]');
+  if (chatInput) {
+    chatInput.value = chatDraft;
+    if (typingChat) { chatInput.focus(); chatInput.setSelectionRange(chatInput.value.length, chatInput.value.length); }
+  }
+  const searchInput = $("expSearchInput");
+  if (searchInput) {
+    searchInput.value = expSearch;
+    if (typingSearch) { searchInput.focus(); searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length); }
+  }
+  const uidInput = $("uidSearchInput");
+  if (uidInput) {
+    uidInput.value = friendSearchQuery;
+    if (typingUid) { uidInput.focus(); uidInput.setSelectionRange(uidInput.value.length, uidInput.value.length); }
+  }
+  const sc = $("chatScroll");
+  if (sc) {
+    const fresh = messages.length !== chatShown;
+    chatShown = messages.length;
+    sc.scrollTop = fresh || oldTop === null ? sc.scrollHeight : oldTop;
+  }
+}
   if (!ready) return;
   const ae = document.activeElement;
   const typingChat = !!(ae && ae.closest && ae.closest("#messageForm"));
