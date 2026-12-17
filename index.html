@@ -2243,6 +2243,38 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
+  <style id="erb-landscape-fix">
+    /* Smooth Portrait + Landscape support on Phones & Tablets */
+    @media (orientation: landscape) and (max-height: 540px) {
+      #app {
+        max-width: 760px !important;
+        margin-top: 60px !important;
+        padding-left: max(14px, env(safe-area-inset-left));
+        padding-right: max(14px, env(safe-area-inset-right));
+      }
+      #intro-screen {
+        gap: 8px !important;
+        padding: 12px !important;
+      }
+      .erbium-logo-img {
+        width: 68px !important;
+        height: 68px !important;
+      }
+      #modal .sheet,
+      .erb-overlay .wt-card,
+      .erb-overlay .ob-card,
+      .erb-overlay .calc-card,
+      .erb-overlay .gset-card,
+      .erb-overlay .rcpt-card {
+        max-height: 88dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      .rev-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+    }
+  </style>
         </article></body></html>`;
     }
 
