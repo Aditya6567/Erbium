@@ -93,7 +93,7 @@ function makePublicUid() {
   return "ERB-" + nums;
 }
 
-/* Memory cache for user profiles (stops N+1 Firestore reads under high load) */
+/* Memory cache for user profiles */
 const userCache = new Map();
 async function fetchUserCached(uid, force = false) {
   if (!uid || !db) return { uid, displayName: "User", username: "user" };
@@ -167,9 +167,10 @@ function authError(code) {
     "auth/cancelled-popup-request": "Login pop-up was cancelled. Try again.",
     "auth/internal-error": "Google login failed. Hard refresh (Ctrl+Shift+R) and try again.",
     "auth/unauthorized-domain": "Add this domain in Firebase Console -> Authentication -> Settings -> Authorized domains.",
-    "auth/operation-not-allowed": "Enable Google sign-in in Firebase Console (Authentication -> Sign-in method)."
+    "auth/operation-not-allowed": "Enable this sign-in method in Firebase Console (Authentication)."
   })[code] || `Login error (${code || "unknown"}). Try again.`;
 }
+
 /* ================= state ================= */
 let ready = false;
 let me = null;
@@ -206,7 +207,7 @@ let pendingQrData = "";
 let pendingJoinCode = (new URLSearchParams(location.search).get("join") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 let netSummary = { gets: 0, owes: 0, breakdown: [], loading: false, ts: 0 };
 
-/* Shared state bridge so index.html modules don't create duplicate Firestore listeners */
+/* Shared state bridge */
 function publishStore(reason = "sync") {
   window.ErbiumStore = {
     auth, db, ready, me, profile, groups, personal, friends, friendRequests,
@@ -273,7 +274,7 @@ function calcSettlements(bal) {
   return out;
 }
 
-/* Cross-Group Total Net Balance (Cached 45s to keep reads minimal under high load) */
+/* Cross-Group Total Net Balance (Cached 45s) */
 async function refreshCrossGroupNet(force = false) {
   if (!me || !db) return;
   if (!groups.length) {
@@ -455,9 +456,10 @@ function buildGroupAnalytics(g) {
     </div>`;
 }
 
-/* ================= batched rendering (60fps under load) ================= */
+/* ================= butter-smooth coalesced renderer ================= */
 const $app = $("app");
-  let renderRaf = 0;
+const currentGroup = () => groups.find(g => g.id === currentGroupId);
+let renderRaf = 0;
 let renderTimer = 0;
 let lastViewKey = "";
 let hydrateUntil = Date.now() + 1800;
@@ -476,7 +478,6 @@ function scheduleRender(immediate = false) {
     if (renderTimer) { clearTimeout(renderTimer); renderTimer = 0; }
     run();
   } else {
-    /* Batch rapid startup Firebase snapshots into one clean frame */
     clearTimeout(renderTimer);
     renderTimer = setTimeout(run, 130);
   }
@@ -504,43 +505,6 @@ function renderNow() {
     $app.classList.remove("erb-view-enter");
     void $app.offsetWidth;
     $app.classList.add("erb-view-enter");
-  }
-
-  const chatInput = document.querySelector('#messageForm input[name="text"]');
-  if (chatInput) {
-    chatInput.value = chatDraft;
-    if (typingChat) { chatInput.focus(); chatInput.setSelectionRange(chatInput.value.length, chatInput.value.length); }
-  }
-  const searchInput = $("expSearchInput");
-  if (searchInput) {
-    searchInput.value = expSearch;
-    if (typingSearch) { searchInput.focus(); searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length); }
-  }
-  const uidInput = $("uidSearchInput");
-  if (uidInput) {
-    uidInput.value = friendSearchQuery;
-    if (typingUid) { uidInput.focus(); uidInput.setSelectionRange(uidInput.value.length, uidInput.value.length); }
-  }
-  const sc = $("chatScroll");
-  if (sc) {
-    const fresh = messages.length !== chatShown;
-    chatShown = messages.length;
-    sc.scrollTop = fresh || oldTop === null ? sc.scrollHeight : oldTop;
-  }
-}
-  if (!ready) return;
-  const ae = document.activeElement;
-  const typingChat = !!(ae && ae.closest && ae.closest("#messageForm"));
-  const typingSearch = !!(ae && ae.id === "expSearchInput");
-  const typingUid = !!(ae && ae.id === "uidSearchInput");
-  const oldScroll = $("chatScroll");
-  const oldTop = oldScroll ? oldScroll.scrollTop : null;
-
-  if (!me) renderAuth();
-  else {
-    const g = currentGroup();
-    if (currentGroupId && g) renderGroup(g);
-    else renderHome();
   }
 
   const chatInput = document.querySelector('#messageForm input[name="text"]');
@@ -1642,13 +1606,13 @@ function updatePreview() {
   }
 }
 
-/* ================= friend actions (indexed O(1) search) ================= */
+/* ================= friend actions ================= */
 async function doSearchUid(form) {
   const rawInput = form.elements.uid.value.trim();
   friendSearchQuery = rawInput;
   friendSearchResult = null;
   friendSearchError = "";
-  if (!rawInput) return scheduleRender();
+  if (!rawInput) return scheduleRender(true);
 
   const cleaned = rawInput.replace(/^@/, "");
   const upper = /^\d{6}$/.test(cleaned) ? "ERB-" + cleaned : cleaned.toUpperCase();
@@ -1669,7 +1633,7 @@ async function doSearchUid(form) {
     console.error(err);
     friendSearchError = "Search failed. Check your internet connection.";
   }
-  scheduleRender();
+  scheduleRender(true);
 }
 
 async function doSendFriendRequest(targetUid) {
@@ -1754,7 +1718,6 @@ function openGroup(id) {
     err => { console.error(err); toast("Could not load expenses.", "bad"); }
   );
 
-  /* Bounded chat query: max 80 latest messages for high-load performance */
   unsubMessages = onSnapshot(
     query(collection(db, "groups", id, "messages"), orderBy("createdAt", "desc"), limit(80)),
     snap => {
@@ -1765,7 +1728,7 @@ function openGroup(id) {
     err => { console.error(err); toast("Could not load messages.", "bad"); }
   );
 
-  scheduleRender();
+  scheduleRender(true);
 }
 
 function closeGroup() {
@@ -1774,7 +1737,7 @@ function closeGroup() {
   currentGroupId = null; expenses = []; messages = []; expSearch = ""; expCat = "all"; expLimit = 40;
   publishStore("closeGroup");
   refreshCrossGroupNet(false);
-  scheduleRender();
+  scheduleRender(true);
 }
 
 async function doGoogleAuth() {
@@ -1809,7 +1772,7 @@ async function doCreate(form, fail) {
       name, members: [me.uid], memberNames: { [me.uid]: myName() }, memberAvatars: { [me.uid]: myEmoji() },
       createdBy: me.uid, admins: [me.uid], createdAt: Date.now()
     });
-    closeModal(); openGroup(code); tab = "members"; scheduleRender();
+    closeModal(); openGroup(code); tab = "members"; scheduleRender(true);
     toast("Group created. Share the code or add friends.");
   } catch (err) { console.error(err); fail("Could not create the group."); }
 }
@@ -1847,7 +1810,7 @@ async function doAddPersonal(form, fail) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Pick a date.");
   try {
     await addDoc(collection(db, "users", me.uid, "personal"), { desc, paise, category, date, createdAt: Date.now() });
-    month = date.slice(0, 7); closeModal(); toast("Expense saved."); scheduleRender();
+    month = date.slice(0, 7); closeModal(); toast("Expense saved."); scheduleRender(true);
   } catch (err) { console.error(err); fail("Could not save. Check your connection."); }
 }
 
@@ -1860,7 +1823,7 @@ async function doSaveBudget(form, fail) {
     await setDoc(doc(db, "users", me.uid), { monthlyBudget }, { merge: true });
     profile.monthlyBudget = monthlyBudget; closeModal();
     toast(monthlyBudget > 0 ? "Monthly budget updated." : "Monthly budget cleared.");
-    scheduleRender();
+    scheduleRender(true);
   } catch (err) { console.error(err); fail("Could not save budget."); }
 }
 
@@ -1879,7 +1842,7 @@ async function doSaveIncome(form, fail) {
     if (asDefault) profile.monthlyIncome = incPaise;
     closeModal();
     toast(incPaise > 0 ? "Income saved! Savings tracker updated." : "Income cleared.");
-    scheduleRender();
+    scheduleRender(true);
   } catch (err) { console.error(err); fail("Could not save income."); }
 }
 
@@ -1899,7 +1862,7 @@ async function doSaveProfile(form, fail) {
     await Promise.allSettled(
       groups.map(g => updateDoc(doc(db, "groups", g.id), { ["memberNames." + me.uid]: displayName, ["memberAvatars." + me.uid]: avatarEmoji }))
     );
-    closeModal(); toast("Profile & Payment QR updated."); scheduleRender();
+    closeModal(); toast("Profile & Payment QR updated."); scheduleRender(true);
   } catch (err) { console.error(err); fail("Could not update profile."); }
 }
 
@@ -2004,7 +1967,7 @@ async function doSendMessage(form) {
     await addDoc(collection(db, "groups", currentGroupId, "messages"), {
       senderId: me.uid, senderName: myName(), text, createdAt: Date.now()
     });
-  } catch (err) { console.error(err); chatDraft = text; toast("Could not send the message.", "bad"); scheduleRender(); }
+  } catch (err) { console.error(err); chatDraft = text; toast("Could not send the message.", "bad"); scheduleRender(true); }
 }
 
 async function doSettleUp(g, from, to, paise) {
@@ -2131,7 +2094,7 @@ document.addEventListener("click", async e => {
   const g = currentGroup();
   switch (el.dataset.act) {
     case "googleAuth": await doGoogleAuth(); break;
-    case "authMode": authMode = el.dataset.mode; scheduleRender(); break;
+    case "authMode": authMode = el.dataset.mode; scheduleRender(true); break;
     case "logout": await signOut(auth); break;
     case "openCreate": openCreate(); break;
     case "openJoin": openJoin(); break;
@@ -2212,11 +2175,11 @@ document.addEventListener("click", async e => {
     case "closeModal": closeModal(); break;
     case "openGroup": openGroup(el.dataset.id); break;
     case "back": closeGroup(); break;
-    case "tab": tab = el.dataset.tab; if (tab === "chat") chatShown = -1; scheduleRender(); break;
+    case "tab": tab = el.dataset.tab; if (tab === "chat") chatShown = -1; scheduleRender(true); break;
     case "openAdd": openAdd(null); break;
-    case "homeTab": homeTab = el.dataset.tab; if (homeTab === "dashboard") refreshCrossGroupNet(false); scheduleRender(); break;
-    case "monthPrev": month = shiftMonth(month, -1); scheduleRender(); break;
-    case "monthNext": if (month < thisMonth()) { month = shiftMonth(month, 1); scheduleRender(); } break;
+    case "homeTab": homeTab = el.dataset.tab; if (homeTab === "dashboard") refreshCrossGroupNet(false); scheduleRender(true); break;
+    case "monthPrev": month = shiftMonth(month, -1); scheduleRender(true); break;
+    case "monthNext": if (month < thisMonth()) { month = shiftMonth(month, 1); scheduleRender(true); } break;
     case "openAddPersonal": openAddPersonal(); break;
     case "copyMyUid": if (profile.publicUid) { try { await navigator.clipboard.writeText(profile.publicUid); toast("UID copied!"); } catch { toast("Your UID is " + profile.publicUid); } } break;
     case "shareUidWA": if (profile.publicUid) window.open("https://wa.me/?text=" + encodeURIComponent(`Add me as a friend on Erbium!\nMy UID: ${profile.publicUid}\n${location.origin}${location.pathname}`), "_blank"); break;
@@ -2229,8 +2192,8 @@ document.addEventListener("click", async e => {
     case "declineFriendModal": await doDeclineFriend(el.dataset.uid); closeModal(); break;
     case "removeFriend": await doRemoveFriend(el.dataset.uid); break;
     case "removeFriendModal": await doRemoveFriend(el.dataset.uid); closeModal(); break;
-    case "expCat": expCat = el.dataset.cat; expLimit = 40; scheduleRender(); break;
-    case "clearSearch": expSearch = ""; expLimit = 40; scheduleRender(); break;
+    case "expCat": expCat = el.dataset.cat; expLimit = 40; scheduleRender(true); break;
+    case "clearSearch": expSearch = ""; expLimit = 40; scheduleRender(true); break;
     case "settleUp": if (g) await doSettleUp(g, el.dataset.from, el.dataset.to, Number(el.dataset.paise)); break;
     case "removeMember": if (g) await doRemoveMember(g, el.dataset.uid); break;
     case "leaveGroup": if (g) await doLeaveGroup(g); break;
@@ -2305,6 +2268,7 @@ if (configMissing || !auth || !db) {
     friendSearchQuery = ""; friendSearchResult = null; friendSearchError = ""; ensuringUid = false;
     homeTab = "dashboard"; month = thisMonth(); groups = []; expenses = []; currentGroupId = null; expSearch = ""; expCat = "all"; expLimit = 40;
     netSummary = { gets: 0, owes: 0, breakdown: [], loading: false, ts: 0 };
+    hydrateUntil = Date.now() + 1800;
     userCache.clear();
     closeModal();
 
@@ -2379,6 +2343,6 @@ if (configMissing || !auth || !db) {
         scheduleRender();
       }, err => console.error("Friends listener error:", err));
     }
-    scheduleRender();
+    scheduleRender(true);
   });
 }
