@@ -103,7 +103,7 @@
     #intro-screen.is-leaving { opacity: 0; pointer-events: none; }
     #intro-screen.is-gone { display: none; }
     .intro-center { display: flex; flex-direction: column; align-items: center; margin: auto 0; }
-    <img src="icons/icon-512.png" width="96" height="96" alt="Erbium" class="erbium-logo-img" decoding="async" fetchpriority="high" onerror="this.src='icon.svg'"> 
+     <svg class="erbium-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     .intro-title { font-size: clamp(2rem, 8vw, 2.6rem); margin: 12px 0 4px; line-height: 1.05; }
     .intro-sub { font-size: 0.9rem; font-weight: 500; color: var(--muted, #5c6e62); margin: 0 0 18px; }
     .intro-loader { width: 120px; height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--ink, #1f2e24) 10%, transparent); overflow: hidden; }
@@ -563,7 +563,7 @@
   <!-- Fast Intro Screen (1.2s, once per session) -->
   <div id="intro-screen" role="status" aria-label="Welcome to Erbium">
     <div class="intro-center">
-      <svg class="erbium-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+     
         <defs>
           <linearGradient id="erGrad" x1="16" y1="16" x2="104" y2="104" gradientUnits="userSpaceOnUse">
             <stop offset="0%" style="stop-color: var(--gold, #5c8d6b);" />
@@ -747,8 +747,7 @@
 
  <!-- PWA Install Floating Pill (shows automatically on supported phones/Chrome) -->
   <button type="button" id="erb-install-btn" style="display:none;position:fixed;bottom:18px;left:16px;z-index:9500;padding:10px 15px;border-radius:999px;border:1.5px solid var(--erb-frame-border);background:var(--gold,#5c8d6b);color:var(--btn-text,#fff);font-size:0.8rem;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,0.2);">📲 Install Erbium App</button>
-
-  <script type="module">
+<script type="module">
     import { collection, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     /* ===== PWA INSTALL HANDLER ===== */
@@ -768,13 +767,22 @@
     });
     window.addEventListener("appinstalled", () => { if (installBtn) installBtn.style.display = "none"; });
 
-    /* ===== LIVE FIRESTORE REVIEWS ===== */
+    /* ===== REVIEWS (SIRF 3 SHOW HONGE · BAAKI SILENTLY FIRESTORE MEIN SAVE) ===== */
     const BASE_COUNT = 38;
     const BASE_SUM = 182.4;
-    const FEATURED = [
-      { name: "Aarav M.", tag: "Goa Trip · 5 friends", rating: 5, text: "Used Erbium on our 5-friend trip and it literally saved us from Excel headaches. Exact splits + UPI QR hub in one place is super clean!" },
-      { name: "Sneha K.", tag: "Flatmates · Pune", rating: 5, text: "Finally a bill splitter with zero ads and such a smooth UI. The branded PDF Receipt Studio with category bars feels like a proper fintech app." },
-      { name: "Kabir R.", tag: "College Group", rating: 4, text: "Built-in GST calculator and instant dark themes are awesome. Really impressive work by Team Erbium — super fast and reliable." }
+    const PINNED_TWO = [
+      {
+        name: "Aarav M.",
+        tag: "Verified User",
+        rating: 5,
+        text: "Used Erbium on our 5-friend trip and it literally saved us from Excel headaches. Exact splits + UPI QR hub in one place is super clean!"
+      },
+      {
+        name: "Sneha K.",
+        tag: "Verified User",
+        rating: 5,
+        text: "Finally a bill splitter with zero ads and such a smooth UI. The branded PDF Receipt Studio with category bars feels like a proper fintech app."
+      }
     ];
 
     const grid = document.getElementById("rev-grid");
@@ -785,28 +793,40 @@
     const nameInp = document.getElementById("rev-name-inp");
     const msgInp = document.getElementById("rev-msg-inp");
     const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const toastMsg = (m, bad = false) => { const t = document.getElementById("toast"); if (!t) return; t.textContent = m; t.className = bad ? "show bad" : "show"; setTimeout(() => { t.className = ""; }, 2500); };
+    const toastMsg = (m, bad = false) => {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = m;
+      t.className = bad ? "show bad" : "show";
+      setTimeout(() => { t.className = ""; }, 2500);
+    };
 
     let pickedStar = 5;
     let liveRevs = [];
+    let ashwinRev = (() => {
+      try { return JSON.parse(localStorage.getItem("erbium-ashwin-rev") || "null"); } catch { return null; }
+    })();
 
     function renderReviews() {
-      const totalCount = BASE_COUNT + liveRevs.length;
-      const totalSum = BASE_SUM + liveRevs.reduce((s, r) => s + (Number(r.rating) || 5), 0);
+      const validRevs = liveRevs.filter(r => !/^(aditya|priyanshu)\b/i.test((r.name || "").trim()));
+      const totalCount = BASE_COUNT + validRevs.length;
+      const totalSum = BASE_SUM + validRevs.reduce((s, r) => s + (Number(r.rating) || 5), 0);
       const avg = (totalSum / totalCount).toFixed(1);
+
       if (avgEl) avgEl.innerHTML = `${avg}<span>/5</span>`;
       if (cntEl) cntEl.textContent = `Avg ${avg} out of 5 from ${totalCount} early users`;
 
-      const shown = [...liveRevs, ...FEATURED].slice(0, 6);
+      /* Strictly ONLY Ashwin + Aarav M. + Sneha K. (max 3 cards, all Verified User) */
+      const shown = ashwinRev ? [ashwinRev, ...PINNED_TWO] : [...PINNED_TWO];
       if (grid) {
-        grid.innerHTML = shown.map(r => {
+        grid.innerHTML = shown.slice(0, 3).map(r => {
           const init = (r.name || "U").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
           return `
             <article class="rev-card">
               <div class="rev-card-head">
                 <div class="rev-user">
                   <span class="rev-av">${esc(init)}</span>
-                  <div><b>${esc(r.name)}</b><small>${esc(r.tag || "Verified User")}</small></div>
+                  <div><b>${esc(r.name)}</b><small>Verified User</small></div>
                 </div>
                 <span class="rev-badge">★ ${Number(r.rating).toFixed(1)}/5</span>
               </div>
@@ -820,11 +840,21 @@
       const db = window.ErbiumStore?.db;
       if (!db) return setTimeout(loadFirestoreReviews, 350);
       try {
-        const snap = await getDocs(query(collection(db, "reviews"), orderBy("createdAt", "desc"), limit(15)));
+        const snap = await getDocs(query(collection(db, "reviews"), orderBy("createdAt", "desc"), limit(50)));
         liveRevs = snap.docs.map(d => d.data());
+        const foundAshwin = liveRevs.find(r => /ashwin/i.test((r.name || "").trim()));
+        if (foundAshwin) {
+          ashwinRev = {
+            name: foundAshwin.name,
+            tag: "Verified User",
+            rating: Number(foundAshwin.rating) || 5,
+            text: foundAshwin.text
+          };
+          try { localStorage.setItem("erbium-ashwin-rev", JSON.stringify(ashwinRev)); } catch {}
+        }
         renderReviews();
       } catch (err) {
-        console.warn("Reviews load skipped (publish firestore.rules):", err);
+        console.warn("Reviews load skipped:", err);
       }
     }
 
@@ -847,24 +877,31 @@
     form?.addEventListener("submit", async e => {
       e.preventDefault();
       const { db, me } = window.ErbiumStore || {};
-      if (!me || !db) return toastMsg("Please log in first to post a review!", true);
+      if (!me || !db) return toastMsg("Please log in first to submit a review!", true);
       const nm = (nameInp.value || "").trim();
       const txt = (msgInp.value || "").trim();
       if (nm.length < 1 || txt.length < 3) return toastMsg("Write a short review (at least 3 letters).", true);
 
       const btn = form.querySelector('button[type="submit"]');
-      if (btn) { btn.disabled = true; btn.textContent = "Posting…"; }
+      if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
       try {
-        const entry = { uid: me.uid, name: nm.slice(0, 30), tag: "Verified User", rating: pickedStar, text: txt.slice(0, 220), createdAt: Date.now() };
+        const entry = {
+          uid: me.uid,
+          name: nm.slice(0, 30),
+          tag: "Verified User",
+          rating: pickedStar,
+          text: txt.slice(0, 220),
+          createdAt: Date.now()
+        };
         await addDoc(collection(db, "reviews"), entry);
-        liveRevs.unshift(entry);
+        liveRevs.unshift(entry); /* Firestore mein save hoga, website par show nahi hoga */
         msgInp.value = "";
         form.classList.remove("is-open");
         renderReviews();
-        toastMsg("Review posted live! ★");
+        toastMsg("Thanks! Your review has been saved ★");
       } catch (err) {
         console.error(err);
-        toastMsg("Could not post — Publish updated firestore.rules first!", true);
+        toastMsg("Could not save review right now.", true);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = "Post Review"; }
       }
@@ -874,7 +911,7 @@
     loadFirestoreReviews();
   </script>
   <!-- ===== END COMMUNITY REVIEWS SECTION ===== -->
-  <!-- ===== END COMMUNITY REVIEWS SECTION ===== -->
+ 
   <footer id="erb-trust-footer" aria-label="About Erbium and Privacy">
     <div class="erb-tf-top">
       <span class="erb-tf-brand">Er · Erbium</span>
