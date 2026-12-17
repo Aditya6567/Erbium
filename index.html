@@ -10,29 +10,28 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Erbium">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2721363180622977"
-     crossorigin="anonymous"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2721363180622977" crossorigin="anonymous"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T6CSHMKL"></script>
   <meta name="google-adsense-account" content="ca-pub-2721363180622977">
   <title>Erbium</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
   <script>
-  (function () {
-    try {
-      var app = window.matchMedia('(display-mode: standalone)').matches ||
-                window.matchMedia('(display-mode: fullscreen)').matches ||
-                (document.referrer || '').indexOf('android-app://') === 0 ||
-                sessionStorage.getItem('erb-in-app') === '1';
-      if (app) { sessionStorage.setItem('erb-in-app', '1'); document.documentElement.classList.add('in-app'); }
-    } catch (e) {}
-  })();
-</script>
+    (function () {
+      try {
+        var app = window.matchMedia('(display-mode: standalone)').matches ||
+                  window.matchMedia('(display-mode: fullscreen)').matches ||
+                  (document.referrer || '').indexOf('android-app://') === 0 ||
+                  sessionStorage.getItem('erb-in-app') === '1';
+        if (app) { sessionStorage.setItem('erb-in-app', '1'); document.documentElement.classList.add('in-app'); }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="style.css?v=12">
-  <style>
+  <style id="erb-core-styles">
     /* ===== 1. CLEAN MODERN FONTS & PERFORMANCE BASE ===== */
     :root, [data-theme] {
       --font-display: "Sora", -apple-system, BlinkMacSystemFont, sans-serif !important;
@@ -41,6 +40,8 @@
       --pro-accent: #f97316;
       --pro-green: #10b981;
       --pro-danger: #ef4444;
+      --erb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --erb-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
       --erb-frame-border: color-mix(in srgb, var(--gold, #5c8d6b) 36%, var(--line, rgba(128, 128, 128, 0.22)));
       --erb-card-border: color-mix(in srgb, var(--gold, #5c8d6b) 20%, color-mix(in srgb, var(--ink, #1f2e24) 12%, transparent));
       --erb-card-border-hover: color-mix(in srgb, var(--gold, #5c8d6b) 50%, transparent);
@@ -49,73 +50,94 @@
     * { box-sizing: border-box; }
 
     html {
-      min-height: 100%;
-      max-width: 100%;
-      overflow-x: clip;
+      min-height: 100%; max-width: 100%; overflow-x: clip;
       background-color: var(--paper, #f5f8f2);
       font-family: var(--font-sans);
+      scroll-behavior: smooth;
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      text-rendering: optimizeLegibility;
     }
 
     body {
-      min-height: 100vh;
-      max-width: 100%;
-      overflow-x: clip;
-      padding: 0 !important;
-      background: transparent !important;
-      position: relative;
-      z-index: 0;
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh; max-width: 100%; overflow-x: clip;
+      padding: 0 !important; background: transparent !important;
+      position: relative; z-index: 0; font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
     }
 
     button, input, select, textarea { font-family: inherit; }
+    button, a, input, select, .item, .picker-opt, .cat-pill { touch-action: manipulation; }
 
     h1, h2, h3, h4,
     #app .title b, #app .brand h1, #app .who b, #app .section, #app .sub,
-    .intro-title, .wt-title, .ob-title, .act-title, .gset-title, .calc-head-title,
+    .erb-intro-title, .wt-title, .ob-title, .act-title, .gset-title, .calc-head-title,
     .rcpt-head h2, .erb-legal-head h3, .switcher-dock::before {
-      font-family: var(--font-display) !important;
-      font-weight: 700;
-      letter-spacing: -0.025em;
+      font-family: var(--font-display) !important; font-weight: 700; letter-spacing: -0.025em;
     }
 
     #app .ticket strong, #app .amt, #app .val, #app code, #app .code,
     .calc-result, .calc-expr, .calc-key, .calc-quick, .amt-calc-wrap input, .gset-code-val {
-      font-family: var(--font-mono) !important;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
+      font-family: var(--font-mono) !important; font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
     }
 
-    /* Disable heavy inherited spotlight overlays from style.css for 60fps */
     .ticket::before, .invite::before, .actions .panel::before { display: none !important; }
     #toast { z-index: 100060 !important; }
 
-    /* ===== 2. FAST CLEAN INTRO SCREEN (1.2s, ONCE PER SESSION) ===== */
+    /* ===== 2. RESTORED GLOWING INTRO SCREEN (ZERO JITTER) ===== */
     #intro-screen {
       position: fixed; inset: 0; z-index: 100050;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 28px 24px max(28px, env(safe-area-inset-bottom));
-      background: var(--paper, #f5f8f2); color: var(--ink, #1f2e24);
-      text-align: center; cursor: pointer; user-select: none;
-      transition: opacity 0.28s ease;
+      background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--gold, #5c8d6b) 14%, var(--paper, #f5f8f2)) 0%, var(--paper, #f5f8f2) 72%);
+      color: var(--ink, #1b2a20); text-align: center; cursor: pointer; user-select: none;
+      will-change: opacity, transform; transform: translateZ(0);
+      transition: opacity 0.36s var(--erb-ease), transform 0.36s var(--erb-ease);
     }
-    #intro-screen.is-leaving { opacity: 0; pointer-events: none; }
-    #intro-screen.is-gone { display: none; }
-    .intro-center { display: flex; flex-direction: column; align-items: center; margin: auto 0; }
-     <svg class="erbium-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    .intro-title { font-size: clamp(2rem, 8vw, 2.6rem); margin: 12px 0 4px; line-height: 1.05; }
-    .intro-sub { font-size: 0.9rem; font-weight: 500; color: var(--muted, #5c6e62); margin: 0 0 18px; }
-    .intro-loader { width: 120px; height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--ink, #1f2e24) 10%, transparent); overflow: hidden; }
-    .intro-loader span { display: block; width: 100%; height: 100%; border-radius: 999px; background: var(--gold, #5c8d6b); transform-origin: left center; animation: introProg 2.65s ease-out both; }
-    .intro-note { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--card, #ffffff); border: 1px solid var(--line, rgba(0, 0, 0, 0.1)); font-size: 0.78rem; color: var(--muted, #5c6e62); }
-    .intro-note strong { color: var(--ink, #1f2e24); }
-    @keyframes introProg { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    #intro-screen.is-leaving { opacity: 0; transform: scale(1.035) translateZ(0); pointer-events: none; }
+    #intro-screen.is-gone { display: none !important; }
+    .erb-intro-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding: 24px; }
+    .erb-intro-tile {
+      width: 96px; height: 96px; border-radius: 26px;
+      background: linear-gradient(145deg, var(--gold, #5c8d6b) 0%, var(--gold-deep, #365c42) 100%);
+      box-shadow: 0 18px 40px color-mix(in srgb, var(--gold, #5c8d6b) 34%, rgba(0, 0, 0, 0.14)), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+      display: grid; place-items: center; overflow: hidden;
+      will-change: transform; animation: erbTileIn 0.6s var(--erb-spring) both;
+    }
+    .erb-intro-tile svg { width: 100%; height: 100%; display: block; }
+    .erb-intro-title {
+      margin: 2px 0 0; font-size: clamp(1.95rem, 7vw, 2.3rem); font-weight: 800;
+      letter-spacing: -0.04em; line-height: 1.05; color: var(--ink, #16241b);
+      animation: erbFadeUp 0.5s 0.08s var(--erb-ease) both;
+    }
+    .erb-intro-sub {
+      margin: -8px 0 6px; font-size: 0.92rem; font-weight: 500;
+      color: var(--muted, #5c6e62); letter-spacing: 0.01em;
+      animation: erbFadeUp 0.5s 0.16s var(--erb-ease) both;
+    }
+    .erb-intro-bar {
+      width: 144px; height: 4px; border-radius: 999px; overflow: hidden;
+      background: color-mix(in srgb, var(--ink, #1b2a20) 12%, transparent);
+    }
+    .erb-intro-bar span {
+      display: block; height: 100%; width: 45%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold, #5c8d6b), color-mix(in srgb, var(--gold, #5c8d6b) 60%, #ffffff));
+      animation: erbBarSlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .erb-intro-foot {
+      position: absolute; bottom: max(26px, env(safe-area-inset-bottom));
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+      background: var(--card, #ffffff); border: 1px solid var(--line, rgba(0, 0, 0, 0.1));
+      font-size: 0.78rem; font-weight: 600; color: var(--muted, #6b7b70);
+    }
+    .erb-intro-foot b { color: var(--ink, #1b2a20); }
+    @keyframes erbTileIn { from { opacity: 0; transform: scale(0.82) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes erbFadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes erbBarSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
 
     /* ===== 3. STATIC LIGHTWEIGHT WALLPAPER LAYER ===== */
     #bg-layer { position: fixed; inset: 0; z-index: -2; background-size: cover; background-position: center; background-repeat: no-repeat; pointer-events: none; }
     #bg-tint { position: fixed; inset: 0; z-index: -1; background-color: var(--paper, #f5f8f2); opacity: 0; pointer-events: none; }
-
     #bg-layer[data-bg-art="aurora"] {
       background:
         radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--gold) 18%, transparent) 0%, transparent 45%),
@@ -128,25 +150,23 @@
     #bg-layer[data-bg-art="peachsky"] { background: linear-gradient(155deg, #fff6f0 0%, #ffe9dc 55%, #fff8eb 100%); }
     #bg-layer[data-bg-art="mintbreeze"] { background: linear-gradient(160deg, #f3faf5 0%, #eaf6ef 55%, #f7fbf5 100%); }
     #bg-layer[data-bg-art="starry"] { background: linear-gradient(160deg, #141226 0%, #1d1a35 55%, #131926 100%); }
-
     html.has-bg-photo[data-bg-mood="clear"] #bg-tint { opacity: 0.2; }
     html.has-bg-photo[data-bg-mood="soft"] #bg-tint { opacity: 0.42; }
     html.has-bg-photo[data-bg-mood="dreamy"] #bg-tint { opacity: 0.62; }
-
     html[data-ui-style="glass"] #app { background: color-mix(in srgb, var(--card, #ffffff) 86%, transparent) !important; }
     html[data-ui-style="crisp"] #app, html[data-ui-style="crisp"] #app .panel, html[data-ui-style="crisp"] #app .list, html[data-ui-style="crisp"] #app .invite, html[data-ui-style="crisp"] #app .tabs { border-radius: 14px !important; }
     html[data-ui-style="crisp"] #app .ticket { border-radius: 14px 14px 0 0 !important; }
 
-    /* ===== 4. CRISP FRAMED FINTECH SHELL ===== */
+    /* ===== 4. CRISP FRAMED FINTECH SHELL (ZERO LAYOUT JUMP) ===== */
     #erb-perm-banner {
       display: none; align-items: center; justify-content: space-between; gap: 10px;
-      width: min(100% - 20px, 920px); margin: 72px auto 0; padding: 11px 14px; border-radius: 14px;
+      position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      width: min(calc(100vw - 24px), 440px); padding: 11px 14px; border-radius: 16px; z-index: 9600;
       background: color-mix(in srgb, var(--gold, #5c8d6b) 14%, var(--card, #ffffff));
-      border: 1.5px solid color-mix(in srgb, var(--gold, #5c8d6b) 40%, transparent);
-      color: var(--ink, #111827);
+      border: 1.5px solid color-mix(in srgb, var(--gold, #5c8d6b) 42%, transparent);
+      color: var(--ink, #111827); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
     }
-    #erb-perm-banner.is-show { display: flex; }
-    #erb-perm-banner.is-show + #app { margin-top: 12px !important; }
+    #erb-perm-banner.is-show { display: flex; animation: erbSlideUp 0.32s var(--erb-ease) both; }
     #erb-perm-banner .perm-txt b { display: block; font-size: 0.85rem; font-family: var(--font-display); }
     #erb-perm-banner .perm-txt small { font-size: 0.74rem; color: var(--muted, #64748b); }
     #erb-perm-banner .perm-btns { display: flex; gap: 6px; flex-shrink: 0; }
@@ -154,30 +174,28 @@
     #erb-perm-banner .perm-close { border: 1px solid color-mix(in srgb, var(--ink, #111827) 16%, transparent); background: transparent; color: var(--muted, #64748b); width: 32px; height: 32px; border-radius: 10px; cursor: pointer; font-weight: 700; }
 
     #app {
-      min-height: 440px;
-      width: min(100% - 20px, 920px) !important; max-width: 920px !important;
+      min-height: 440px; width: min(100% - 20px, 920px) !important; max-width: 920px !important;
       margin: 72px auto 18px !important; padding: 18px 16px 24px !important;
       border-radius: 22px !important; border: 1.5px solid var(--erb-frame-border) !important;
       background: color-mix(in srgb, var(--card, #ffffff) 94%, var(--paper, #f5f8f2)) !important;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08) !important;
-      position: relative;
+      position: relative; contain: layout style;
     }
 
     #app .panel, #app .list, #app .ticket, #app .budget-card, #app .budget-empty, #app .group-spend-strip, #app .profile-preview, #app .tabs {
       border: 1.5px solid var(--erb-card-border) !important;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
     }
     #app .panel, #app .list, #app .budget-card, #app .budget-empty, #app .group-spend-strip, #app .profile-preview { border-radius: 16px !important; }
-    #app .ticket { border-radius: 18px 18px 0 0 !important; }
+    #app .ticket { border-radius: 18px 18px 0 0 !important; position: relative; overflow: hidden; }
     #app .invite { border-radius: 16px !important; }
     #app .tabs { border-radius: 14px !important; padding: 4px !important; gap: 4px !important; background: color-mix(in srgb, var(--paper, #f5f8f2) 82%, var(--card, #ffffff)) !important; }
     #app .tabs button { border-radius: 10px !important; font-weight: 600 !important; font-size: 0.86rem !important; padding: 9px 8px !important; min-height: 38px; }
 
     #app .btn, #modal .btn, .sheet .btn, .rcpt-foot .btn, .wt-card .btn, .ob-actions .btn, .calc-footer .btn {
       border-radius: 13px !important; min-height: 44px; font-weight: 700 !important; font-size: 0.9rem !important;
-      border: 1.5px solid var(--erb-card-border) !important; transition: opacity 0.14s ease, border-color 0.14s ease !important;
+      border: 1.5px solid var(--erb-card-border) !important;
     }
     #app .btn.primary, #modal .btn.primary, .sheet .btn.primary, .rcpt-foot .btn.primary, .wt-card .btn.primary, .ob-actions .btn.primary, .calc-footer .btn.primary {
       border-color: color-mix(in srgb, var(--gold, #5c8d6b) 65%, #ffffff) !important;
@@ -187,7 +205,6 @@
     input:not([type="checkbox"]):not([type="radio"]), select, textarea { border-radius: 11px !important; border: 1.5px solid color-mix(in srgb, var(--ink, #1f2e24) 15%, transparent) !important; }
     input:focus, select:focus, textarea:focus { border-color: var(--gold, #5c8d6b) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold, #5c8d6b) 14%, transparent) !important; outline: none !important; }
 
-    /* Pure-CSS Header Pills */
     #app header.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     #app .who b { font-size: clamp(1.04rem, 4vw, 1.36rem); line-height: 1.18; word-break: break-word; }
     #app .top-actions { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
@@ -206,7 +223,7 @@
       color: var(--neg, #e05263) !important;
     }
 
-    /* ===== 5. CLEAN FLOATING TOP DOCK ===== */
+    /* ===== 5. FLOATING TOP DOCK ===== */
     .switcher-dock {
       position: fixed !important; top: max(10px, env(safe-area-inset-top)) !important; left: 50% !important; right: auto !important;
       transform: translateX(-50%) !important; width: min(100% - 20px, 920px) !important;
@@ -220,8 +237,7 @@
     .picker-btn {
       position: relative; display: inline-flex; align-items: center; gap: 6px;
       height: 36px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--erb-card-border);
-      background: var(--card, #ffffff); color: var(--ink, #1f2e24);
-      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      background: var(--card, #ffffff); color: var(--ink, #1f2e24); font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
     .picker-btn.icon-only { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 0.92rem; }
     .picker-btn.is-muted { opacity: 0.58; }
@@ -229,7 +245,6 @@
     .theme-btn-dot { width: 15px; height: 15px; border-radius: 50%; background: linear-gradient(135deg, var(--paper, #f5f8f2) 45%, var(--gold, #5c8d6b) 55%); border: 1.5px solid var(--line, rgba(0,0,0,0.16)); flex-shrink: 0; }
     .bg-btn-icon { width: 15px; height: 15px; color: var(--gold, #5c8d6b); flex-shrink: 0; }
     .picker-chevron { width: 12px; height: 12px; opacity: 0.7; flex-shrink: 0; }
-
     #act-open-btn, #gset-open-btn, #rcpt-open-btn { display: none; }
     #act-open-btn.is-visible, #gset-open-btn.is-visible, #rcpt-open-btn.is-visible { display: inline-flex; }
     #act-bell-badge {
@@ -242,10 +257,10 @@
     .picker-menu {
       position: absolute; top: calc(100% + 8px); right: 0; width: 296px; max-width: calc(100vw - 24px); padding: 14px; border-radius: 20px;
       background: var(--card, #ffffff); color: var(--ink, #1f2e24);
-      border: 1.5px solid var(--erb-frame-border); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.2);
-      display: none;
+      border: 1.5px solid var(--erb-frame-border); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.2); display: none;
     }
-    .picker-wrap.is-open .picker-menu { display: block; }
+    .picker-wrap.is-open .picker-menu { display: block; animation: erbMenuDrop 0.2s var(--erb-ease) both; }
+    @keyframes erbMenuDrop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .picker-menu-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .picker-menu-title { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted, #5c6e62); }
     .picker-menu-badge { font-size: 0.7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--gold, #5c8d6b) 14%, transparent); color: var(--gold, #5c8d6b); }
@@ -262,13 +277,9 @@
     .mood-btn.is-active { background: var(--card, #ffffff); color: var(--ink, #1f2e24); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
     .menu-action-btn { margin-top: 9px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 12px; border-radius: 12px; border: 1.5px dashed var(--gold, #5c8d6b); background: color-mix(in srgb, var(--gold, #5c8d6b) 10%, transparent); color: var(--ink, #1f2e24); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 
-    /* ===== 6. MODALS ===== */
-    .erb-overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.54);
-      display: none; align-items: center; justify-content: center; padding: 14px;
-    }
-    .erb-overlay.is-open { display: flex; }
-
+    /* ===== 6. MODALS, REVIEWS & FOOTER ===== */
+    .erb-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.54); display: none; align-items: center; justify-content: center; padding: 14px; }
+    .erb-overlay.is-open { display: flex; animation: erbFadeBg 0.2s ease both; }
     #act-modal { z-index: 100010; align-items: flex-end; padding: 0; }
     #gset-modal { z-index: 100012; align-items: flex-end; }
     #welcome-theme-modal { z-index: 100015; }
@@ -276,7 +287,6 @@
     #calc-modal { z-index: 100020; align-items: flex-end; }
     #rcpt-modal { z-index: 100022; align-items: flex-end; }
     #erb-legal-modal { z-index: 100028; }
-
     @media (min-width: 640px) {
       #calc-modal, #gset-modal, #rcpt-modal { align-items: center; }
       #act-modal { align-items: center; justify-content: flex-end; padding: 16px; }
@@ -284,8 +294,7 @@
 
     .wt-card, .ob-card, .calc-card, .gset-card, .rcpt-card, .erb-legal-card {
       width: 100%; background: var(--card, #ffffff); color: var(--ink, #1f2e24);
-      border-radius: 22px; border: 1.5px solid var(--erb-frame-border);
-      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.26);
+      border-radius: 22px; border: 1.5px solid var(--erb-frame-border); box-shadow: 0 20px 52px rgba(0, 0, 0, 0.26);
     }
 
     /* Theme Showcase */
@@ -316,7 +325,6 @@
     .calc-inline-preview.is-visible { display: flex; }
     .calc-inline-preview .val { color: var(--pos, #16986d); }
     .calc-inline-apply { border: 0; padding: 4px 11px; border-radius: 999px; background: var(--gold, #5c8d6b); color: var(--btn-text, #fff); font-size: 0.74rem; font-weight: 800; cursor: pointer; }
-
     .calc-card { max-width: 360px; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); }
     .calc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .calc-head-title { font-size: 1.04rem; }
@@ -338,7 +346,7 @@
     .ob-card { max-width: 420px; max-height: 90vh; overflow-y: auto; padding: 20px; }
     .ob-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .ob-dots { display: flex; gap: 6px; }
-    .ob-dot { width: 8px; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink, #1f2e24) 16%, transparent); }
+    .ob-dot { width: 8px; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink, #1f2e24) 16%, transparent); transition: width 0.25s var(--erb-ease); }
     .ob-dot.is-active { width: 22px; background: var(--gold, #5c8d6b); }
     .ob-dot.is-done { background: color-mix(in srgb, var(--gold, #5c8d6b) 55%, transparent); }
     .ob-skip { border: 0; background: none; color: var(--muted, #5c6e62); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
@@ -403,7 +411,7 @@
 
     /* Live In-App Banner Stack */
     #erb-notif-stack { position: fixed; top: max(60px, calc(env(safe-area-inset-top) + 54px)); right: 14px; z-index: 100030; display: flex; flex-direction: column; gap: 8px; width: min(calc(100vw - 28px), 350px); pointer-events: none; }
-    .erb-notif-card { pointer-events: auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px; border-radius: 15px; background: var(--card, #ffffff); color: var(--ink, #111827); border: 1.5px solid var(--erb-frame-border); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22); cursor: pointer; }
+    .erb-notif-card { pointer-events: auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px; border-radius: 15px; background: var(--card, #ffffff); color: var(--ink, #111827); border: 1.5px solid var(--erb-frame-border); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22); cursor: pointer; animation: erbDrawerIn 0.25s var(--erb-ease) both; }
     .erb-notif-ico { width: 34px; height: 34px; border-radius: 11px; background: var(--gold, #5c8d6b); color: var(--btn-text, #fff); display: grid; place-items: center; font-size: 1rem; flex-shrink: 0; }
     .erb-notif-body { flex: 1; min-width: 0; }
     .erb-notif-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
@@ -479,12 +487,46 @@
     .rcpt-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold, #5c8d6b); }
     .rcpt-foot { padding: 12px 18px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid color-mix(in srgb, var(--ink, #111827) 9%, transparent); display: flex; gap: 8px; flex-shrink: 0; }
 
+    /* Community Reviews Section */
+    #erb-reviews {
+      width: min(100% - 20px, 920px); max-width: 920px; margin: 0 auto 18px;
+      padding: 18px; border-radius: 20px; border: 1.5px solid var(--erb-card-border);
+      background: color-mix(in srgb, var(--card, #ffffff) 94%, var(--paper, #f5f8f2));
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+      content-visibility: auto; contain-intrinsic-size: auto 320px;
+    }
+    .rev-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 10%, transparent); }
+    .rev-score-wrap { display: flex; align-items: center; gap: 12px; }
+    .rev-big { font-family: var(--font-mono); font-size: 1.85rem; font-weight: 800; line-height: 1; color: var(--ink, #1f2e24); }
+    .rev-big span { font-size: 0.92rem; font-weight: 600; color: var(--muted, #64748b); }
+    .rev-stars-line { color: #f59e0b; font-size: 0.95rem; letter-spacing: 1px; line-height: 1.1; }
+    .rev-meta small { display: block; font-size: 0.76rem; color: var(--muted, #64748b); margin-top: 2px; }
+    .rev-write-btn { padding: 8px 14px; border-radius: 999px; cursor: pointer; border: 1.5px solid var(--erb-frame-border); background: color-mix(in srgb, var(--gold, #5c8d6b) 14%, var(--card, #ffffff)); color: var(--ink, #1f2e24); font-size: 0.79rem; font-weight: 700; }
+    .rev-write-btn:hover { border-color: var(--gold, #5c8d6b); }
+    .rev-form { display: none; flex-direction: column; gap: 8px; padding: 13px; border-radius: 14px; margin-bottom: 14px; border: 1.5px solid var(--erb-card-border); background: color-mix(in srgb, var(--paper, #f5f8f2) 70%, var(--card, #ffffff)); }
+    .rev-form.is-open { display: flex; animation: erbFadeUp 0.22s var(--erb-ease) both; }
+    .rev-star-picker { display: flex; align-items: center; gap: 4px; }
+    .rev-star-btn { border: 0; background: none; font-size: 1.35rem; cursor: pointer; color: color-mix(in srgb, var(--ink, #1f2e24) 22%, transparent); padding: 0 2px; }
+    .rev-star-btn.on { color: #f59e0b; }
+    .rev-form input, .rev-form textarea { width: 100%; padding: 9px 11px; background: var(--card, #ffffff); color: var(--ink, #1f2e24); font-size: 0.84rem; }
+    .rev-form textarea { min-height: 64px; resize: vertical; }
+    .rev-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+    .rev-card { padding: 14px; border-radius: 15px; border: 1.5px solid var(--erb-card-border); background: var(--card, #ffffff); display: flex; flex-direction: column; gap: 8px; }
+    .rev-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rev-user { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .rev-av { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; background: color-mix(in srgb, var(--gold, #5c8d6b) 20%, transparent); color: var(--ink, #1f2e24); font-size: 0.76rem; font-weight: 800; display: grid; place-items: center; }
+    .rev-user b { display: block; font-size: 0.83rem; line-height: 1.15; }
+    .rev-user small { display: block; font-size: 0.7rem; color: var(--muted, #64748b); }
+    .rev-badge { padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.71rem; font-weight: 700; flex-shrink: 0; background: rgba(245, 158, 11, 0.14); color: #d97706; }
+    .rev-text { margin: 0; font-size: 0.81rem; line-height: 1.48; color: var(--muted, #5c6e62); }
+
     /* Trust Footer & Legal Modal */
     #erb-trust-footer {
       width: min(100% - 20px, 920px); max-width: 920px; margin: 0 auto 30px; padding: 15px 18px;
       border-radius: 18px; border: 1.5px solid var(--erb-card-border);
       background: color-mix(in srgb, var(--card, #ffffff) 92%, var(--paper, #f5f8f2));
       color: var(--muted, #64748b); font-size: 0.78rem; line-height: 1.5; text-align: center;
+      content-visibility: auto; contain-intrinsic-size: auto 180px;
     }
     .erb-tf-top { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
     .erb-tf-brand { font-family: var(--font-display); font-weight: 800; color: var(--ink, #1f2e24); font-size: 0.86rem; }
@@ -494,7 +536,6 @@
     .erb-tf-links { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
     .erb-tf-btn { border: 0; background: none; padding: 3px 4px; color: var(--ink, #1f2e24); font-size: 0.78rem; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
     .erb-tf-btn:hover { color: var(--gold, #5c8d6b); }
-
     .erb-legal-card { max-width: 520px; max-height: 86vh; display: flex; flex-direction: column; overflow: hidden; }
     .erb-legal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 12px; border-bottom: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 10%, transparent); }
     .erb-legal-head h3 { margin: 0; font-size: 1.1rem; }
@@ -514,10 +555,89 @@
       background: #1f2937; color: #ffffff; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
       white-space: nowrap; max-width: calc(100vw - 24px);
     }
-    #erb-net-bar.is-show { display: inline-flex; }
+    #erb-net-bar.is-show { display: inline-flex; animation: erbSlideUp 0.25s var(--erb-ease) both; }
     #erb-net-bar.is-online { background: #10b981; }
 
-    /* ===== 7. RESPONSIVE BREAKPOINTS (MOBILE / TABLET / LAPTOP) ===== */
+    /* ===== 7. BUTTER-SMOOTH 60/120FPS ENGINE + COOL DASHBOARD ANIMATIONS ===== */
+    #app.erb-view-enter { animation: erbViewIn 0.26s var(--erb-ease) both; }
+    #app.erb-view-enter .ticket { animation: erbCardLift 0.42s var(--erb-ease) both; }
+    #app.erb-view-enter .ticket::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+      transform: translateX(-120%);
+      animation: erbTicketSheen 0.95s 0.14s var(--erb-ease) forwards;
+    }
+    #app.erb-view-enter .budget-card,
+    #app.erb-view-enter .budget-empty { animation: erbCardLift 0.42s 0.06s var(--erb-ease) both; }
+    #app.erb-view-enter .actions .panel { animation: erbCardLift 0.44s 0.1s var(--erb-ease) both; }
+    #app.erb-view-enter .actions .panel:nth-child(2) { animation-delay: 0.15s; }
+    #app.erb-view-enter .actions .panel h2 { animation: erbStatPop 0.5s 0.16s var(--erb-spring) both; }
+    #app.erb-view-enter .list .item { animation: erbRowSlide 0.36s var(--erb-ease) both; }
+    #app.erb-view-enter .list .item:nth-child(1) { animation-delay: 0.04s; }
+    #app.erb-view-enter .list .item:nth-child(2) { animation-delay: 0.08s; }
+    #app.erb-view-enter .list .item:nth-child(3) { animation-delay: 0.12s; }
+    #app.erb-view-enter .list .item:nth-child(4) { animation-delay: 0.16s; }
+    #app.erb-view-enter .list .item:nth-child(n+5) { animation-delay: 0.2s; }
+
+    /* Animated Progress Bars & Trend Columns */
+    #app .budget-fill, #app .bar span, #app .spender-fill {
+      transform-origin: left center;
+      animation: erbBarGrowX 0.65s 0.12s var(--erb-ease) both;
+    }
+    #app .trend-fill {
+      transform-origin: bottom center;
+      animation: erbBarGrowY 0.65s 0.15s var(--erb-ease) both;
+    }
+    #app .fab { animation: erbFabPop 0.4s 0.12s var(--erb-spring) both; }
+
+    /* Tactile GPU Micro-Interactions */
+    #app .btn, #app .item, #app .tabs button, #app .cat-pill, #app .actions .panel,
+    #app .export-btn, .picker-btn, .rev-card, #modal .btn, #app .fab {
+      transition: transform 0.18s var(--erb-ease), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.22s var(--erb-ease) !important;
+      backface-visibility: hidden;
+    }
+    #app .btn:active, #app .tabs button:active, .picker-btn:active,
+    #app .export-btn:active, #modal .btn:active, #app .fab:active {
+      transform: scale(0.968) translateZ(0) !important;
+    }
+    #app button.item:active { transform: scale(0.985) translateZ(0) !important; }
+    @media (hover: hover) {
+      #app button.item:hover, #app .actions .panel:hover, .rev-card:hover {
+        transform: translateY(-2px) translateZ(0);
+        border-color: var(--erb-card-border-hover) !important;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06) !important;
+      }
+      #app .btn.primary:hover, #app .fab:hover {
+        transform: translateY(-2px) translateZ(0);
+        box-shadow: 0 8px 20px color-mix(in srgb, var(--gold, #5c8d6b) 32%, transparent) !important;
+      }
+    }
+
+    /* Smooth Modals & Bottom Sheets */
+    #modal:not(.hidden) { animation: erbFadeBg 0.2s ease both; }
+    #modal:not(.hidden) .sheet,
+    .erb-overlay.is-open .wt-card, .erb-overlay.is-open .ob-card,
+    .erb-overlay.is-open .calc-card, .erb-overlay.is-open .gset-card,
+    .erb-overlay.is-open .rcpt-card, .erb-overlay.is-open .erb-legal-card {
+      animation: erbSheetIn 0.28s var(--erb-ease) both; will-change: transform, opacity;
+    }
+    .erb-overlay.is-open .act-sheet { animation: erbDrawerIn 0.28s var(--erb-ease) both; will-change: transform, opacity; }
+
+    @keyframes erbViewIn { from { opacity: 0.01; transform: translateY(6px) translateZ(0); } to { opacity: 1; transform: translateY(0) translateZ(0); } }
+    @keyframes erbCardLift { from { opacity: 0; transform: translateY(12px) scale(0.985) translateZ(0); } to { opacity: 1; transform: translateY(0) scale(1) translateZ(0); } }
+    @keyframes erbRowSlide { from { opacity: 0; transform: translateY(8px) translateZ(0); } to { opacity: 1; transform: translateY(0) translateZ(0); } }
+    @keyframes erbStatPop { from { opacity: 0; transform: scale(0.84) translateZ(0); } to { opacity: 1; transform: scale(1) translateZ(0); } }
+    @keyframes erbTicketSheen { from { transform: translateX(-120%); } to { transform: translateX(130%); } }
+    @keyframes erbBarGrowX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes erbBarGrowY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes erbFabPop { from { opacity: 0; transform: scale(0.86) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes erbSlideUp { from { opacity: 0; transform: translate(-50%, 16px) translateZ(0); } to { opacity: 1; transform: translate(-50%, 0) translateZ(0); } }
+    @keyframes erbFadeBg { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes erbSheetIn { from { opacity: 0; transform: translateY(18px) scale(0.97) translateZ(0); } to { opacity: 1; transform: translateY(0) scale(1) translateZ(0); } }
+    @keyframes erbDrawerIn { from { opacity: 0; transform: translateX(24px) translateZ(0); } to { opacity: 1; transform: translateX(0) translateZ(0); } }
+
+    /* ===== 8. RESPONSIVE BREAKPOINTS + PORTRAIT & LANDSCAPE SUPPORT ===== */
+    @media (max-width: 780px) { .rev-grid { grid-template-columns: 1fr; } }
     @media (max-width: 639px) {
       .switcher-dock { width: calc(100% - 16px) !important; padding: 5px 6px !important; gap: 4px !important; }
       .switcher-dock::before { content: "Er"; padding: 4px 7px; border-radius: 8px; background: var(--gold, #5c8d6b); color: var(--btn-text, #fff); font-size: 0.78rem; }
@@ -525,106 +645,39 @@
       .switcher-dock .picker-btn { padding: 0 6px !important; height: 31px !important; gap: 2px !important; }
       .switcher-dock .picker-btn.icon-only { width: 31px !important; height: 31px !important; font-size: 0.84rem; }
       .picker-menu { position: fixed !important; top: calc(max(10px, env(safe-area-inset-top)) + 48px) !important; right: 10px !important; left: 10px !important; width: auto !important; max-width: 360px !important; margin-left: auto !important; }
-      #erb-perm-banner { width: calc(100% - 16px); margin-top: 60px; }
       #app { width: calc(100% - 16px) !important; margin: 60px auto 16px !important; padding: 14px 12px 20px !important; border-radius: 18px !important; }
       #app .tabs button { font-size: 0.79rem !important; padding: 8px 4px !important; }
+      #erb-reviews { width: calc(100% - 16px); padding: 14px 12px; }
       #erb-trust-footer { width: calc(100% - 16px); padding: 14px 12px; }
     }
-
     @media (min-width: 640px) and (max-width: 1023px) {
-      .switcher-dock, #app, #erb-perm-banner, #erb-trust-footer { width: min(100% - 32px, 740px) !important; max-width: 740px !important; }
+      .switcher-dock, #app, #erb-reviews, #erb-trust-footer { width: min(100% - 32px, 740px) !important; max-width: 740px !important; }
       #app { margin: 76px auto 20px !important; padding: 22px 24px 28px !important; }
     }
-
     @media (min-width: 1024px) {
-      .switcher-dock, #app, #erb-perm-banner, #erb-trust-footer { width: min(100% - 48px, 920px) !important; max-width: 920px !important; }
+      .switcher-dock, #app, #erb-reviews, #erb-trust-footer { width: min(100% - 48px, 920px) !important; max-width: 920px !important; }
       #app { margin: 80px auto 22px !important; padding: 26px 30px 32px !important; border-radius: 24px !important; }
       #app .actions { gap: 14px !important; }
       #app .ticket { padding: 22px 24px !important; }
       #app .tabs { max-width: 560px; }
     }
+    @media (orientation: landscape) and (max-height: 540px) {
+      #app { max-width: 760px !important; margin-top: 60px !important; padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+      .erb-intro-wrap { gap: 8px; padding: 12px; }
+      .erb-intro-tile { width: 68px; height: 68px; border-radius: 18px; }
+      #modal .sheet, .erb-overlay .wt-card, .erb-overlay .ob-card, .erb-overlay .calc-card, .erb-overlay .gset-card, .erb-overlay .rcpt-card { max-height: 88dvh !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+      .rev-grid { grid-template-columns: repeat(3, 1fr) !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
-  
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js")
-        .then(reg => console.log("ERBIUM Service Worker registered"))
-        .catch(err => console.error("Service Worker error:", err));
-    });
-  }
-</script>
-
 <body>
   <div id="bg-layer" aria-hidden="true"></div>
   <div id="bg-tint" aria-hidden="true"></div>
 
-  <!-- Fast Intro Screen (1.2s, once per session) -->
-  <style id="erb-intro-restore">
-    #intro-screen {
-      position: fixed; inset: 0; z-index: 99999;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--gold, #5c8d6b) 14%, var(--paper, #f5f8f2)) 0%, var(--paper, #f5f8f2) 72%);
-      color: var(--ink, #1b2a20);
-      font-family: var(--font-sans, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
-      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform;
-    }
-    #intro-screen.is-leaving, #intro-screen.hide {
-      opacity: 0; transform: scale(1.03); pointer-events: none;
-    }
-    .erb-intro-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 16px;
-      text-align: center; padding: 24px;
-    }
-    .erb-intro-tile {
-      width: 96px; height: 96px; border-radius: 26px;
-      background: linear-gradient(145deg, #5c8d6b 0%, #365c42 100%);
-      box-shadow: 0 18px 40px rgba(54, 92, 66, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
-      display: grid; place-items: center; overflow: hidden;
-      animation: erbTileIn 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) both;
-    }
-    .erb-intro-tile svg { width: 100%; height: 100%; display: block; }
-    .erb-intro-title {
-      margin: 2px 0 0; font-size: 2.05rem; font-weight: 800; letter-spacing: -0.04em;
-      line-height: 1.05; color: var(--ink, #16241b);
-      animation: erbFadeUp 0.55s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .erb-intro-sub {
-      margin: -8px 0 6px; font-size: 0.92rem; font-weight: 500;
-      color: var(--muted, #5c6e62); letter-spacing: 0.01em;
-      animation: erbFadeUp 0.55s 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .erb-intro-bar {
-      width: 140px; height: 4px; border-radius: 999px; overflow: hidden;
-      background: color-mix(in srgb, var(--ink, #1b2a20) 12%, transparent);
-    }
-    .erb-intro-bar span {
-      display: block; height: 100%; width: 45%; border-radius: 999px;
-      background: linear-gradient(90deg, #5c8d6b, #86b895);
-      animation: erbBarSlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-    .erb-intro-foot {
-      position: absolute; bottom: max(26px, env(safe-area-inset-bottom));
-      font-size: 0.78rem; font-weight: 600; color: var(--muted, #6b7b70);
-      letter-spacing: 0.02em; opacity: 0.85;
-    }
-    .erb-intro-foot b { color: var(--ink, #1b2a20); }
-    @keyframes erbTileIn {
-      from { opacity: 0; transform: scale(0.82) translateY(10px); }
-      to   { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes erbFadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes erbBarSlide {
-      0%   { transform: translateX(-110%); }
-      100% { transform: translateX(260%); }
-    }
-  </style>
-
+  <!-- Restored Glowing Intro Screen -->
   <div id="intro-screen" aria-label="Loading Erbium">
     <div class="erb-intro-wrap">
       <div class="erb-intro-tile">
@@ -681,7 +734,7 @@
     </div>
   </div>
 
-  <!-- 1-Tap Notification Permission Banner -->
+  <!-- Floating Notification Permission Pill (Zero Vertical Layout Jump) -->
   <div id="erb-perm-banner">
     <div class="perm-txt">
       <b>🔔 Turn on Phone/Desktop Notifications</b>
@@ -699,86 +752,7 @@
   <div id="toast" role="status"></div>
   <div id="erb-notif-stack" aria-live="polite"></div>
 
-  <!-- Team Erbium Trust & Privacy Footer -->
-  <!-- ===== COMMUNITY REVIEWS & RATING SECTION ===== -->
-  <style>
-    #erb-reviews {
-      width: min(100% - 20px, 920px); max-width: 920px; margin: 0 auto 18px;
-      padding: 18px; border-radius: 20px;
-      border: 1.5px solid var(--erb-card-border);
-      background: color-mix(in srgb, var(--card, #ffffff) 94%, var(--paper, #f5f8f2));
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
-    }
-    .rev-top {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
-      padding-bottom: 12px; border-bottom: 1px solid color-mix(in srgb, var(--ink, #1f2e24) 10%, transparent);
-    }
-    .rev-score-wrap { display: flex; align-items: center; gap: 12px; }
-    .rev-big {
-      font-family: var(--font-mono); font-size: 1.85rem; font-weight: 800;
-      line-height: 1; color: var(--ink, #1f2e24);
-    }
-    .rev-big span { font-size: 0.92rem; font-weight: 600; color: var(--muted, #64748b); }
-    .rev-stars-line { color: #f59e0b; font-size: 0.95rem; letter-spacing: 1px; line-height: 1.1; }
-    .rev-meta small { display: block; font-size: 0.76rem; color: var(--muted, #64748b); margin-top: 2px; }
-    .rev-write-btn {
-      padding: 8px 14px; border-radius: 999px; cursor: pointer;
-      border: 1.5px solid var(--erb-frame-border);
-      background: color-mix(in srgb, var(--gold, #5c8d6b) 14%, var(--card, #ffffff));
-      color: var(--ink, #1f2e24); font-size: 0.79rem; font-weight: 700;
-    }
-    .rev-write-btn:hover { border-color: var(--gold, #5c8d6b); }
-
-    .rev-form {
-      display: none; flex-direction: column; gap: 8px;
-      padding: 13px; border-radius: 14px; margin-bottom: 14px;
-      border: 1.5px solid var(--erb-card-border);
-      background: color-mix(in srgb, var(--paper, #f5f8f2) 70%, var(--card, #ffffff));
-    }
-    .rev-form.is-open { display: flex; }
-    .rev-star-picker { display: flex; align-items: center; gap: 4px; }
-    .rev-star-btn {
-      border: 0; background: none; font-size: 1.35rem; cursor: pointer;
-      color: color-mix(in srgb, var(--ink, #1f2e24) 22%, transparent); padding: 0 2px;
-    }
-    .rev-star-btn.on { color: #f59e0b; }
-    .rev-form input, .rev-form textarea {
-      width: 100%; padding: 9px 11px; background: var(--card, #ffffff);
-      color: var(--ink, #1f2e24); font-size: 0.84rem;
-    }
-    .rev-form textarea { min-height: 64px; resize: vertical; }
-
-    .rev-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
-    .rev-card {
-      padding: 14px; border-radius: 15px;
-      border: 1.5px solid var(--erb-card-border);
-      background: var(--card, #ffffff);
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .rev-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .rev-user { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .rev-av {
-      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
-      background: color-mix(in srgb, var(--gold, #5c8d6b) 20%, transparent);
-      color: var(--ink, #1f2e24); font-size: 0.76rem; font-weight: 800;
-      display: grid; place-items: center;
-    }
-    .rev-user b { display: block; font-size: 0.83rem; line-height: 1.15; }
-    .rev-user small { display: block; font-size: 0.7rem; color: var(--muted, #64748b); }
-    .rev-badge {
-      padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono);
-      font-size: 0.71rem; font-weight: 700; flex-shrink: 0;
-      background: rgba(245, 158, 11, 0.14); color: #d97706;
-    }
-    .rev-text { margin: 0; font-size: 0.81rem; line-height: 1.48; color: var(--muted, #5c6e62); }
-
-    @media (max-width: 780px) { .rev-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 639px) { #erb-reviews { width: calc(100% - 16px); padding: 14px 12px; } }
-    @media (min-width: 640px) and (max-width: 1023px) { #erb-reviews { width: min(100% - 32px, 740px); max-width: 740px; } }
-    @media (min-width: 1024px) { #erb-reviews { width: min(100% - 48px, 920px); max-width: 920px; } }
-  </style>
-
+  <!-- Community Reviews Section (Strictly 3 Displayed · All New Saved Silently) -->
   <section id="erb-reviews" aria-label="User Reviews">
     <div class="rev-top">
       <div class="rev-score-wrap">
@@ -811,12 +785,12 @@
     <div class="rev-grid" id="rev-grid"></div>
   </section>
 
- <!-- PWA Install Floating Pill (shows automatically on supported phones/Chrome) -->
+  <!-- PWA Install Floating Pill -->
   <button type="button" id="erb-install-btn" style="display:none;position:fixed;bottom:18px;left:16px;z-index:9500;padding:10px 15px;border-radius:999px;border:1.5px solid var(--erb-frame-border);background:var(--gold,#5c8d6b);color:var(--btn-text,#fff);font-size:0.8rem;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,0.2);">📲 Install Erbium App</button>
-<script type="module">
+
+  <script type="module">
     import { collection, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    /* ===== PWA INSTALL HANDLER ===== */
     let deferredPrompt = null;
     const installBtn = document.getElementById("erb-install-btn");
     window.addEventListener("beforeinstallprompt", e => {
@@ -833,7 +807,6 @@
     });
     window.addEventListener("appinstalled", () => { if (installBtn) installBtn.style.display = "none"; });
 
-    /* ===== REVIEWS (SIRF 3 SHOW HONGE · BAAKI SILENTLY FIRESTORE MEIN SAVE) ===== */
     const BASE_COUNT = 38;
     const BASE_SUM = 182.4;
     const PINNED_TWO = [
@@ -882,7 +855,6 @@
       if (avgEl) avgEl.innerHTML = `${avg}<span>/5</span>`;
       if (cntEl) cntEl.textContent = `Avg ${avg} out of 5 from ${totalCount} early users`;
 
-      /* Strictly ONLY Ashwin + Aarav M. + Sneha K. (max 3 cards, all Verified User) */
       const shown = ashwinRev ? [ashwinRev, ...PINNED_TWO] : [...PINNED_TWO];
       if (grid) {
         grid.innerHTML = shown.slice(0, 3).map(r => {
@@ -960,7 +932,7 @@
           createdAt: Date.now()
         };
         await addDoc(collection(db, "reviews"), entry);
-        liveRevs.unshift(entry); /* Firestore mein save hoga, website par show nahi hoga */
+        liveRevs.unshift(entry);
         msgInp.value = "";
         form.classList.remove("is-open");
         renderReviews();
@@ -976,8 +948,8 @@
     renderReviews();
     loadFirestoreReviews();
   </script>
-  <!-- ===== END COMMUNITY REVIEWS SECTION ===== -->
- 
+
+  <!-- Team Erbium Trust & Privacy Footer -->
   <footer id="erb-trust-footer" aria-label="About Erbium and Privacy">
     <div class="erb-tf-top">
       <span class="erb-tf-brand">Er · Erbium</span>
@@ -1218,6 +1190,7 @@
     <button type="button" id="calc-open-btn" class="picker-btn icon-only" aria-label="Open Mini Calculator" title="Mini Calculator">
       <span aria-hidden="true">🧮</span>
     </button>
+
     <!-- Wallpaper Picker -->
     <div class="picker-wrap" id="bg-switcher">
       <button type="button" id="bg-btn" class="picker-btn" aria-haspopup="true" aria-expanded="false" aria-label="Change wallpaper">
@@ -1282,7 +1255,7 @@
     </div>
   </div>
 
-  <!-- 1. Theme, Wallpaper, Sound, Intro, Legal Docs & Offline Shield -->
+  <!-- 1. Theme, Wallpaper, Intro, Legal Docs & Offline Shield -->
   <script>
     (() => {
       const LIGHT_BASE = { "--pos": "#16986d", "--neg": "#e05263", "--warn": "#d97706", "--pos-bg": "#e4f8f0", "--neg-bg": "#ffecef", "--invite-text": "#ffffff", "--invite-sub": "rgba(255,255,255,0.78)", "--chip-text": "#ffffff", "--toast-text": "#ffffff" };
@@ -1310,7 +1283,7 @@
       const bgLayer = $("bg-layer"), modalEl = $("modal"), calcModalEl = $("calc-modal"), legalModal = $("erb-legal-modal");
       const themeWrap = $("theme-switcher"), themeBtn = $("theme-btn"), themeLabel = $("theme-btn-label");
       const bgWrap = $("bg-switcher"), bgBtn = $("bg-btn"), bgLabel = $("bg-btn-label");
-      const wtSkipBox = $("wt-skip-next"), fileInput = $("bg-file-input"), soundBtn = $("sound-btn"), soundIcon = $("sound-icon");
+      const wtSkipBox = $("wt-skip-next"), fileInput = $("bg-file-input");
       const themeMetaTag = document.querySelector('meta[name="theme-color"]');
 
       const closeAll = () => {
@@ -1368,11 +1341,6 @@
         document.querySelectorAll("[data-pick-bg]").forEach(p => p.classList.toggle("is-active", p.dataset.pickBg === key));
       };
 
-      let soundOn = true; try { soundOn = localStorage.getItem("erbium-sound") !== "off"; } catch {}
-      const syncSound = () => { if (!soundBtn || !soundIcon) return; soundIcon.textContent = soundOn ? "🔊" : "🔇"; soundBtn.classList.toggle("is-muted", !soundOn); };
-      syncSound();
-      soundBtn?.addEventListener("click", e => { e.stopPropagation(); soundOn = !soundOn; try { localStorage.setItem("erbium-sound", soundOn ? "on" : "off"); } catch {} syncSound(); });
-
       const openWelcomePopup = () => {
         closeAll();
         let skip = true; try { skip = localStorage.getItem("erbium-skip-welcome-theme") !== "0"; } catch {}
@@ -1414,7 +1382,6 @@
         r.readAsDataURL(f);
       });
 
-      /* Legal & About Modal */
       const DOCS = {
         about: {
           title: "About Erbium",
@@ -1438,7 +1405,6 @@
       $("erb-legal-close")?.addEventListener("click", () => legalModal?.classList.remove("is-open"));
       legalModal?.addEventListener("click", e => { if (e.target === legalModal) legalModal.classList.remove("is-open"); });
 
-      /* Offline & Crash Recovery Shield */
       const netBar = $("erb-net-bar");
       const showNet = (msg, ok = false) => {
         if (!netBar) return;
@@ -1478,50 +1444,42 @@
       } catch {}
       applyTheme(savedTheme); applyStyle(savedStyle); applyMood(savedMood); applyBg(savedBg, savedCustom);
 
-     /* 2.8s Smooth Intro synced with Auth Ready (Zero Extra Loading & Jitter) */
-    if (introScreen && document.documentElement.classList.contains("in-app")) {
-  introScreen.classList.add("is-gone");
-  if (!skipWelcome) openWelcomePopup();
-} else if (introScreen) {
-      let dismissed = false;
-      let minDone = false;
-      let appReady = !!(window.ErbiumStore && window.ErbiumStore.ready);
+      /* Snappy 1.8s Smooth Intro synced with Auth Ready */
+      if (introScreen && document.documentElement.classList.contains("in-app")) {
+        introScreen.classList.add("is-gone");
+        if (!skipWelcome) openWelcomePopup();
+      } else if (introScreen) {
+        let dismissed = false;
+        let minDone = false;
+        let appReady = !!(window.ErbiumStore && window.ErbiumStore.ready);
 
-      const tryDismiss = (force = false) => {
-        if (dismissed) return;
-        if (!force && (!minDone || !appReady)) return;
-        dismissed = true;
-        introScreen.classList.add("is-leaving");
-        setTimeout(() => {
-          introScreen.classList.add("is-gone");
-          if (!skipWelcome) openWelcomePopup();
-        }, 280);
-      };
+        const tryDismiss = (force = false) => {
+          if (dismissed) return;
+          if (!force && (!minDone || !appReady)) return;
+          dismissed = true;
+          introScreen.classList.add("is-leaving");
+          setTimeout(() => {
+            introScreen.classList.add("is-gone");
+            if (!skipWelcome) openWelcomePopup();
+          }, 360);
+        };
 
-      window.addEventListener("erbium:sync", () => {
-        if (window.ErbiumStore && window.ErbiumStore.ready) {
-          appReady = true;
-          tryDismiss(false);
-        }
-      });
+        window.addEventListener("erbium:sync", () => {
+          if (window.ErbiumStore && window.ErbiumStore.ready) {
+            appReady = true;
+            tryDismiss(false);
+          }
+        });
 
-      introScreen.addEventListener("click", () => {
-        if (appReady) tryDismiss(true);
-      });
-
-      setTimeout(() => {
-        minDone = true;
-        tryDismiss(false);
-      }, 2800);
-
-      /* Safety fallback so intro never hangs on very slow internet */
-      setTimeout(() => tryDismiss(true), 5000);
-    }
+        introScreen.addEventListener("click", () => { if (appReady) tryDismiss(true); });
+        setTimeout(() => { minDone = true; tryDismiss(false); }, 1800);
+        setTimeout(() => tryDismiss(true), 4500);
+      }
     })();
   </script>
 
-  <!-- Main App Logic (v14 High-Load Shared Store) -->
-  <script type="module" src="app.js?v=17"></script>
+  <!-- Main App Logic (v18 Clean Cache Bust) -->
+  <script type="module" src="app.js?v=18"></script>
 
   <!-- 2. Built-in Mini Calculator + Inline Expense Math Engine -->
   <script>
@@ -1628,7 +1586,6 @@
       document.addEventListener("click", e => { if (e.target?.closest?.('[data-act="fillSplit"]')) { const inp = document.querySelector("#modal #ea"); if (inp && hasOps(inp.value)) { const v = evalMath(inp.value); if (Number.isFinite(v) && v > 0) inp.value = cleanNum(v); } } }, true);
     })();
   </script>
-
   <!-- 3. Unified Zero-Duplicate Engine: Onboarding + Activity + OS Notifs + Group Settings + Receipt Studio -->
   <script type="module">
     import {
@@ -1974,7 +1931,6 @@
         } catch (err) { showToast(err?.code === "permission-denied" ? "Firebase Console mein rules Publish karein!" : "Add member failed", true); }
       };
 
-      /* Indexed O(1) lookup */
       $("gset-add-user-btn")?.addEventListener("click", async e => {
         const btn = e.currentTarget, raw = ($("gset-add-user-inp")?.value || "").trim().replace(/^@/, "");
         if (!raw) return showToast("Login ID ya ERB-UID type karein", true);
@@ -2027,7 +1983,7 @@
       if (!me || !usernameInp) return;
       usernameInp.value = (profile && profile.displayName) || me.username || "";
       const note = $("gset-login-id-note");
-      if (note) note.textContent = `Permanent Login ID: @${me.username}`;
+      if (note) note.textContent = me.isGoogle ? "Signed in with Google" : `Permanent Login ID: @${me.username}`;
     }
 
     saveUsernameBtn?.addEventListener("click", async () => {
@@ -2063,7 +2019,7 @@
       if (t === "group") renderGroupSettings(); else loadDisplayNameField();
     }));
 
-    /* ================= D. PRO RECEIPT STUDIO (USES SHARED STORE) ================= */
+    /* ================= D. PRO RECEIPT STUDIO (CLEAN) ================= */
     const rcptBtn = $("rcpt-open-btn"), rcptModal = $("rcpt-modal"), rcptGroupsWrap = $("rcpt-groups-wrap"), rcptPersonalChk = $("rcpt-personal-chk"), rcptGenBtn = $("rcpt-generate-btn");
     const RCATS = {
       food: ["🍽️", "Food", "#f59e0b"], groceries: ["🛒", "Groceries", "#14b8a6"], travel: ["🚌", "Travel", "#3b82f6"],
@@ -2211,173 +2167,6 @@
             ${catBars}${secHtml}
           </div>
           <footer class="tear-foot"><span class="verified-stamp">✓ Verified Erbium Statement</span><div>Generated via <b>Erbium</b> · Built by Team Erbium</div></footer>
-          <style id="erb-butter-engine">
-    /* ===== CRAZY SMOOTH 60/120FPS ENGINE ===== */
-    :root {
-      --erb-ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --erb-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-    }
-
-    html {
-      scroll-behavior: smooth;
-      overscroll-behavior-y: none;
-      -webkit-tap-highlight-color: transparent;
-      text-rendering: optimizeLegibility;
-    }
-
-    button, a, input, select, .item, .picker-opt, .cat-pill {
-      touch-action: manipulation;
-    }
-
-    /* GPU-composited Intro Exit + Fixed Logo Size (Zero CLS) */
-    #intro-screen {
-      will-change: opacity, transform;
-      transform: translateZ(0);
-      transition: opacity 0.36s var(--erb-ease), transform 0.36s var(--erb-ease) !important;
-    }
-    #intro-screen.is-leaving {
-      opacity: 0 !important;
-      transform: scale(1.035) translateZ(0) !important;
-      pointer-events: none;
-    }
-    .erbium-logo-img {
-      width: 96px; height: 96px; border-radius: 26px; object-fit: cover;
-      box-shadow: 0 14px 32px color-mix(in srgb, var(--gold, #5c8d6b) 28%, rgba(0, 0, 0, 0.14));
-      will-change: transform;
-      animation: erbLogoPop 0.55s var(--erb-spring) both;
-    }
-    @keyframes erbLogoPop {
-      from { opacity: 0; transform: scale(0.86) translateY(8px); }
-      to   { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    /* Kill Vertical Jump: Make Permission Banner a Floating Bottom Pill */
-    #erb-perm-banner {
-      position: fixed !important;
-      bottom: max(14px, env(safe-area-inset-bottom)) !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
-      margin: 0 !important;
-      width: min(calc(100vw - 24px), 440px) !important;
-      z-index: 9600 !important;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2) !important;
-      animation: erbSlideUp 0.32s var(--erb-ease) both;
-    }
-    #erb-perm-banner.is-show + #app {
-      margin-top: 72px !important;
-    }
-
-    /* Smooth View Switch Animation (Only fires when changing screens/tabs) */
-    #app {
-      contain: layout style;
-      will-change: contents;
-    }
-    #app.erb-view-enter {
-      animation: erbViewIn 0.24s var(--erb-ease) both;
-    }
-    @keyframes erbViewIn {
-      from { opacity: 0.01; transform: translateY(7px) translateZ(0); }
-      to   { opacity: 1; transform: translateY(0) translateZ(0); }
-    }
-    @keyframes erbSlideUp {
-      from { opacity: 0; transform: translate(-50%, 16px) translateZ(0); }
-      to   { opacity: 1; transform: translate(-50%, 0) translateZ(0); }
-    }
-
-    /* Native App Tactile Feel (Pure GPU transform, zero repaint) */
-    #app .btn, #app .item, #app .tabs button, #app .cat-pill,
-    #app .export-btn, .picker-btn, .rev-card, #modal .btn {
-      transition: transform 0.16s var(--erb-ease), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s var(--erb-ease) !important;
-      backface-visibility: hidden;
-    }
-    #app .btn:active, #app .tabs button:active, .picker-btn:active,
-    #app .export-btn:active, #modal .btn:active {
-      transform: scale(0.968) translateZ(0) !important;
-    }
-    #app button.item:active {
-      transform: scale(0.985) translateZ(0) !important;
-    }
-    @media (hover: hover) {
-      #app button.item:hover {
-        transform: translateY(-1px) translateZ(0);
-        border-color: var(--erb-card-border-hover);
-      }
-      #app .btn.primary:hover {
-        transform: translateY(-1px) translateZ(0);
-      }
-    }
-
-    /* Butter-Smooth Modals & Bottom Sheets */
-    #modal:not(.hidden) {
-      animation: erbFadeBg 0.2s ease both;
-    }
-    #modal:not(.hidden) .sheet,
-    .erb-overlay.is-open .wt-card,
-    .erb-overlay.is-open .ob-card,
-    .erb-overlay.is-open .calc-card,
-    .erb-overlay.is-open .gset-card,
-    .erb-overlay.is-open .rcpt-card,
-    .erb-overlay.is-open .erb-legal-card {
-      animation: erbSheetIn 0.28s var(--erb-ease) both;
-      will-change: transform, opacity;
-    }
-    .erb-overlay.is-open .act-sheet {
-      animation: erbDrawerIn 0.28s var(--erb-ease) both;
-      will-change: transform, opacity;
-    }
-    @keyframes erbFadeBg { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes erbSheetIn {
-      from { opacity: 0; transform: translateY(18px) scale(0.97) translateZ(0); }
-      to   { opacity: 1; transform: translateY(0) scale(1) translateZ(0); }
-    }
-    @keyframes erbDrawerIn {
-      from { opacity: 0; transform: translateX(24px) translateZ(0); }
-      to   { opacity: 1; transform: translateX(0) translateZ(0); }
-    }
-
-    /* Defer Below-the-Fold Paint for Instant Startup */
-    #erb-reviews, #erb-trust-footer {
-      content-visibility: auto;
-      contain-intrinsic-size: auto 320px;
-    }
-
-    /* Respect OS Reduce Motion */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-    }
-  </style>
-  <style id="erb-landscape-fix">
-    /* Smooth Portrait + Landscape support on Phones & Tablets */
-    @media (orientation: landscape) and (max-height: 540px) {
-      #app {
-        max-width: 760px !important;
-        margin-top: 60px !important;
-        padding-left: max(14px, env(safe-area-inset-left));
-        padding-right: max(14px, env(safe-area-inset-right));
-      }
-      #intro-screen {
-        gap: 8px !important;
-        padding: 12px !important;
-      }
-      .erbium-logo-img {
-        width: 68px !important;
-        height: 68px !important;
-      }
-      #modal .sheet,
-      .erb-overlay .wt-card,
-      .erb-overlay .ob-card,
-      .erb-overlay .calc-card,
-      .erb-overlay .gset-card,
-      .erb-overlay .rcpt-card {
-        max-height: 88dvh !important;
-        overflow-y: auto !important;
-        -webkit-overflow-scrolling: touch;
-      }
-      .rev-grid {
-        grid-template-columns: repeat(3, 1fr) !important;
-      }
-    }
-  </style>
         </article></body></html>`;
     }
 
@@ -2438,7 +2227,8 @@
             icon: "👥", title: g.name || "Untitled Group", meta: `Code: ${g.id} · ${(g.members || []).length} members · ${filtered.length} ${filtered.length === 1 ? "entry" : "entries"}`, total: gTotal, settlements,
             rows: filtered.map(ex => {
               const isSet = !!ex.isSettlement || ex.category === "settlement", n = Array.isArray(ex.participants) ? ex.participants.length : 1;
-              return { date: new Date(ex.createdAt || Date.now()).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }), desc: ex.desc || "Group Expense", sub: isSet ? "Settlement payment" : (ex.splitType === "percent" ? `Split by % (${n})` : ex.splitType === "exact" ? `Custom split (${n})` : `Split ${n} ways`), cat: isSet ? "settlement" : (ex.category || "other"), payer: nameOf(ex.payer || ex.createdBy), paise: ex.paise || 0, isSettlement: isSet };
+              const splitDesc = ex.splitType === "itemized" ? `Itemized split (${n})` : ex.splitType === "percent" ? `Split by % (${n})` : ex.splitType === "exact" ? `Custom split (${n})` : `Split ${n} ways`;
+              return { date: new Date(ex.createdAt || Date.now()).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }), desc: ex.desc || "Group Expense", sub: isSet ? "Settlement payment" : splitDesc, cat: isSet ? "settlement" : (ex.category || "other"), payer: nameOf(ex.payer || ex.createdBy), paise: ex.paise || 0, isSettlement: isSet };
             })
           });
         }
@@ -2456,7 +2246,6 @@
       finally { rcptGenBtn.disabled = false; rcptGenBtn.textContent = "Generate Pro Receipt 🧾"; }
     });
 
-    /* Intercept Personal & Group Print buttons to launch Pro Receipt Studio */
     document.addEventListener("click", e => {
       const el = e.target?.closest?.('[data-act="printPersonalReceipt"], [data-act="printGroupReceipt"]');
       if (!el) return;
