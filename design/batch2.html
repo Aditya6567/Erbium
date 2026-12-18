@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Erbium Exclusive — UI Design Kit (Batch 2: Tasks 7, 9, 10)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ex-gold: #F5C451;
+      --ex-violet: #8B5CF6;
+      --ex-grad: linear-gradient(135deg, #F5C451 0%, #E5A93B 38%, #8B5CF6 100%);
+      --ex-grad-btn: linear-gradient(135deg, #F5C451 0%, #D99B26 50%, #7C3AED 100%);
+      --safe: #10B981;
+      --warn: #F59E0B;
+      --danger: #EF4444;
+
+      --board-bg: #07090B;
+      --board-panel: #10141A;
+      --board-border: rgba(255, 255, 255, 0.09);
+
+      --app-bg: #0B0E11;
+      --app-card: #141920;
+      --app-card-2: #1A212B;
+      --app-border: rgba(255, 255, 255, 0.09);
+      --app-ink: #F8FAFC;
+      --app-muted: #94A3B8;
+      --app-pill: rgba(255, 255, 255, 0.06);
+      --ex-accent-text: #F5C451;
+      --ex-glow: rgba(139, 92, 246, 0.26);
+    }
+
+    [data-mode="light"] {
+      --board-bg: #EEF2EE;
+      --board-panel: #FFFFFF;
+      --board-border: rgba(31, 46, 36, 0.12);
+
+      --app-bg: #F5F8F2;
+      --app-card: #FFFFFF;
+      --app-card-2: #EEF4EB;
+      --app-border: rgba(31, 46, 36, 0.12);
+      --app-ink: #16241B;
+      --app-muted: #5D7163;
+      --app-pill: rgba(92, 141, 107, 0.11);
+      --ex-accent-text: #B47812;
+      --ex-glow: rgba(245, 196, 81, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--board-bg);
+      color: var(--app-ink);
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 20px 24px 70px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* ===== TOP STUDIO TOOLBAR ===== */
+    .studio-bar {
+      max-width: 1460px;
+      margin: 0 auto 24px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: var(--board-panel);
+      border: 1px solid var(--board-border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 12px; z-index: 50;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+    }
+    .studio-left { display: flex; align-items: center; gap: 12px; }
+    .studio-left h1 { font-family: "Sora", sans-serif; font-size: 1.05rem; font-weight: 800; }
+    .studio-left p { font-size: 0.76rem; color: var(--app-muted); margin-top: 2px; }
+    .studio-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .s-btn {
+      padding: 9px 14px; border-radius: 11px; border: 1px solid var(--board-border);
+      background: var(--app-card-2); color: var(--app-ink);
+      font-family: "Sora", sans-serif; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .s-btn.gold { border: 0; background: var(--ex-grad-btn); color: #0B0E11; }
+
+    /* ===== SECTIONS & SVG ASSETS ===== */
+    .board-section { max-width: 1460px; margin: 0 auto 34px; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 4px; }
+    .sec-head h2 { font-family: "Sora", sans-serif; font-size: 0.96rem; font-weight: 800; }
+    .sec-head span { font-family: "JetBrains Mono", monospace; font-size: 0.72rem; color: var(--app-muted); }
+
+    .assets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .asset-card {
+      padding: 16px; border-radius: 18px;
+      background: var(--board-panel); border: 1px solid var(--board-border);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .asset-top { display: flex; align-items: center; justify-content: space-between; }
+    .asset-top b { font-family: "Sora", sans-serif; font-size: 0.84rem; }
+    .asset-top small { font-family: "JetBrains Mono", monospace; font-size: 0.68rem; color: var(--app-muted); }
+    .asset-preview {
+      min-height: 78px; border-radius: 13px; background: var(--app-bg);
+      border: 1px dashed var(--app-border); display: flex; align-items: center; justify-content: center; padding: 12px;
+    }
+    .dl-svg-btn {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--board-border);
+      background: var(--app-card-2); color: var(--app-ink); font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .dl-svg-btn:hover { border-color: var(--ex-gold); }
+
+    /* ===== MOBILE 375x760 FRAMES ===== */
+    .frames-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 390px));
+      justify-content: center;
+      gap: 28px;
+    }
+    .frame-col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .frame-label {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      font-family: "JetBrains Mono", monospace; font-size: 0.72rem; font-weight: 700; color: var(--app-muted); padding: 0 6px;
+    }
+    .frame-label b { color: var(--app-ink); font-family: "Sora", sans-serif; font-size: 0.8rem; }
+
+    .phone {
+      width: 375px; height: 760px; border-radius: 34px;
+      background: var(--app-bg); border: 6px solid #1E242B;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.36);
+      position: relative; overflow: hidden; display: flex; flex-direction: column;
+    }
+    [data-mode="light"] .phone { border-color: #2B362E; }
+    .status-bar {
+      padding: 12px 20px 8px; display: flex; justify-content: space-between; align-items: center;
+      font-family: "JetBrains Mono", monospace; font-size: 0.68rem; font-weight: 800; color: var(--app-muted); flex-shrink: 0;
+    }
+    .phone-scroll {
+      flex: 1; overflow-y: auto; padding: 6px 15px 20px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .phone-scroll::-webkit-scrollbar { width: 4px; }
+    .phone-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 99px; }
+
+    .ex-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(245,196,81,0.18), rgba(139,92,246,0.24));
+      border: 1px solid rgba(245,196,81,0.5);
+      font-family: "Sora", sans-serif; font-size: 0.64rem; font-weight: 800;
+      letter-spacing: 0.05em; text-transform: uppercase; color: var(--ex-accent-text);
+    }
+    .btn-exclusive {
+      width: 100%; min-height: 44px; border: 0; border-radius: 13px;
+      background: var(--ex-grad-btn); color: #0B0E11;
+      font-family: "Sora", sans-serif; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 10px 24px var(--ex-glow);
+    }
+    .btn-soft {
+      width: 100%; min-height: 40px; border-radius: 12px;
+      border: 1px solid var(--app-border); background: var(--app-card-2); color: var(--app-ink);
+      font-family: "Sora", sans-serif; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* ===== SCREEN 05: SPENDING GUARD (TASK 7) ===== */
+    .guard-hero {
+      padding: 14px; border-radius: 18px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(245,196,81,0.2), transparent 55%),
+        var(--app-card);
+      border: 1px solid var(--app-border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .guard-hero small { display: block; font-size: 0.68rem; color: var(--app-muted); font-weight: 700; }
+    .guard-hero strong { display: block; font-family: "JetBrains Mono", monospace; font-size: 1.32rem; margin-top: 2px; }
+    .guard-chip {
+      padding: 5px 10px; border-radius: 10px;
+      background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #F87171; font-family: "Sora", sans-serif; font-size: 0.66rem; font-weight: 800;
+    }
+
+    .guard-card {
+      padding: 13px; border-radius: 16px;
+      background: var(--app-card); border: 1.5px solid var(--app-border);
+      display: flex; flex-direction: column; gap: 8px;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+    .guard-card.is-warn {
+      border-color: rgba(245, 158, 11, 0.65);
+      background: linear-gradient(135deg, rgba(245,158,11,0.09), transparent), var(--app-card);
+    }
+    .guard-card.is-danger {
+      border-color: rgba(239, 68, 68, 0.75);
+      background: linear-gradient(135deg, rgba(239,68,68,0.12), transparent), var(--app-card);
+    }
+    .g-top { display: flex; justify-content: space-between; align-items: center; }
+    .g-cat { display: flex; align-items: center; gap: 8px; }
+    .g-ico { width: 32px; height: 32px; border-radius: 10px; background: var(--app-pill); display: grid; place-items: center; font-size: 0.95rem; }
+    .g-cat b { display: block; font-family: "Sora", sans-serif; font-size: 0.82rem; }
+    .g-cat small { display: block; font-size: 0.66rem; color: var(--app-muted); }
+    .g-pct { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; font-weight: 800; }
+
+    .g-track { width: 100%; height: 9px; border-radius: 99px; background: var(--app-pill); overflow: hidden; }
+    .g-fill { height: 100%; border-radius: 99px; transition: width 0.2s ease, background 0.2s ease; }
+
+    .g-alert-banner {
+      padding: 7px 10px; border-radius: 10px;
+      font-size: 0.69rem; font-weight: 700; display: flex; align-items: center; gap: 6px;
+    }
+    .g-alert-banner.warn { background: rgba(245,158,11,0.16); color: #FBBF24; }
+    .g-alert-banner.danger { background: rgba(239,68,68,0.18); color: #F87171; }
+    [data-mode="light"] .g-alert-banner.warn { color: #B45309; }
+    [data-mode="light"] .g-alert-banner.danger { color: #B91C1C; }
+
+    .g-slider-row { display: flex; align-items: center; gap: 8px; font-size: 0.65rem; color: var(--app-muted); }
+    .g-slider-row input[type="range"] { flex: 1; accent-color: var(--ex-gold); cursor: pointer; }
+
+    /* ===== SCREEN 06: EXCLUSIVE REMINDER CARD (PUSH + POPUP, TASK 9) ===== */
+    .push-label {
+      font-family: "JetBrains Mono", monospace; font-size: 0.62rem; font-weight: 800;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--app-muted);
+    }
+    /* Android Push Notification Preview */
+    .android-push {
+      padding: 12px 13px; border-radius: 18px;
+      background: linear-gradient(135deg, rgba(245,196,81,0.13), rgba(139,92,246,0.16)), var(--app-card);
+      border: 1.2px solid rgba(245,196,81,0.45);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .push-head { display: flex; align-items: center; gap: 7px; font-size: 0.68rem; color: var(--app-muted); }
+    .push-app-ico {
+      width: 20px; height: 20px; border-radius: 6px;
+      background: var(--ex-grad); color: #0B0E11;
+      display: grid; place-items: center; font-family: "Sora", sans-serif; font-size: 0.62rem; font-weight: 900;
+    }
+    .push-head b { color: var(--ex-accent-text); font-family: "Sora", sans-serif; }
+    .push-head span { margin-left: auto; font-size: 0.62rem; }
+    .push-body b { display: block; font-size: 0.8rem; margin-bottom: 2px; }
+    .push-body p { font-size: 0.72rem; color: var(--app-muted); line-height: 1.35; }
+    .push-acts { display: flex; gap: 8px; padding-top: 2px; }
+    .push-acts span {
+      padding: 4px 10px; border-radius: 8px; font-size: 0.66rem; font-weight: 800;
+      background: var(--app-pill); color: var(--app-ink);
+    }
+    .push-acts span.primary { background: rgba(245,196,81,0.22); color: var(--ex-accent-text); }
+
+    /* In-App Exclusive Reminder Popup Card */
+    .rem-popup {
+      padding: 18px 16px; border-radius: 24px;
+      background:
+        radial-gradient(circle at 85% 10%, rgba(139,92,246,0.32), transparent 55%),
+        radial-gradient(circle at 10% 90%, rgba(245,196,81,0.22), transparent 55%),
+        var(--app-card);
+      border: 1.5px solid rgba(245,196,81,0.52);
+      box-shadow: 0 18px 42px var(--ex-glow);
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+    }
+    .rem-tone-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100%;
+      padding: 3px; border-radius: 11px; background: var(--app-bg); border: 1px solid var(--app-border);
+    }
+    .rem-tone-btn {
+      padding: 6px; border: 0; border-radius: 8px; background: transparent;
+      color: var(--app-muted); font-family: "Sora", sans-serif; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+    }
+    .rem-tone-btn.on { background: var(--ex-grad-btn); color: #0B0E11; }
+
+    .rem-amount-box {
+      width: 100%; padding: 13px; border-radius: 16px;
+      background: var(--app-bg); border: 1px dashed rgba(245,196,81,0.42);
+      display: flex; align-items: center; justify-content: space-between; text-align: left;
+    }
+    .rem-amount-box small { display: block; font-size: 0.66rem; color: var(--app-muted); font-weight: 700; }
+    .rem-amount-box strong { display: block; font-family: "JetBrains Mono", monospace; font-size: 1.45rem; color: var(--ex-accent-text); }
+    .mini-qr-box {
+      width: 52px; height: 52px; border-radius: 10px; background: #fff; padding: 5px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; flex-shrink: 0;
+    }
+    .mini-qr-box i { display: block; border-radius: 1px; background: #111; }
+    .mini-qr-box i.w { background: transparent; }
+
+    .rem-quote {
+      font-size: 0.78rem; line-height: 1.42; color: var(--app-ink); font-weight: 600;
+      padding: 0 4px;
+    }
+    .rem-meta {
+      width: 100%; display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--app-muted);
+      padding-top: 6px; border-top: 1px solid var(--app-border);
+    }
+
+    /* ===== SCREEN 07: PREMIUM RECEIPT TEMPLATE (TASK 10) ===== */
+    .pro-receipt {
+      border-radius: 22px; overflow: hidden;
+      background: #11151B; color: #F8FAFC;
+      border: 1.5px solid rgba(245,196,81,0.52);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+      display: flex; flex-direction: column;
+    }
+    [data-mode="light"] .pro-receipt { background: #FFFDF8; color: #1A1F1C; border-color: rgba(212,148,31,0.55); }
+
+    .rcpt-top {
+      padding: 16px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(139,92,246,0.42), transparent 55%),
+        linear-gradient(135deg, #161A22 0%, #0A0D12 100%);
+      color: #F8FAFC;
+      display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .rcpt-brand { display: flex; align-items: center; gap: 8px; }
+    .rcpt-brand i {
+      font-style: normal; width: 32px; height: 32px; border-radius: 9px;
+      background: var(--ex-grad); color: #0B0E11;
+      display: grid; place-items: center; font-family: "Sora", sans-serif; font-weight: 900; font-size: 0.85rem;
+    }
+    .rcpt-brand b { display: block; font-family: "Sora", sans-serif; font-size: 0.88rem; }
+    .rcpt-brand small { display: block; font-size: 0.64rem; color: #F5C451; font-weight: 700; }
+    .rcpt-id { font-family: "JetBrains Mono", monospace; font-size: 0.64rem; color: #94A3B8; text-align: right; }
+    .rcpt-id b { display: block; color: #fff; font-size: 0.7rem; margin-top: 2px; }
+
+    .rcpt-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; }
+    .rcpt-total-row {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      padding-bottom: 10px; border-bottom: 1.5px dashed rgba(245,196,81,0.3);
+    }
+    .rcpt-total-row small { display: block; font-size: 0.66rem; opacity: 0.7; font-weight: 700; }
+    .rcpt-total-row strong { font-family: "JetBrains Mono", monospace; font-size: 1.45rem; color: var(--ex-accent-text); }
+
+    .rcpt-bars { display: flex; flex-direction: column; gap: 7px; }
+    .rcpt-bar-item { display: flex; flex-direction: column; gap: 3px; font-size: 0.7rem; font-weight: 700; }
+    .rcpt-bar-head { display: flex; justify-content: space-between; }
+    .rcpt-bar-track { height: 6px; border-radius: 99px; background: rgba(148,163,184,0.18); overflow: hidden; }
+    .rcpt-bar-track span { display: block; height: 100%; border-radius: 99px; }
+
+    .rcpt-settle {
+      padding: 10px 11px; border-radius: 12px;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.32);
+      display: flex; flex-direction: column; gap: 5px; font-size: 0.71rem;
+    }
+    .rcpt-settle div { display: flex; justify-content: space-between; font-weight: 700; }
+
+    .rcpt-foot {
+      padding: 10px 16px;
+      border-top: 1px solid rgba(245,196,81,0.2);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.64rem; color: var(--app-muted); font-weight: 700;
+    }
+    .rcpt-verified { color: #10B981; font-weight: 800; }
+
+    /* ===== SCREEN 08: FREE RECEIPT COUNTER ("1/2 USED", TASK 10) ===== */
+    .usage-card {
+      padding: 15px; border-radius: 18px;
+      background: var(--app-card); border: 1.5px solid var(--app-border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .usage-top { display: flex; justify-content: space-between; align-items: center; }
+    .usage-pill {
+      padding: 4px 10px; border-radius: 999px;
+      font-family: "JetBrains Mono", monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .usage-pill.ok { background: rgba(245, 158, 11, 0.18); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .usage-pill.full { background: rgba(239, 68, 68, 0.18); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.5); }
+    [data-mode="light"] .usage-pill.ok { color: #B45309; }
+    [data-mode="light"] .usage-pill.full { color: #B91C1C; }
+
+    .usage-segs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .usage-seg { height: 8px; border-radius: 99px; background: var(--app-pill); transition: background 0.25s ease; }
+    .usage-seg.used { background: var(--warn); }
+    .usage-seg.maxed { background: var(--danger); }
+
+    .usage-switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .u-tab {
+      padding: 6px 4px; border-radius: 9px; border: 1px solid var(--app-border);
+      background: var(--app-bg); color: var(--app-muted);
+      font-family: "JetBrains Mono", monospace; font-size: 0.66rem; font-weight: 800; cursor: pointer;
+    }
+    .u-tab.on { border-color: var(--ex-gold); color: var(--ex-accent-text); background: rgba(245,196,81,0.12); }
+
+    .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tpl-box {
+      position: relative; padding: 12px 10px; border-radius: 15px;
+      background: var(--app-card); border: 1.5px solid var(--app-border);
+      text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center;
+    }
+    .tpl-box.selected { border-color: var(--safe); }
+    .tpl-box.locked { border-color: rgba(245,196,81,0.4); opacity: 0.88; }
+    .tpl-thumb {
+      width: 100%; height: 68px; border-radius: 10px;
+      display: grid; place-items: center; font-size: 1.25rem;
+    }
+    .tpl-lock-tag {
+      position: absolute; top: 8px; right: 8px;
+      padding: 2px 6px; border-radius: 6px; background: #0B0E11; color: #F5C451;
+      border: 1px solid rgba(245,196,81,0.5); font-size: 0.56rem; font-weight: 800;
+    }
+
+    .limit-alert-card {
+      padding: 14px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(245,196,81,0.14), rgba(139,92,246,0.18)), var(--app-card);
+      border: 1.5px solid rgba(245,196,81,0.48);
+      display: flex; flex-direction: column; gap: 8px; text-align: center;
+    }
+    .limit-alert-card b { font-family: "Sora", sans-serif; font-size: 0.84rem; }
+    .limit-alert-card p { font-size: 0.71rem; color: var(--app-muted); line-height: 1.4; }
+
+    .toast-msg {
+      position: fixed; bottom: 20px; right: 20px;
+      padding: 11px 16px; border-radius: 12px;
+      background: #16241B; color: #F5C451; border: 1px solid rgba(245,196,81,0.5);
+      font-family: "Sora", sans-serif; font-size: 0.78rem; font-weight: 700;
+      opacity: 0; transform: translateY(12px); pointer-events: none; transition: all 0.25s ease; z-index: 100;
+    }
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ===== STUDIO CONTROLS ===== -->
+  <header class="studio-bar">
+    <div class="studio-left">
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="b2Acc" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F5C451"/><stop offset="100%" stop-color="#8B5CF6"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="#141920" stroke="url(#b2Acc)" stroke-width="2.5"/>
+        <text x="27" y="42" text-anchor="middle" fill="#fff" font-family="Sora, sans-serif" font-size="24" font-weight="800">Er</text>
+        <path d="M47 11L49.2 16.8L55 19L49.2 21.2L47 27L44.8 21.2L39 19L44.8 16.8L47 11Z" fill="url(#b2Acc)"/>
+      </svg>
+      <div>
+        <h1>Erbium Exclusive — UI Design Kit (Batch 2)</h1>
+        <p>Tasks 7, 9, 10 · Spending Guard (80%/100%), Reminder Card (Push + Popup) &amp; Receipts</p>
+      </div>
+    </div>
+
+    <div class="studio-actions">
+      <button class="s-btn" id="btn-mode">☀️ Switch to Light Mode</button>
+      <button class="s-btn gold" id="btn-copy-specs">📋 Copy Batch 2 Specs for Coder</button>
+    </div>
+  </header>
+
+  <!-- ===== EXPORTABLE SVG ICONS FOR BATCH 2 ===== -->
+  <section class="board-section">
+    <div class="sec-head">
+      <h2>01. Batch 2 Exportable SVG Icons (Guard, Reminder &amp; Receipt Seal)</h2>
+      <span>Direct SVG download for Member 2</span>
+    </div>
+
+    <div class="assets-grid">
+      <!-- Guard Shield SVG -->
+      <div class="asset-card">
+        <div class="asset-top"><b>Spending Guard Icon</b><small>SVG · 48×48</small></div>
+        <div class="asset-preview" id="svg-guard">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gShield" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F5C451"/><stop offset="100%" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 5L39 11V23C39 33 32.5 40.5 24 43C15.5 40.5 9 33 9 23V11L24 5Z" fill="#181D26" stroke="url(#gShield)" stroke-width="2.5"/>
+            <text x="24" y="29" text-anchor="middle" fill="#F5C451" font-family="Sora, sans-serif" font-size="16" font-weight="800">₹</text>
+          </svg>
+        </div>
+        <button class="dl-svg-btn" data-dl="svg-guard" data-name="erbium-spending-guard.svg">⬇ Download Guard SVG</button>
+      </div>
+
+      <!-- Reminder Sparkle Bell SVG -->
+      <div class="asset-card">
+        <div class="asset-top"><b>Exclusive Reminder Bell</b><small>SVG · 48×48</small></div>
+        <div class="asset-preview" id="svg-bell">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gBell" x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F5C451"/><stop offset="100%" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 9C17.9 9 13 13.9 13 20V28L9.5 33H38.5L35 28V20C35 13.9 30.1 9 24 9Z" fill="#181D26" stroke="url(#gBell)" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M20 35C20.8 37.3 22.3 38.5 24 38.5C25.7 38.5 27.2 37.3 28 35" stroke="#F5C451" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M36 7L37.5 11L41.5 12.5L37.5 14L36 18L34.5 14L30.5 12.5L34.5 11L36 7Z" fill="#F5C451"/>
+          </svg>
+        </div>
+        <button class="dl-svg-btn" data-dl="svg-bell" data-name="erbium-reminder-bell.svg">⬇ Download Bell SVG</button>
+      </div>
+
+      <!-- Verified Pro Receipt Seal SVG -->
+      <div class="asset-card">
+        <div class="asset-top"><b>Verified Receipt Seal</b><small>SVG · 120×30</small></div>
+        <div class="asset-preview" id="svg-seal">
+          <svg width="136" height="30" viewBox="0 0 136 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gSeal" x1="0" y1="0" x2="136" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F5C451"/><stop offset="100%" stop-color="#10B981"/>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="134" height="28" rx="14" fill="#0F1B16" stroke="url(#gSeal)" stroke-width="1.5"/>
+            <circle cx="16" cy="15" r="7" fill="#10B981"/>
+            <path d="M12.8 15.2L15 17.4L19.4 13" stroke="#062217" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="29" y="18.8" fill="#F5C451" font-family="Sora, sans-serif" font-size="9.5" font-weight="800">ERBIUM PRO PDF</text>
+          </svg>
+        </div>
+        <button class="dl-svg-btn" data-dl="svg-seal" data-name="erbium-receipt-seal.svg">⬇ Download Seal SVG</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4 MOBILE SCREENS (TASKS 7, 9, 10) ===== -->
+  <section class="board-section">
+    <div class="sec-head">
+      <h2>02. Mobile-First Screens (Batch 2 · Interactive States)</h2>
+      <span>Move sliders &amp; tap usage tabs to test every warning and lock state</span>
+    </div>
+
+    <div class="frames-grid">
+
+      <!-- ========== SCREEN 05: SPENDING GUARD (TASK 7) ========== -->
+      <div class="frame-col">
+        <div class="frame-label"><b>Screen 05 · Spending Guard</b><span>TASK 7</span></div>
+        <div class="phone">
+          <div class="status-bar"><span>9:41</span><span>5G · 94%</span></div>
+          <div class="phone-scroll">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-family:Sora,sans-serif;font-weight:800;font-size:1.05rem;">Spending Guard</div>
+                <div style="font-size:0.69rem;color:var(--app-muted);">Monthly personal category limits</div>
+              </div>
+              <span class="ex-pill">✦ Exclusive</span>
+            </div>
+
+            <div class="guard-hero">
+              <div>
+                <small>DECEMBER TOTAL SPEND</small>
+                <strong id="guard-total">₹5,340 / ₹6,500</strong>
+              </div>
+              <span class="guard-chip" id="guard-alert-count">2 Alerts</span>
+            </div>
+
+            <!-- Category 1: 84% Warning State -->
+            <div class="guard-card is-warn" data-limit="2500">
+              <div class="g-top">
+                <div class="g-cat">
+                  <span class="g-ico">🍔</span>
+                  <div><b>Food &amp; Cafes</b><small class="g-sub">₹2,100 of ₹2,500 limit</small></div>
+                </div>
+                <span class="g-pct" style="color:var(--warn);">84%</span>
+              </div>
+              <div class="g-track"><div class="g-fill" style="width:84%;background:var(--warn);"></div></div>
+              <div class="g-alert-banner warn">⚠️ 80%+ crossed · ₹400 left for December</div>
+              <div class="g-slider-row"><span>Test Spend</span><input type="range" min="200" max="3000" step="50" value="2100"></div>
+            </div>
+
+            <!-- Category 2: 108% Danger Alert State -->
+            <div class="guard-card is-danger" data-limit="2000">
+              <div class="g-top">
+                <div class="g-cat">
+                  <span class="g-ico">🚕</span>
+                  <div><b>Cabs &amp; Travel</b><small class="g-sub">₹2,160 of ₹2,000 limit</small></div>
+                </div>
+                <span class="g-pct" style="color:var(--danger);">108%</span>
+              </div>
+              <div class="g-track"><div class="g-fill" style="width:100%;background:var(--danger);"></div></div>
+              <div class="g-alert-banner danger">🚨 100% Limit Exceeded by ₹160!</div>
+              <div class="g-slider-row"><span>Test Spend</span><input type="range" min="200" max="2600" step="40" value="2160"></div>
+            </div>
+
+            <!-- Category 3: 54% Safe State -->
+            <div class="guard-card" data-limit="2000">
+              <div class="g-top">
+                <div class="g-cat">
+                  <span class="g-ico">🎬</span>
+                  <div><b>Movies &amp; Outings</b><small class="g-sub">₹1,080 of ₹2,000 limit</small></div>
+                </div>
+                <span class="g-pct" style="color:var(--safe);">54%</span>
+              </div>
+              <div class="g-track"><div class="g-fill" style="width:54%;background:var(--safe);"></div></div>
+              <div class="g-alert-banner" style="display:none;"></div>
+              <div class="g-slider-row"><span>Test Spend</span><input type="range" min="200" max="2500" step="40" value="1080"></div>
+            </div>
+
+            <button class="btn-soft" onclick="showToast('Opens Add / Edit Category Limit sheet')">+ Add Category Limit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== SCREEN 06: REMINDER CARD (PUSH + POPUP, TASK 9) ========== -->
+      <div class="frame-col">
+        <div class="frame-label"><b>Screen 06 · Reminder Card</b><span>TASK 9</span></div>
+        <div class="phone">
+          <div class="status-bar"><span>9:41</span><span>5G · 94%</span></div>
+          <div class="phone-scroll">
+            <div class="push-label">1. Android Push Notification Preview</div>
+
+            <!-- Capacitor Android Notification Card -->
+            <div class="android-push">
+              <div class="push-head">
+                <span class="push-app-ico">Er</span>
+                <b>Erbium Exclusive</b>
+                <span>now</span>
+              </div>
+              <div class="push-body">
+                <b>✦ Gentle Nudge from Priyanshu</b>
+                <p>₹1,200 pending for Doomsday IMAX &amp; Dinner. Tap to settle instantly via 1-tap UPI QR.</p>
+              </div>
+              <div class="push-acts">
+                <span class="primary">⚡ Pay ₹1,200</span>
+                <span>⏰ Snooze 1d</span>
+              </div>
+            </div>
+
+            <div class="push-label" style="margin-top:6px;">2. In-App Exclusive Reminder Popup</div>
+
+            <!-- Exclusive Popup Card -->
+            <div class="rem-popup">
+              <span class="ex-pill">✦ Exclusive Reminder Card</span>
+
+              <div class="rem-tone-tabs">
+                <button class="rem-tone-btn on" id="tone-funny">😂 Desi Friendly</button>
+                <button class="rem-tone-btn" id="tone-polite">🤝 Classy Polite</button>
+              </div>
+
+              <div class="rem-amount-box">
+                <div>
+                  <small>PENDING TO PRIYANSHU</small>
+                  <strong>₹1,200.00</strong>
+                  <small style="margin-top:2px;">🎬 Doomsday Squad · 3 days ago</small>
+                </div>
+                <div class="mini-qr-box" aria-label="UPI QR">
+                  <i></i><i></i><i class="w"></i><i></i>
+                  <i></i><i class="w"></i><i></i><i></i>
+                  <i class="w"></i><i></i><i></i><i class="w"></i>
+                  <i></i><i class="w"></i><i></i><i></i>
+                </div>
+              </div>
+
+              <p class="rem-quote" id="rem-quote-text">
+                “Bhai Doomsday aane se pehle ₹1,200 clear kar de — 1-tap UPI QR ready hai! 💀✨”
+              </p>
+
+              <button class="btn-exclusive" onclick="showToast('Launches 1-Tap UPI Intent (GPay / PhonePe / FamApp)')">
+                ⚡ Pay ₹1,200 via UPI Now
+              </button>
+              <button class="btn-soft" onclick="showToast('Reminder scheduled for tomorrow 7 PM')">
+                🔔 Remind Me Tomorrow
+              </button>
+
+              <div class="rem-meta">
+                <span>Auto-verified via Erbium</span>
+                <span>erbium.info</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== SCREEN 07: PREMIUM RECEIPT TEMPLATE (TASK 10) ========== -->
+      <div class="frame-col">
+        <div class="frame-label"><b>Screen 07 · Pro Receipt Template</b><span>TASK 10</span></div>
+        <div class="phone">
+          <div class="status-bar"><span>9:41</span><span>5G · 94%</span></div>
+          <div class="phone-scroll">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-family:Sora,sans-serif;font-weight:800;font-size:1rem;">Receipt Studio</div>
+              <span class="ex-pill">✦ Unlimited Pro</span>
+            </div>
+
+            <div class="pro-receipt">
+              <div class="rcpt-top">
+                <div class="rcpt-brand">
+                  <i>Er</i>
+                  <div>
+                    <b>Erbium Statement</b>
+                    <small>✦ EXCLUSIVE EDITION</small>
+                  </div>
+                </div>
+                <div class="rcpt-id">
+                  RECEIPT ID
+                  <b>#ERB-EX-2612</b>
+                </div>
+              </div>
+
+              <div class="rcpt-body">
+                <div class="rcpt-total-row">
+                  <div>
+                    <small>GROUP · DOOMSDAY SQUAD (4)</small>
+                    <div style="font-size:0.74rem;font-weight:700;margin-top:2px;">Dec 18, 2026 · 3 Expenses</div>
+                  </div>
+                  <strong>₹4,800</strong>
+                </div>
+
+                <div class="rcpt-bars">
+                  <div class="rcpt-bar-item">
+                    <div class="rcpt-bar-head"><span>🍕 Last Dinner &amp; Drinks</span><span>₹3,000 (62%)</span></div>
+                    <div class="rcpt-bar-track"><span style="width:62%;background:#F5C451;"></span></div>
+                  </div>
+                  <div class="rcpt-bar-item">
+                    <div class="rcpt-bar-head"><span>🎬 IMAX 3D Tickets</span><span>₹1,200 (25%)</span></div>
+                    <div class="rcpt-bar-track"><span style="width:25%;background:#8B5CF6;"></span></div>
+                  </div>
+                  <div class="rcpt-bar-item">
+                    <div class="rcpt-bar-head"><span>🚕 Late Night Cab</span><span>₹600 (13%)</span></div>
+                    <div class="rcpt-bar-track"><span style="width:13%;background:#10B981;"></span></div>
+                  </div>
+                </div>
+
+                <div class="rcpt-settle">
+                  <div><span>🦊 Rohan → You</span><span>₹1,200 · Paid ✓</span></div>
+                  <div><span>🚀 Aman → You</span><span>₹1,200 · Paid ✓</span></div>
+                  <div><span>🐼 Kabir → You</span><span style="color:#F59E0B;">₹1,200 · Pending</span></div>
+                </div>
+              </div>
+
+              <div class="rcpt-foot">
+                <span class="rcpt-verified">✓ Verified Statement</span>
+                <span>Zero Watermark · erbium.info</span>
+              </div>
+            </div>
+
+            <button class="btn-exclusive" onclick="showToast('Exporting HD Pro PDF Receipt...')">⬇ Export Pro PDF Receipt</button>
+            <button class="btn-soft" onclick="showToast('Shared clean receipt card to WhatsApp!')">📤 Share on WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== SCREEN 08: FREE RECEIPT COUNTER ("1/2 USED", TASK 10) ========== -->
+      <div class="frame-col">
+        <div class="frame-label"><b>Screen 08 · Free "1/2 Used" UI</b><span>TASK 10</span></div>
+        <div class="phone">
+          <div class="status-bar"><span>9:41</span><span>5G · 94%</span></div>
+          <div class="phone-scroll">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-family:Sora,sans-serif;font-weight:800;font-size:1rem;">Export Receipt</div>
+                <div style="font-size:0.69rem;color:var(--app-muted);">Free Plan Monthly Quota</div>
+              </div>
+              <span class="usage-pill ok" id="usage-pill">1/2 used</span>
+            </div>
+
+            <!-- Interactive Counter Card (Tests 0/2, 1/2, 2/2 API states) -->
+            <div class="usage-card">
+              <div class="usage-top">
+                <div>
+                  <b style="font-family:Sora,sans-serif;font-size:0.84rem;" id="usage-title">1 Free Receipt Left</b>
+                  <div style="font-size:0.67rem;color:var(--app-muted);margin-top:2px;">Resets automatically on Jan 1</div>
+                </div>
+                <span style="font-family:JetBrains Mono,monospace;font-size:0.74rem;font-weight:800;" id="usage-frac">1 / 2</span>
+              </div>
+
+              <div class="usage-segs">
+                <div class="usage-seg used" id="seg-1"></div>
+                <div class="usage-seg" id="seg-2"></div>
+              </div>
+
+              <div class="usage-switcher">
+                <button class="u-tab" data-count="0">0/2 Used</button>
+                <button class="u-tab on" data-count="1">1/2 Used</button>
+                <button class="u-tab" data-count="2">2/2 Full 🔒</button>
+              </div>
+            </div>
+
+            <!-- Template Picker (Free Classic vs Locked Exclusive) -->
+            <div class="push-label">Choose Receipt Template</div>
+            <div class="tpl-grid">
+              <div class="tpl-box selected">
+                <div class="tpl-thumb" style="background:linear-gradient(135deg,#F5F8F2,#DCEBE0);color:#243A2C;">🧾</div>
+                <b style="font-size:0.76rem;">Classic Matcha</b>
+                <small style="font-size:0.64rem;color:var(--app-muted);">Free · 2/month</small>
+              </div>
+              <div class="tpl-box locked" onclick="showToast('Exclusive Template requires Erbium Exclusive!')">
+                <span class="tpl-lock-tag">🔒 PRO</span>
+                <div class="tpl-thumb" style="background:linear-gradient(135deg,#181A24,#2A1C3D);color:#F5C451;">✦</div>
+                <b style="font-size:0.76rem;">Obsidian Gold</b>
+                <small style="font-size:0.64rem;color:var(--ex-accent-text);">Unlimited PDFs</small>
+              </div>
+            </div>
+
+            <!-- Dynamic Action Area -->
+            <button class="btn-soft" id="btn-free-export" onclick="showToast('Free PDF exported! Counter updated via API.')">
+              🧾 Export Free Receipt (1 left)
+            </button>
+
+            <div class="limit-alert-card" id="limit-upsell">
+              <b id="upsell-title">Want Unlimited Pro Receipts?</b>
+              <p id="upsell-desc">Unlock Obsidian Gold templates, zero monthly limits, AI Bill Scanner &amp; Squad Boost.</p>
+              <button class="btn-exclusive" onclick="showToast('Opens Erbium Exclusive Pricing (₹9 Early Bird)')">
+                🔓 Unlock with Erbium Exclusive · ₹9
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="toast-msg" id="toast"></div>
+
+  <script>
+    const toast = document.getElementById("toast");
+    let tTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(tTimer);
+      tTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    // 1. Dark / Light Mode Toggle
+    const btnMode = document.getElementById("btn-mode");
+    btnMode.addEventListener("click", () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute("data-mode") === "dark";
+      root.setAttribute("data-mode", isDark ? "light" : "dark");
+      btnMode.textContent = isDark ? "🌙 Switch to Dark Mode" : "☀️ Switch to Light Mode";
+    });
+
+    // 2. Interactive Spending Guard Sliders (Safe -> 80% Warn -> 100% Danger)
+    function recalcGuardSummary() {
+      let totalSpent = 0, totalLim = 0, alerts = 0;
+      document.querySelectorAll(".guard-card").forEach(card => {
+        const lim = Number(card.dataset.limit);
+        const val = Number(card.querySelector("input").value);
+        totalSpent += val; totalLim += lim;
+        const pct = Math.round((val / lim) * 100);
+        if (pct >= 80) alerts++;
+      });
+      document.getElementById("guard-total").textContent = `₹${totalSpent.toLocaleString("en-IN")} / ₹${totalLim.toLocaleString("en-IN")}`;
+      const chip = document.getElementById("guard-alert-count");
+      chip.textContent = alerts === 0 ? "All Safe ✓" : `${alerts} Alert${alerts > 1 ? "s" : ""}`;
+      chip.style.color = alerts === 0 ? "#10B981" : "#F87171";
+      chip.style.borderColor = alerts === 0 ? "rgba(16,185,129,0.5)" : "rgba(239,68,68,0.45)";
+      chip.style.background = alerts === 0 ? "rgba(16,185,129,0.14)" : "rgba(239,68,68,0.16)";
+    }
+
+    document.querySelectorAll(".guard-card").forEach(card => {
+      const slider = card.querySelector("input");
+      slider.addEventListener("input", () => {
+        const lim = Number(card.dataset.limit);
+        const val = Number(slider.value);
+        const pct = Math.round((val / lim) * 100);
+        const fill = card.querySelector(".g-fill");
+        const pctEl = card.querySelector(".g-pct");
+        const sub = card.querySelector(".g-sub");
+        const banner = card.querySelector(".g-alert-banner");
+
+        sub.textContent = `₹${val.toLocaleString("en-IN")} of ₹${lim.toLocaleString("en-IN")} limit`;
+        pctEl.textContent = `${pct}%`;
+        fill.style.width = Math.min(100, pct) + "%";
+
+        card.classList.remove("is-warn", "is-danger");
+        if (pct >= 100) {
+          card.classList.add("is-danger");
+          fill.style.background = "var(--danger)";
+          pctEl.style.color = "var(--danger)";
+          banner.className = "g-alert-banner danger";
+          banner.style.display = "flex";
+          banner.textContent = `🚨 100% Limit Exceeded by ₹${(val - lim).toLocaleString("en-IN")}!`;
+        } else if (pct >= 80) {
+          card.classList.add("is-warn");
+          fill.style.background = "var(--warn)";
+          pctEl.style.color = "var(--warn)";
+          banner.className = "g-alert-banner warn";
+          banner.style.display = "flex";
+          banner.textContent = `⚠️ 80%+ crossed · ₹${(lim - val).toLocaleString("en-IN")} left for December`;
+        } else {
+          fill.style.background = "var(--safe)";
+          pctEl.style.color = "var(--safe)";
+          banner.style.display = "none";
+        }
+        recalcGuardSummary();
+      });
+    });
+
+    // 3. Reminder Tone Switcher
+    const qText = document.getElementById("rem-quote-text");
+    document.getElementById("tone-funny").addEventListener("click", e => {
+      e.target.classList.add("on");
+      document.getElementById("tone-polite").classList.remove("on");
+      qText.textContent = "“Bhai Doomsday aane se pehle ₹1,200 clear kar de — 1-tap UPI QR ready hai! 💀✨”";
+    });
+    document.getElementById("tone-polite").addEventListener("click", e => {
+      e.target.classList.add("on");
+      document.getElementById("tone-funny").classList.remove("on");
+      qText.textContent = "“Hey! Just a quick friendly reminder for ₹1,200 from our Dec 18 outing. Settle easily via UPI below.”";
+    });
+
+    // 4. Interactive Free Receipt Counter States (0/2, 1/2, 2/2)
+    const uPill = document.getElementById("usage-pill");
+    const uTitle = document.getElementById("usage-title");
+    const uFrac = document.getElementById("usage-frac");
+    const seg1 = document.getElementById("seg-1");
+    const seg2 = document.getElementById("seg-2");
+    const btnFreeExport = document.getElementById("btn-free-export");
+    const upsellTitle = document.getElementById("upsell-title");
+
+    document.querySelectorAll(".u-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".u-tab").forEach(b => b.classList.remove("on"));
+        btn.classList.add("on");
+        const c = Number(btn.dataset.count);
+        uPill.textContent = `${c}/2 used`;
+        uFrac.textContent = `${c} / 2`;
+        seg1.className = "usage-seg" + (c >= 1 ? (c === 2 ? " maxed" : " used") : "");
+        seg2.className = "usage-seg" + (c === 2 ? " maxed" : "");
+
+        if (c === 2) {
+          uPill.className = "usage-pill full";
+          uTitle.textContent = "Monthly Free Limit Reached";
+          btnFreeExport.disabled = true;
+          btnFreeExport.style.opacity = "0.45";
+          btnFreeExport.textContent = "🔒 2/2 Free Receipts Used";
+          upsellTitle.textContent = "Limit Hit! Go Unlimited Now";
+        } else {
+          uPill.className = "usage-pill ok";
+          uTitle.textContent = `${2 - c} Free Receipt${2 - c > 1 ? "s" : ""} Left`;
+          btnFreeExport.disabled = false;
+          btnFreeExport.style.opacity = "1";
+          btnFreeExport.textContent = `🧾 Export Free Receipt (${2 - c} left)`;
+          upsellTitle.textContent = "Want Unlimited Pro Receipts?";
+        }
+      });
+    });
+
+    // 5. SVG Asset Downloads
+    document.querySelectorAll(".dl-svg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const svg = document.getElementById(btn.dataset.dl)?.querySelector("svg");
+        if (!svg) return;
+        const blob = new Blob([svg.outerHTML], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = btn.dataset.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(`Downloaded ${btn.dataset.name}`);
+      });
+    });
+
+    // 6. Copy Specs for Member 2
+    const SPECS = `ERBIUM EXCLUSIVE BATCH 2 SPECS (Tasks 7, 9, 10):
+- Spending Guard Thresholds: <80% Green (#10B981), 80-99% Yellow Warning (#F59E0B), >=100% Red Alert (#EF4444)
+- Receipt Quota API Response Expected: { month: "2026-12", used: 1, limit: 2, isPremium: false }
+- Reminder Push Payload: { title, body, amount, groupId, upiLink, tone: "desi" | "polite" }`;
+    document.getElementById("btn-copy-specs").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(SPECS);
+        showToast("Batch 2 API & UI Specs copied for Member 2 ✓");
+      } catch {
+        showToast("Clipboard blocked — copy from source");
+      }
+    });
+  </script>
+</body>
+</html>
