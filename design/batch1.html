@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Erbium Exclusive — UI Design Kit (Batch 1: Tasks 1–4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       ERBIUM EXCLUSIVE — DESIGN TOKENS (LIGHT + DARK MODE)
+       Member 2 can directly copy these CSS variables into style.css
+       ============================================================ */
+    :root {
+      --ex-gold: #F5C451;
+      --ex-gold-deep: #D4941F;
+      --ex-violet: #8B5CF6;
+      --ex-violet-soft: #C084FC;
+      --ex-grad: linear-gradient(135deg, #F5C451 0%, #E5A93B 38%, #8B5CF6 100%);
+      --ex-grad-btn: linear-gradient(135deg, #F5C451 0%, #D99B26 50%, #7C3AED 100%);
+      --ex-emerald: #10B981;
+      --erb-matcha: #5C8D6B;
+
+      /* Dark Mode Phone Surfaces (Default) */
+      --board-bg: #07090B;
+      --board-panel: #10141A;
+      --board-border: rgba(255, 255, 255, 0.09);
+
+      --app-bg: #0B0E11;
+      --app-card: #141920;
+      --app-card-2: #1A212B;
+      --app-border: rgba(255, 255, 255, 0.09);
+      --app-ink: #F8FAFC;
+      --app-muted: #94A3B8;
+      --app-pill: rgba(255, 255, 255, 0.06);
+      --ex-accent-text: #F5C451;
+      --ex-glow: rgba(139, 92, 246, 0.25);
+    }
+
+    [data-mode="light"] {
+      --board-bg: #EEF2EE;
+      --board-panel: #FFFFFF;
+      --board-border: rgba(31, 46, 36, 0.12);
+
+      --app-bg: #F5F8F2;
+      --app-card: #FFFFFF;
+      --app-card-2: #EEF4EB;
+      --app-border: rgba(31, 46, 36, 0.12);
+      --app-ink: #16241B;
+      --app-muted: #5D7163;
+      --app-pill: rgba(92, 141, 107, 0.11);
+      --ex-accent-text: #B47812;
+      --ex-glow: rgba(245, 196, 81, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--board-bg);
+      color: var(--app-ink);
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 20px 24px 70px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* ===== TOP STUDIO TOOLBAR ===== */
+    .studio-bar {
+      max-width: 1460px;
+      margin: 0 auto 24px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: var(--board-panel);
+      border: 1px solid var(--board-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+    }
+    .studio-left { display: flex; align-items: center; gap: 12px; }
+    .studio-left h1 {
+      font-family: "Sora", sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .studio-left p { font-size: 0.76rem; color: var(--app-muted); margin-top: 2px; }
+
+    .studio-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .s-btn {
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--board-border);
+      background: var(--app-card-2);
+      color: var(--app-ink);
+      font-family: "Sora", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+    .s-btn:active { transform: scale(0.96); }
+    .s-btn.gold {
+      border: 0;
+      background: var(--ex-grad-btn);
+      color: #0B0E11;
+    }
+
+    /* ===== SECTION HEADERS ===== */
+    .board-section {
+      max-width: 1460px;
+      margin: 0 auto 34px;
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .sec-head h2 {
+      font-family: "Sora", sans-serif;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .sec-head span {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--app-muted);
+    }
+
+    /* ===== TASK 1 & 3: BRAND TOKENS + EXPORTABLE SVG ASSETS ===== */
+    .assets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .asset-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--board-panel);
+      border: 1px solid var(--board-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .asset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .asset-top b { font-family: "Sora", sans-serif; font-size: 0.84rem; }
+    .asset-top small { font-family: "JetBrains Mono", monospace; font-size: 0.68rem; color: var(--app-muted); }
+    .asset-preview {
+      min-height: 82px;
+      border-radius: 13px;
+      background: var(--app-bg);
+      border: 1px dashed var(--app-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px;
+    }
+    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      flex: 1; min-width: 52px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-align: center;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .dl-svg-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--board-border);
+      background: var(--app-card-2);
+      color: var(--app-ink);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dl-svg-btn:hover { border-color: var(--ex-gold); }
+
+    /* ===== MOBILE 390x844 FRAMES GRID ===== */
+    .frames-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 390px));
+      justify-content: center;
+      gap: 28px;
+    }
+    .frame-col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .frame-label {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--app-muted);
+      padding: 0 6px;
+    }
+    .frame-label b { color: var(--app-ink); font-family: "Sora", sans-serif; font-size: 0.8rem; }
+
+    /* Exact Mobile Frame */
+    .phone {
+      width: 375px;
+      height: 760px;
+      border-radius: 34px;
+      background: var(--app-bg);
+      border: 6px solid #1E242B;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.36);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    [data-mode="light"] .phone { border-color: #2B362E; }
+
+    /* Mobile Status Bar */
+    .status-bar {
+      padding: 12px 20px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--app-muted);
+      flex-shrink: 0;
+    }
+    .phone-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .phone-scroll::-webkit-scrollbar { width: 4px; }
+    .phone-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 99px; }
+
+    /* ===== SHARED EXCLUSIVE COMPONENTS ===== */
+    .ex-pill-lg {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(245,196,81,0.18), rgba(139,92,246,0.24));
+      border: 1px solid rgba(245,196,81,0.55);
+      font-family: "Sora", sans-serif;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ex-accent-text);
+    }
+    .ex-pill-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #F5C451, #8B5CF6);
+      color: #0B0E11;
+      font-family: "Sora", sans-serif;
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .ex-dot-chat {
+      display: inline-grid;
+      place-items: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F5C451, #8B5CF6);
+      color: #0B0E11;
+      font-size: 0.56rem;
+      font-weight: 900;
+      vertical-align: middle;
+    }
+
+    .btn-exclusive {
+      width: 100%;
+      min-height: 46px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--ex-grad-btn);
+      color: #0B0E11;
+      font-family: "Sora", sans-serif;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 10px 26px var(--ex-glow);
+      transition: transform 0.14s ease;
+    }
+    .btn-exclusive:active { transform: scale(0.98); }
+
+    /* ===== SCREEN 1: PRICING / UPGRADE PAGE ===== */
+    .pricing-hero {
+      padding: 18px 16px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.34), transparent 55%),
+        radial-gradient(circle at 12% 85%, rgba(245, 196, 81, 0.24), transparent 55%),
+        var(--app-card);
+      border: 1px solid rgba(245, 196, 81, 0.35);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .pricing-hero h3 {
+      font-family: "Sora", sans-serif;
+      font-size: 1.32rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .pricing-hero h3 span {
+      background: var(--ex-grad);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .pricing-hero p { font-size: 0.76rem; color: var(--app-muted); line-height: 1.4; }
+
+    .plan-stack { display: flex; flex-direction: column; gap: 9px; }
+    .plan-card {
+      position: relative;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--app-card);
+      border: 1.5px solid var(--app-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .plan-card.selected {
+      border-color: var(--ex-gold);
+      background: linear-gradient(135deg, rgba(245,196,81,0.12), rgba(139,92,246,0.12)), var(--app-card);
+      box-shadow: 0 8px 22px var(--ex-glow);
+    }
+    .plan-tag {
+      position: absolute;
+      top: -9px; left: 14px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ex-grad);
+      color: #0B0E11;
+      font-family: "Sora", sans-serif;
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .plan-l b { display: block; font-family: "Sora", sans-serif; font-size: 0.88rem; }
+    .plan-l small { display: block; font-size: 0.7rem; color: var(--app-muted); margin-top: 2px; }
+    .plan-r { text-align: right; }
+    .plan-r strong {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--app-ink);
+    }
+    .plan-r s {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--app-muted);
+      margin-right: 4px;
+    }
+    .plan-r small { display: block; font-size: 0.65rem; color: var(--ex-accent-text); font-weight: 700; }
+
+    .perk-list {
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--app-card);
+      border: 1px solid var(--app-border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .perk-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .perk-ico {
+      width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+      background: var(--app-pill);
+      display: grid; place-items: center; font-size: 0.86rem;
+    }
+    .perk-item small { display: block; font-size: 0.66rem; color: var(--app-muted); font-weight: 500; }
+
+    .phone-footer {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--app-border);
+      background: var(--app-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pay-trust {
+      text-align: center;
+      font-size: 0.66rem;
+      color: var(--app-muted);
+      font-weight: 600;
+    }
+
+    /* ===== SCREEN 2: LOCKED FEATURE + PAYWALL POPUP ===== */
+    .locked-bg-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0.55;
+      filter: blur(1.2px);
+      pointer-events: none;
+    }
+    .mock-row-card {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--app-card);
+      border: 1px solid var(--app-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mock-row-card b { font-size: 0.8rem; display: block; }
+    .mock-row-card small { font-size: 0.68rem; color: var(--app-muted); }
+    .lock-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(245, 196, 81, 0.16);
+      border: 1px solid rgba(245, 196, 81, 0.45);
+      color: var(--ex-accent-text);
+      font-size: 0.65rem;
+      font-weight: 800;
+    }
+
+    .paywall-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.64);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      padding: 14px;
+      z-index: 10;
+    }
+    .paywall-sheet {
+      width: 100%;
+      padding: 20px 18px 18px;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.25), transparent 58%),
+        var(--app-card);
+      border: 1.5px solid rgba(245, 196, 81, 0.48);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+    }
+    .sheet-handle {
+      width: 38px; height: 4px; border-radius: 99px;
+      background: var(--app-border); margin-bottom: 2px;
+    }
+    .lock-orb {
+      width: 58px; height: 58px; border-radius: 18px;
+      background: linear-gradient(135deg, rgba(245,196,81,0.22), rgba(139,92,246,0.28));
+      border: 1.5px solid rgba(245,196,81,0.6);
+      display: grid; place-items: center;
+      font-size: 1.5rem;
+      box-shadow: 0 10px 26px var(--ex-glow);
+    }
+    .paywall-sheet h4 {
+      font-family: "Sora", sans-serif;
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .paywall-sheet p { font-size: 0.76rem; color: var(--app-muted); line-height: 1.42; }
+    .pw-mini-list {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--app-bg);
+      border: 1px solid var(--app-border);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .pw-skip {
+      background: none; border: 0; color: var(--app-muted);
+      font-size: 0.74rem; font-weight: 700; cursor: pointer; padding: 4px;
+    }
+
+    /* ===== SCREEN 3: PRO BADGES (PROFILE + MEMBERS + CHAT) ===== */
+    .prof-card {
+      padding: 16px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(245, 196, 81, 0.22), transparent 55%),
+        radial-gradient(circle at 10% 90%, rgba(139, 92, 246, 0.22), transparent 55%),
+        var(--app-card);
+      border: 1.5px solid rgba(245, 196, 81, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .prof-av {
+      width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
+      padding: 2.5px;
+      background: var(--ex-grad);
+    }
+    .prof-av span {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: #14213D;
+      display: grid; place-items: center; font-size: 1.4rem;
+    }
+    .prof-meta b { display: block; font-family: "Sora", sans-serif; font-size: 0.96rem; margin-bottom: 4px; }
+    .prof-meta small { display: block; font-size: 0.68rem; color: var(--app-muted); margin-top: 5px; }
+
+    .mini-box {
+      padding: 13px;
+      border-radius: 18px;
+      background: var(--app-card);
+      border: 1px solid var(--app-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mini-box-title {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+    .mem-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 12px; background: var(--app-bg);
+    }
+    .mem-l { display: flex; align-items: center; gap: 9px; }
+    .mem-av {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 0.9rem; background: var(--app-card-2);
+    }
+    .mem-name { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; }
+    .mem-role { font-size: 0.66rem; color: var(--app-muted); }
+
+    .chat-bubble {
+      max-width: 88%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: var(--app-bg);
+      border: 1px solid var(--app-border);
+      font-size: 0.76rem;
+      line-height: 1.35;
+    }
+    .chat-bubble.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(245,196,81,0.14), rgba(139,92,246,0.18));
+      border-color: rgba(245,196,81,0.38);
+    }
+    .chat-sender {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 0.68rem; font-weight: 800; margin-bottom: 3px;
+      color: var(--ex-accent-text);
+    }
+
+    /* ===== SCREEN 4: HYPED THEMES + THEME PICKER ===== */
+    .theme-preview-banner {
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--app-card);
+      border: 1.5px solid var(--app-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+    }
+    .theme-preview-banner b { font-family: "Sora", sans-serif; font-size: 0.86rem; display: block; }
+    .theme-preview-banner small { font-size: 0.68rem; opacity: 0.8; }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .t-card {
+      position: relative;
+      border-radius: 16px;
+      padding: 10px;
+      border: 1.5px solid var(--app-border);
+      background: var(--app-card);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+    .t-card:active { transform: scale(0.97); }
+    .t-card.active { border-color: var(--ex-gold); box-shadow: 0 0 0 1px var(--ex-gold); }
+
+    /* Mini Live Phone Preview inside each Theme Card */
+    .t-mini {
+      height: 92px;
+      border-radius: 11px;
+      padding: 9px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .t-mini-top { display: flex; justify-content: space-between; align-items: center; }
+    .t-mini-bar { width: 46%; height: 6px; border-radius: 99px; opacity: 0.85; }
+    .t-mini-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .t-mini-ticket {
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .t-badge-tag {
+      position: absolute;
+      top: 7px; right: 7px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.54rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    /* Lock overlay when viewing as Free User */
+    .t-lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.52);
+      backdrop-filter: blur(1.5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 3px;
+      color: #F5C451;
+      font-family: "Sora", sans-serif;
+      font-size: 0.64rem;
+      font-weight: 800;
+    }
+    body.view-free .t-card.is-exclusive .t-lock-overlay { display: flex; }
+
+    .t-meta { display: flex; justify-content: space-between; align-items: center; }
+    .t-meta b { font-size: 0.75rem; }
+    .t-meta span { font-size: 0.64rem; color: var(--app-muted); font-weight: 700; }
+
+    .unlock-bar {
+      margin-top: auto;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(245,196,81,0.16), rgba(139,92,246,0.2));
+      border: 1px solid rgba(245,196,81,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .unlock-bar button {
+      padding: 7px 11px; border-radius: 9px; border: 0;
+      background: var(--ex-grad-btn); color: #0B0E11;
+      font-family: "Sora", sans-serif; font-size: 0.68rem; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+    }
+
+    .toast-msg {
+      position: fixed; bottom: 20px; right: 20px;
+      padding: 11px 16px; border-radius: 12px;
+      background: #16241B; color: #F5C451;
+      border: 1px solid rgba(245,196,81,0.5);
+      font-family: "Sora", sans-serif; font-size: 0.78rem; font-weight: 700;
+      opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: all 0.25s ease; z-index: 100;
+    }
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="view-free">
+
+  <!-- ===== STUDIO CONTROLS ===== -->
+  <header class="studio-bar">
+    <div class="studio-left">
+      <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="topLogoG" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1E242B"/>
+            <stop offset="100%" stop-color="#0B0E11"/>
+          </linearGradient>
+          <linearGradient id="topAccent" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F5C451"/>
+            <stop offset="100%" stop-color="#8B5CF6"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#topLogoG)" stroke="url(#topAccent)" stroke-width="2.5"/>
+        <text x="27" y="42" text-anchor="middle" fill="#FFFFFF" font-family="Sora, sans-serif" font-size="24" font-weight="800">Er</text>
+        <path d="M47 11L49.2 16.8L55 19L49.2 21.2L47 27L44.8 21.2L39 19L44.8 16.8L47 11Z" fill="url(#topAccent)"/>
+      </svg>
+      <div>
+        <h1>Erbium Exclusive — UI Design Kit (Batch 1)</h1>
+        <p>Tasks 1–4 · Mobile-First (375×760) · Gold &amp; Violet Accent · Ready for Member 2 &amp; Figma Import</p>
+      </div>
+    </div>
+
+    <div class="studio-actions">
+      <button class="s-btn" id="btn-mode">☀️ Switch to Light Mode</button>
+      <button class="s-btn" id="btn-user-state">🔓 Preview as Exclusive User</button>
+      <button class="s-btn gold" id="btn-copy-css">📋 Copy CSS Tokens for Coder</button>
+    </div>
+  </header>
+
+  <!-- ===== SECTION 1: TASK 1 & 3 EXPORTABLE BRAND ASSETS ===== -->
+  <section class="board-section">
+    <div class="sec-head">
+      <h2>01. Brand Tokens, Mini Logo &amp; Exportable SVG Assets (Tasks 1 &amp; 3)</h2>
+      <span>Click Download SVG to send directly to Member 2</span>
+    </div>
+
+    <div class="assets-grid">
+      <!-- Palette Card -->
+      <div class="asset-card">
+        <div class="asset-top"><b>Exclusive Palette</b><small>Gold + Violet</small></div>
+        <div class="swatch-row">
+          <div class="swatch" style="background:#F5C451;color:#111;">#F5C451</div>
+          <div class="swatch" style="background:#8B5CF6;">#8B5CF6</div>
+          <div class="swatch" style="background:#10B981;">#10B981</div>
+          <div class="swatch" style="background:#0B0E11;">#0B0E11</div>
+        </div>
+        <small style="font-size:0.7rem;color:var(--app-muted);">Works seamlessly over Erbium Matcha (#5C8D6B) in both Light &amp; Dark modes.</small>
+      </div>
+
+      <!-- Mini Logo SVG -->
+      <div class="asset-card">
+        <div class="asset-top"><b>Exclusive Mini Logo</b><small>SVG · 64×64</small></div>
+        <div class="asset-preview" id="svg-logo-wrap">
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="erBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1A222B"/><stop offset="100%" stop-color="#090C10"/>
+              </linearGradient>
+              <linearGradient id="erGoldV" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F5C451"/><stop offset="55%" stop-color="#EAB308"/><stop offset="100%" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#erBg)" stroke="url(#erGoldV)" stroke-width="2.5"/>
+            <text x="11" y="18" fill="#F5C451" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">68</text>
+            <text x="29" y="44" text-anchor="middle" fill="#FFFFFF" font-family="Sora, sans-serif" font-size="25" font-weight="800">Er</text>
+            <path d="M48 10L50.4 16.6L57 19L50.4 21.4L48 28L45.6 21.4L39 19L45.6 16.6L48 10Z" fill="url(#erGoldV)"/>
+          </svg>
+        </div>
+        <button class="dl-svg-btn" data-dl="svg-logo-wrap" data-name="erbium-exclusive-logo.svg">⬇ Download Logo SVG</button>
+      </div>
+
+      <!-- Small Badge SVG -->
+      <div class="asset-card">
+        <div class="asset-top"><b>Small Pro Badge</b><small>Chat &amp; Members</small></div>
+        <div class="asset-preview" id="svg-badge-sm-wrap">
+          <svg width="68" height="24" viewBox="0 0 68 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="smG" x1="0" y1="0" x2="68" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F5C451"/><stop offset="100%" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+            <rect width="68" height="24" rx="12" fill="url(#smG)"/>
+            <path d="M14 6L15.4 10.1L19.5 11.5L15.4 12.9L14 17L12.6 12.9L8.5 11.5L12.6 10.1L14 6Z" fill="#0B0E11"/>
+            <text x="23" y="15.5" fill="#0B0E11" font-family="Sora, sans-serif" font-size="10.5" font-weight="800">PRO</text>
+          </svg>
+        </div>
+        <button class="dl-svg-btn" data-dl="svg-badge-sm-wrap" data-name="erbium-pro-badge-small.svg">⬇ Download Small Badge SVG</button>
+      </div>
+
+      <!-- Large Badge SVG -->
+      <div class="asset-card">
+        <div class="asset-top"><b>Large Profile Badge</b><small>Profile Header</small></div>
+        <div class="asset-preview" id="svg-badge-lg-wrap">
+          <svg width="154" height="34" viewBox="0 0 154 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lgBorder" x1="0" y1="0" x2="154" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F5C451"/><stop offset="100%" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="152" height="32" rx="16" fill="#171422" stroke="url(#lgBorder)" stroke-width="1.8"/>
+            <path d="M20 9L21.9 14.6L27.5 16.5L21.9 18.4L20 24L18.1 18.4L12.5 16.5L18.1 14.6L20 9Z" fill="url(#lgBorder)"/>
+            <text x="34" y="21" fill="#F5C451" font-family="Sora, sans-serif" font-size="11" font-weight="800" letter-spacing="0.8">EXCLUSIVE</text>
+          </svg>
+        </div>
+        <button class="dl-svg-btn" data-dl="svg-badge-lg-wrap" data-name="erbium-pro-badge-large.svg">⬇ Download Profile Badge SVG</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: 4 MOBILE SCREENS (TASKS 2, 3, 4) ===== -->
+  <section class="board-section">
+    <div class="sec-head">
+      <h2>02. Mobile-First Screens (Batch 1 · Interactive)</h2>
+      <span>Tap plans &amp; theme cards inside phones to test states</span>
+    </div>
+
+    <div class="frames-grid">
+
+      <!-- ========== FRAME 1: UPGRADE / PRICING PAGE (TASK 2) ========== -->
+      <div class="frame-col">
+        <div class="frame-label"><b>Screen 01 · Pricing Page</b><span>TASK 2</span></div>
+        <div class="phone">
+          <div class="status-bar"><span>9:41</span><span>5G · 94%</span></div>
+          <div class="phone-scroll">
+            <div class="pricing-hero">
+              <span class="ex-pill-lg">✦ Erbium Exclusive</span>
+              <h3>Split smarter.<br><span>Flex harder.</span></h3>
+              <p>AI Bill Scanner, 7-Day Squad Boost, Spending Guard, Wrapped &amp; Exclusive Themes.</p>
+            </div>
+
+            <div class="plan-stack" id="plan-stack">
+              <div class="plan-card selected" data-price="₹9" data-label="Early Bird · ₹9/mo">
+                <span class="plan-tag">🔥 Early Bird Offer</span>
+                <div class="plan-l">
+                  <b>1 Month Launch Pass</b>
+                  <small>Limited for early supporters</small>
+                </div>
+                <div class="plan-r">
+                  <s>₹29</s><strong>₹9</strong>
+                  <small>Save 69%</small>
+                </div>
+              </div>
+
+              <div class="plan-card" data-price="₹29" data-label="Monthly · ₹29/mo">
+                <div class="plan-l">
+                  <b>Monthly Exclusive</b>
+                  <small>Flexible · Cancel anytime</small>
+                </div>
+                <div class="plan-r">
+                  <strong>₹29</strong>
+                  <small>per month</small>
+                </div>
+              </div>
+
+              <div class="plan-card" data-price="₹199" data-label="Yearly · ₹199/yr">
+                <span class="plan-tag" style="background:linear-gradient(135deg,#10B981,#8B5CF6);color:#fff;">Best Value</span>
+                <div class="plan-l">
+                  <b>Yearly Exclusive</b>
+                  <small>Just ₹16.5/month billed yearly</small>
+                </div>
+                <div class="plan-r">
+                  <s>₹348</s><strong>₹199</strong>
+                  <small>Save 43%</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="perk-list">
+              <div class="perk-item"><span class="perk-ico">📸</span><div>AI Bill Scanner<small>Snap bill photo → auto-fill items &amp; GST</small></div></div>
+              <div class="perk-item"><span class="perk-ico">🚀</span><div>Squad Boost (7 Days)<small>1 Exclusive unlocks scanner &amp; trip budget for all</small></div></div>
+              <div class="perk-item"><span class="perk-ico">🎨</span><div>Hyped Exclusive Themes<small>Doomsday Emerald, Obsidian Gold &amp; more</small></div></div>
+              <div class="perk-item"><span class="perk-ico">🧾</span><div>Unlimited Pro Receipts<small>Remove free 2/month export limit</small></div></div>
+              <div class="perk-item"><span class="perk-ico">🛡️</span><div>Spending Guard &amp; Wrapped<small>Category limit alerts + Spotify-style cards</small></div></div>
+            </div>
+          </div>
+
+          <div class="phone-footer">
+            <button class="btn-exclusive" id="cta-upgrade">✦ Unlock Exclusive · ₹9</button>
+            <div class="pay-trust">Instant UPI · GPay · PhonePe · Secured by Razorpay</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== FRAME 2: PAYWALL POPUP ON LOCKED FEATURE (TASK 2) ========== -->
+      <div class="frame-col">
+        <div class="frame-label"><b>Screen 02 · Paywall Popup</b><span>TASK 2</span></div>
+        <div class="phone">
+          <div class="status-bar"><span>9:41</span><span>5G · 94%</span></div>
+          <div class="phone-scroll">
+            <div class="locked-bg-area">
+              <div style="font-family:Sora,sans-serif;font-weight:800;font-size:1rem;">Add Expense · Goa Trip</div>
+              <div class="mock-row-card">
+                <div><b>📸 AI Bill Scanner</b><small>Auto-extract items from receipt photo</small></div>
+                <span class="lock-chip">🔒 PRO</span>
+              </div>
+              <div class="mock-row-card">
+                <div><b>🚀 Boost Squad (7 Days)</b><small>Unlock Trip Budget Meter for 6 friends</small></div>
+                <span class="lock-chip">🔒 PRO</span>
+              </div>
+              <div class="mock-row-card">
+                <div><b>🧾 Export Pro PDF Receipt</b><small>2/2 free monthly receipts used</small></div>
+                <span class="lock-chip">🔒 PRO</span>
+              </div>
+              <div class="mock-row-card">
+                <div><b>🛡️ Category Limit Alert</b><small>Warn at 80% &amp; 100% spend</small></div>
+                <span class="lock-chip">🔒 PRO</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paywall Bottom Sheet Modal -->
+          <div class="paywall-backdrop">
+            <div class="paywall-sheet">
+              <div class="sheet-handle"></div>
+              <div class="lock-orb">🔒</div>
+              <span class="ex-pill-lg">✦ Exclusive Feature</span>
+              <h4>Unlock AI Bill Scanner<br>&amp; Squad Boost</h4>
+              <p>Stop typing 15 restaurant items manually. Scan any bill in 2 seconds and split accurately with your squad.</p>
+
+              <div class="pw-mini-list">
+                <div>✓ Unlimited AI Bill Scans &amp; Pro Receipts</div>
+                <div>✓ Doomsday + 3 Exclusive Animated Themes</div>
+                <div>✓ Exclusive Gold-Violet Badge in Chat &amp; Profile</div>
+              </div>
+
+              <button class="btn-exclusive" onclick="showToast('Opens Pricing / Razorpay Checkout!')">
+                🔓 Unlock with Erbium Exclusive · ₹9
+              </button>
+              <button class="pw-skip" onclick="showToast('Modal dismissed')">Maybe later</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== FRAME 3: PRO BADGES IN PROFILE, MEMBERS & CHAT (TASK 3) ========== -->
+      <div class="frame-col">
+        <div class="frame-label"><b>Screen 03 · Pro Badges (2 Sizes)</b><span>TASK 3</span></div>
+        <div class="phone">
+          <div class="status-bar"><span>9:41</span><span>5G · 94%</span></div>
+          <div class="phone-scroll">
+            <!-- Large Badge: Profile -->
+            <div class="prof-card">
+              <div class="prof-av"><span>😎</span></div>
+              <div class="prof-meta">
+                <b>Priyanshu Pandey</b>
+                <span class="ex-pill-lg">✦ Exclusive Member</span>
+                <small>Valid till Jan 18, 2027 · Squad Boost Ready</small>
+              </div>
+            </div>
+
+            <!-- Small Badge: Group Members List -->
+            <div class="mini-box">
+              <div class="mini-box-title">Group Members · Small Badge</div>
+              <div class="mem-row">
+                <div class="mem-l">
+                  <span class="mem-av">😎</span>
+                  <div>
+                    <div class="mem-name">Priyanshu <span class="ex-pill-sm">✦ PRO</span></div>
+                    <div class="mem-role">Group Admin · Boosted Squad 🚀</div>
+                  </div>
+                </div>
+                <span style="font-family:JetBrains Mono,monospace;font-size:0.76rem;font-weight:800;color:#10B981;">+₹3,600</span>
+              </div>
+
+              <div class="mem-row">
+                <div class="mem-l">
+                  <span class="mem-av">🦊</span>
+                  <div>
+                    <div class="mem-name">Rohan Sharma</div>
+                    <div class="mem-role">Free Member</div>
+                  </div>
+                </div>
+                <span style="font-family:JetBrains Mono,monospace;font-size:0.76rem;font-weight:800;color:#EF4444;">-₹1,200</span>
+              </div>
+
+              <div class="mem-row">
+                <div class="mem-l">
+                  <span class="mem-av">🚀</span>
+                  <div>
+                    <div class="mem-name">Aditya <span class="ex-pill-sm">✦ PRO</span></div>
+                    <div class="mem-role">Exclusive Member</div>
+                  </div>
+                </div>
+                <span style="font-family:JetBrains Mono,monospace;font-size:0.76rem;font-weight:800;color:var(--app-muted);">Settled ✓</span>
+              </div>
+            </div>
+
+            <!-- Subtle Micro Badge: Group Chat -->
+            <div class="mini-box">
+              <div class="mini-box-title">Group Chat · Clean Micro Badge</div>
+              <div class="chat-bubble">
+                <div class="chat-sender" style="color:var(--app-muted);">Rohan</div>
+                Bhai dinner ka bill kitna bana total?
+              </div>
+              <div class="chat-bubble me">
+                <div class="chat-sender">Priyanshu <span class="ex-dot-chat">✦</span></div>
+                AI scanner se split kar diya, ₹1,200 each aa gaya! UPI QR bhej diya hai 🧾
+              </div>
+              <div class="chat-bubble">
+                <div class="chat-sender" style="color:#C084FC;">Aditya <span class="ex-dot-chat">✦</span></div>
+                Paid via 1-tap UPI! 🔥
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== FRAME 4: HYPED THEMES & THEME PICKER (TASK 4) ========== -->
+      <div class="frame-col">
+        <div class="frame-label"><b>Screen 04 · Theme Picker (4 Exclusive)</b><span>TASK 4</span></div>
+        <div class="phone">
+          <div class="status-bar"><span>9:41</span><span>5G · 94%</span></div>
+          <div class="phone-scroll">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-family:Sora,sans-serif;font-weight:800;font-size:1.05rem;">App Themes</div>
+                <div style="font-size:0.7rem;color:var(--app-muted);">Saved to your Erbium profile</div>
+              </div>
+              <span class="ex-pill-lg" id="theme-status-pill">🔒 Free Plan</span>
+            </div>
+
+            <!-- Live Selected Preview Strip -->
+            <div class="theme-preview-banner" id="live-theme-banner">
+              <div>
+                <b id="prev-name">Matcha Milk (Free)</b>
+                <small id="prev-desc">Clean default Erbium look</small>
+              </div>
+              <span style="font-family:JetBrains Mono,monospace;font-size:0.74rem;font-weight:800;" id="prev-state">ACTIVE ✓</span>
+            </div>
+
+            <!-- Free Theme -->
+            <div class="mini-box-title" style="margin-top:2px;">Free Default</div>
+            <div class="t-card active" data-tname="Matcha Milk (Free)" data-tdesc="Soft paper &amp; matcha green" data-bg="#F5F8F2" data-fg="#16241B" data-accent="#5C8D6B">
+              <div class="t-mini" style="height:56px;background:linear-gradient(135deg,#F5F8F2,#E2EFE6);border-color:rgba(92,141,107,0.35);">
+                <div class="t-mini-ticket" style="background:#fff;color:#16241B;margin:auto 0;">
+                  <span>Matcha Milk</span><span style="color:#16986D;">+₹3,600</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Hyped Exclusive Themes -->
+            <div class="mini-box-title" style="margin-top:2px;color:var(--ex-accent-text);">✦ Erbium Exclusive Themes</div>
+            <div class="theme-grid">
+              <!-- 1. Doomsday Emerald -->
+              <div class="t-card is-exclusive" data-tname="Doomsday Emerald" data-tdesc="Obsidian dark + glowing neon emerald" data-bg="#03110B" data-fg="#ECFDF5" data-accent="#10B981">
+                <div class="t-mini" style="background:radial-gradient(circle at 80% 10%, rgba(16,185,129,0.5), #03110B 75%);">
+                  <span class="t-badge-tag" style="background:#10B981;color:#022C22;">HYPED</span>
+                  <div class="t-mini-top"><span class="t-mini-bar" style="background:#4ADE80;"></span><span class="t-mini-dot" style="background:#10B981;"></span></div>
+                  <div class="t-mini-ticket" style="background:rgba(16,185,129,0.18);border:1px solid rgba(74,222,128,0.4);color:#86EFAC;"><span>Doom</span><span>₹4,800</span></div>
+                  <div class="t-lock-overlay"><span>🔒</span><span>EXCLUSIVE</span></div>
+                </div>
+                <div class="t-meta"><b>Doomsday</b><span>Dark</span></div>
+              </div>
+
+              <!-- 2. Obsidian Gold -->
+              <div class="t-card is-exclusive" data-tname="Obsidian Gold" data-tdesc="Carbon black + champagne gold luxury" data-bg="#0D0E12" data-fg="#FEFCE8" data-accent="#F5C451">
+                <div class="t-mini" style="background:radial-gradient(circle at 20% 0%, rgba(245,196,81,0.35), #0D0E12 72%);">
+                  <span class="t-badge-tag" style="background:#F5C451;color:#0D0E12;">LUXE</span>
+                  <div class="t-mini-top"><span class="t-mini-bar" style="background:#F5C451;"></span><span class="t-mini-dot" style="background:#D99B26;"></span></div>
+                  <div class="t-mini-ticket" style="background:rgba(245,196,81,0.14);border:1px solid rgba(245,196,81,0.45);color:#F5C451;"><span>Gold</span><span>₹4,800</span></div>
+                  <div class="t-lock-overlay"><span>🔒</span><span>EXCLUSIVE</span></div>
+                </div>
+                <div class="t-meta"><b>Obsidian Gold</b><span>Dark</span></div>
+              </div>
+
+              <!-- 3. Cosmic Violet -->
+              <div class="t-card is-exclusive" data-tname="Cosmic Violet" data-tdesc="Deep indigo + electric neon violet" data-bg="#0E0B1A" data-fg="#F5F3FF" data-accent="#8B5CF6">
+                <div class="t-mini" style="background:radial-gradient(circle at 85% 90%, rgba(192,132,252,0.45), #0E0B1A 72%);">
+                  <span class="t-badge-tag" style="background:#8B5CF6;color:#fff;">NITRO</span>
+                  <div class="t-mini-top"><span class="t-mini-bar" style="background:#C084FC;"></span><span class="t-mini-dot" style="background:#8B5CF6;"></span></div>
+                  <div class="t-mini-ticket" style="background:rgba(139,92,246,0.2);border:1px solid rgba(192,132,252,0.45);color:#DDD6FE;"><span>Violet</span><span>₹4,800</span></div>
+                  <div class="t-lock-overlay"><span>🔒</span><span>EXCLUSIVE</span></div>
+                </div>
+                <div class="t-meta"><b>Cosmic Violet</b><span>Dark</span></div>
+              </div>
+
+              <!-- 4. Velvet Rose / Champagne Light -->
+              <div class="t-card is-exclusive" data-tname="Champagne Silk" data-tdesc="Warm ivory + gilded gold &amp; lilac" data-bg="#FBF7EE" data-fg="#231D15" data-accent="#C98A1A">
+                <div class="t-mini" style="background:linear-gradient(145deg,#FBF7EE,#F1E4FA);border-color:rgba(201,138,26,0.35);">
+                  <span class="t-badge-tag" style="background:#231D15;color:#F5C451;">LIGHT</span>
+                  <div class="t-mini-top"><span class="t-mini-bar" style="background:#C98A1A;"></span><span class="t-mini-dot" style="background:#8B5CF6;"></span></div>
+                  <div class="t-mini-ticket" style="background:#FFFFFF;border:1px solid rgba(201,138,26,0.35);color:#231D15;"><span>Silk</span><span style="color:#B47812;">₹4,800</span></div>
+                  <div class="t-lock-overlay"><span>🔒</span><span>EXCLUSIVE</span></div>
+                </div>
+                <div class="t-meta"><b>Champagne Silk</b><span>Light</span></div>
+              </div>
+            </div>
+
+            <div class="unlock-bar" id="theme-unlock-bar">
+              <span>🔒 Unlock all 4 exclusive themes</span>
+              <button onclick="showToast('Opens Upgrade Popup (₹9 Early Bird)')">Unlock · ₹9</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="toast-msg" id="toast"></div>
+
+  <script>
+    const toast = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    // 1. Dark / Light Mode Toggle
+    const btnMode = document.getElementById("btn-mode");
+    btnMode.addEventListener("click", () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute("data-mode") === "dark";
+      root.setAttribute("data-mode", isDark ? "light" : "dark");
+      btnMode.textContent = isDark ? "🌙 Switch to Dark Mode" : "☀️ Switch to Light Mode";
+    });
+
+    // 2. Free User vs Exclusive User Toggle (for Theme Locks)
+    const btnUserState = document.getElementById("btn-user-state");
+    const themeStatusPill = document.getElementById("theme-status-pill");
+    const themeUnlockBar = document.getElementById("theme-unlock-bar");
+    btnUserState.addEventListener("click", () => {
+      const isFree = document.body.classList.toggle("view-free");
+      btnUserState.textContent = isFree ? "🔓 Preview as Exclusive User" : "🔒 Preview as Free User";
+      themeStatusPill.textContent = isFree ? "🔒 Free Plan" : "✦ Exclusive Active";
+      themeUnlockBar.style.display = isFree ? "flex" : "none";
+      showToast(isFree ? "Showing Free User Lock States" : "Showing Unlocked Exclusive View");
+    });
+
+    // 3. Interactive Pricing Plan Selector
+    const ctaUpgrade = document.getElementById("cta-upgrade");
+    document.querySelectorAll(".plan-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".plan-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        ctaUpgrade.textContent = `✦ Unlock Exclusive · ${card.dataset.price}`;
+      });
+    });
+    ctaUpgrade.addEventListener("click", () => showToast(`Checkout triggered: ${ctaUpgrade.textContent}`));
+
+    // 4. Interactive Theme Picker Preview
+    const banner = document.getElementById("live-theme-banner");
+    const prevName = document.getElementById("prev-name");
+    const prevDesc = document.getElementById("prev-desc");
+    const prevState = document.getElementById("prev-state");
+
+    document.querySelectorAll(".t-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const isFree = document.body.classList.contains("view-free");
+        const isEx = card.classList.contains("is-exclusive");
+        banner.style.background = card.dataset.bg;
+        banner.style.color = card.dataset.fg;
+        banner.style.borderColor = card.dataset.accent;
+        prevName.textContent = card.dataset.tname;
+        prevDesc.textContent = card.dataset.tdesc;
+
+        if (isFree && isEx) {
+          prevState.textContent = "🔒 LOCKED";
+          showToast(`"${card.dataset.tname}" requires Erbium Exclusive!`);
+          return;
+        }
+        document.querySelectorAll(".t-card").forEach(c => c.classList.remove("active"));
+        card.classList.add("active");
+        prevState.textContent = "ACTIVE ✓";
+        showToast(`Theme applied: ${card.dataset.tname}`);
+      });
+    });
+
+    // 5. Download Exportable SVG Assets
+    document.querySelectorAll(".dl-svg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const wrap = document.getElementById(btn.dataset.dl);
+        const svg = wrap.querySelector("svg");
+        if (!svg) return;
+        const blob = new Blob([svg.outerHTML], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = btn.dataset.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(`Downloaded ${btn.dataset.name}`);
+      });
+    });
+
+    // 6. Copy Exact Theme CSS Variables for Member 2
+    const CODER_CSS_TOKENS = `/* ===== ERBIUM EXCLUSIVE THEME TOKENS ===== */
+:root {
+  --ex-gold: #F5C451;
+  --ex-violet: #8B5CF6;
+  --ex-grad: linear-gradient(135deg, #F5C451 0%, #E5A93B 38%, #8B5CF6 100%);
+}
+[data-theme="doomsday"] {
+  --bg: #03110B; --card: #081F15; --ink: #ECFDF5; --muted: #86EFAC; --accent: #10B981;
+}
+[data-theme="obsidian-gold"] {
+  --bg: #0D0E12; --card: #161820; --ink: #FEFCE8; --muted: #D4B97A; --accent: #F5C451;
+}
+[data-theme="cosmic-violet"] {
+  --bg: #0E0B1A; --card: #17122B; --ink: #F5F3FF; --muted: #C4B5FD; --accent: #8B5CF6;
+}
+[data-theme="champagne-silk"] {
+  --bg: #FBF7EE; --card: #FFFFFF; --ink: #231D15; --muted: #7C6A54; --accent: #C98A1A;
+}`;
+    document.getElementById("btn-copy-css").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(CODER_CSS_TOKENS);
+        showToast("CSS Theme Variables copied for Member 2 ✓");
+      } catch {
+        showToast("Clipboard blocked — copy from source code");
+      }
+    });
+  </script>
+</body>
+</html>
