@@ -1,0 +1,225 @@
+// premium-ui.js
+(() => {
+  // 👇 YAHAN APNA WORKER URL DAALO (bina last '/' ke)
+  const API_BASE = 'https://erbiumapi.erbium-97.workers.dev/';
+
+  const state = { me: null, loadedUid: null };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  // Firebase se logged-in user aur fresh token nikaalta hai
+  function getCurrentFirebaseUser() {
+    return window.erbiumAuth?.currentUser || window.firebase?.auth?.().currentUser || null;
+  }
+
+  async function getAuthToken() {
+    const user = getCurrentFirebaseUser();
+    return user ? await user.getIdToken() : '';
+  }
+
+  async function api(path, opts = {}) {
+    const token = await getAuthToken();
+    if (!token) throw Object.assign(new Error('Pehle login karo'), { status: 401 });
+
+    const res = await fetch(`${API_BASE}/api/premium${path}`, {
+      method: opts.method || 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 402 && data.upgrade) {
+      openUpgradeModal(data.error);
+      throw Object.assign(new Error(data.error || 'Upgrade required'), { status: 402, data });
+    }
+    if (!res.ok) throw Object.assign(new Error(data.error || 'Request failed'), { status: res.status, data });
+    return data;
+  }
+
+  function toast(msg, type = '') {
+    const el = document.createElement('div');
+    el.className = `ex-toast ${type ? 'ex-' + type : ''}`;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  function showModal(html) {
+    closeModal();
+    const ov = document.createElement('div');
+    ov.className = 'ex-overlay';
+    ov.innerHTML = `<div class="ex-modal"><button class="ex-close" aria-label="Close">&times;</button>${html}</div>`;
+    ov.addEventListener('click', (e) => {
+      if (e.target === ov || e.target.classList.contains('ex-close')) closeModal();
+    });
+    document.body.appendChild(ov);
+    return ov.querySelector('.ex-modal');
+  }
+  function closeModal() { document.querySelector('.ex-overlay')?.remove(); }
+
+  /* 1. Sync user status, theme aur notifications */
+  async function init() {
+    const user = getCurrentFirebaseUser();
+    if (!user || state.loadedUid === user.uid) return;
+    try {
+      state.me = await api('/me');
+      state.loadedUid = user.uid;
+      document.documentElement.setAttribute('data-theme', state.me.theme || 'default');
+      const notifs = await api('/notifications');
+      if (notifs.unread > 0) toast(`${notifs.unread} naye notification hain`);
+    } catch (e) {
+      console.warn('ErbiumPremium init:', e.message);
+    }
+  }
+
+  /* 2. Upgrade + Manual UPI QR + UTR Flow */
+  function openUpgradeModal(reason = '') {
+    const plans = state.me?.plans || { monthly: { price: 49, days: 30 }, yearly: { price: 399, days: 365 } };
+    const modal = showModal(`
+      <h2>Erbium Exclusive <span class="ex-badge">PRO</span></h2>
+      ${reason ? `<p class="ex-warn">${esc(reason)}</p>` : ''}
+      <ul class="ex-perks">
+        <li>Unlimited receipts aur Pro badge</li>
+        <li>Exclusive themes (Doomsday, Neon, Midnight, Sakura)</li>
+        <li>AI Bill Scanner &amp; Squad Boost</li>
+        <li>Spending Guard, Reminders &amp; Wrapped</li>
+      </ul>
+      <div class="ex-plans">
+        <button class="ex-plan" data-plan="monthly">Monthly<span>₹${plans.monthly.price}</span><small>30 din</small></button>
+        <button class="ex-plan" data-plan="yearly">Yearly<span>₹${plans.yearly.price}</span><small>365 din</small></button>
+      </div>
+    `);
+    modal.querySelectorAll('.ex-plan').forEach((btn) => {
+      btn.onclick = () => startUpiPayment(btn.dataset.plan);
+    });
+  }
+
+  async function startUpiPayment(plan) {
+    try {
+      const pay = await api('/pay/create', { method: 'POST', body: { plan } });
+      const modal = showModal(`
+        <h2>UPI se Pay karo</h2>
+        <p class="ex-muted">Exact <b>₹${pay.amount.toFixed(2)}</b> pay karo taaki verification fast ho.</p>
+        <div class="ex-qr" id="ex-qr-box"></div>
+        <a class="ex-btn ex-primary" href="${esc(pay.upiLink)}">Open UPI App (GPay / PhonePe)</a>
+        <h3>Payment ke baad UTR daalo</h3>
+        <input id="ex-utr" class="ex-input" maxlength="12" inputmode="numeric" placeholder="12-digit UTR number">
+        <button id="ex-utr-submit" class="ex-btn ex-primary">I have paid</button>
+      `);
+      if (window.QRCode) {
+        new QRCode(modal.querySelector('#ex-qr-box'), { text: pay.upiLink, width: 180, height: 180 });
+      }
+      modal.querySelector('#ex-utr-submit').onclick = async () => {
+        const utr = modal.querySelector('#ex-utr').value.trim();
+        try {
+          await api('/pay/submit', { method: 'POST', body: { payment_id: pay.id, utr } });
+          closeModal();
+          toast('UTR submit ho gaya! 24 ghante mein verify hoga.');
+        } catch (e) { toast(e.message, 'error'); }
+      };
+    } catch (e) { toast(e.message, 'error'); }
+  }
+
+  /* 3. Theme Picker */
+  function openThemePicker() {
+    const list = [
+      { id: 'default', name: 'Default', pro: false },
+      { id: 'dark', name: 'Dark', pro: false },
+      { id: 'doomsday', name: 'Doomsday', pro: true },
+      { id: 'neon', name: 'Neon Nights', pro: true },
+      { id: 'midnight', name: 'Midnight Gold', pro: true },
+      { id: 'sakura', name: 'Sakura', pro: true },
+    ];
+    const modal = showModal(`
+      <h2>Choose Theme</h2>
+      <div class="ex-themes">
+        ${list.map((t) => `
+          <button class="ex-theme" data-theme="${t.id}" data-pick="${t.id}">
+            <span class="ex-sw"></span>
+            <span>${t.name}${t.pro && !state.me?.premium ? ' 🔒' : ''}</span>
+          </button>`).join('')}
+      </div>
+    `);
+    modal.querySelectorAll('[data-pick]').forEach((btn) => {
+      btn.onclick = async () => {
+        const theme = btn.dataset.pick;
+        try {
+          await api('/theme', { method: 'PUT', body: { theme } });
+          document.documentElement.setAttribute('data-theme', theme);
+          if (state.me) state.me.theme = theme;
+          toast(`${theme} theme apply ho gaya`);
+          closeModal();
+        } catch (e) { if (e.status !== 402) toast(e.message, 'error'); }
+      };
+    });
+  }
+
+  /* 4. Admin Pending Payments Panel */
+  async function openAdminPayments() {
+    try {
+      const { payments } = await api('/admin/payments?status=pending');
+      const modal = showModal(`
+        <h2>Pending Payments (${payments.length})</h2>
+        <div id="ex-adm-list">${payments.length ? '' : '<p class="ex-muted">Koi pending payment nahi hai.</p>'}</div>
+      `);
+      const list = modal.querySelector('#ex-adm-list');
+      payments.forEach((p) => {
+        const card = document.createElement('div');
+        card.className = 'ex-card';
+        card.innerHTML = `
+          <div><b>User:</b> ${esc(p.user_id)} | <b>Plan:</b> ${esc(p.plan)}</div>
+          <div><b>Amount:</b> ₹${(p.amount_paise / 100).toFixed(2)} | <b>UTR:</b> ${esc(p.utr)}</div>
+          <button class="ex-btn ex-primary" data-act="approve">Approve</button>
+          <button class="ex-btn" data-act="reject">Reject</button>
+        `;
+        card.querySelectorAll('[data-act]').forEach((b) => {
+          b.onclick = async () => {
+            const act = b.dataset.act;
+            const reason = act === 'reject' ? prompt('Reject reason:') || '' : '';
+            await api(`/admin/payments/${p.id}/${act}`, { method: 'POST', body: { reason } });
+            card.remove();
+            toast(`Payment ${act}d`);
+          };
+        });
+        list.appendChild(card);
+      });
+    } catch (e) { toast(e.message, 'error'); }
+  }
+
+  /* 5. Receipt Limit & Pro Badges */
+  async function checkReceiptAllowed() {
+    try { await api('/receipt/consume', { method: 'POST' }); return true; }
+    catch { return false; }
+  }
+
+  async function renderBadges(selector = '[data-user-id]') {
+    const els = [...document.querySelectorAll(selector)];
+    const ids = [...new Set(els.map((e) => e.dataset.userId).filter(Boolean))];
+    if (!ids.length) return;
+    const { premium } = await api(`/badges?ids=${encodeURIComponent(ids.join(','))}`);
+    const set = new Set(premium.map(String));
+    els.forEach((el) => {
+      if (set.has(String(el.dataset.userId)) && !el.querySelector('.ex-badge')) {
+        el.insertAdjacentHTML('beforeend', `<span class="ex-badge">PRO</span>`);
+      }
+    });
+  }
+
+  // Firebase auth load hone ka wait karke auto-init karo
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    if (getCurrentFirebaseUser()) {
+      init();
+      clearInterval(timer);
+    } else if (tries > 20) {
+      clearInterval(timer);
+    }
+  }, 500);
+
+  window.ErbiumPremium = {
+    init, state, openUpgradeModal, openThemePicker,
+    openAdminPayments, checkReceiptAllowed, renderBadges,
+  };
+})();
