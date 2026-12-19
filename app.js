@@ -16,6 +16,7 @@ if (!configMissing) {
   try {
     app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     auth = getAuth(app);
+    window.erbiumAuth = auth; // <-- YE LINE PASTE KARO
     try {
       db = initializeFirestore(app, {
         localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
