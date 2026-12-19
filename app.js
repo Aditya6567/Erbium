@@ -16,7 +16,7 @@ if (!configMissing) {
   try {
     app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     auth = getAuth(app);
-    window.erbiumAuth = auth; // <-- YE LINE PASTE KARO
+    window.erbiumAuth = auth;
     try {
       db = initializeFirestore(app, {
         localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
@@ -854,11 +854,11 @@ function renderHome() {
         <div><small>Welcome back</small><b>${esc(myName())}</b></div>
       </button>
       <div class="top-actions">
-     <button class="link-btn" data-act="openUpgrade">★ Pro</button>
-     <button class="link-btn" data-act="openThemes">Themes</button>
-     <button class="link-btn" data-act="openProfile">Profile</button>
-     <button class="link-btn" data-act="logout">Log out</button>
-   </div>
+        <button class="link-btn" data-act="openUpgrade">★ Pro</button>
+        <button class="link-btn" data-act="openThemes">Themes</button>
+        <button class="link-btn" data-act="openProfile">Profile</button>
+        <button class="link-btn" data-act="logout">Log out</button>
+      </div>
     </header>
     <nav class="tabs">
       <button class="${homeTab === "dashboard" ? "on" : ""}" data-act="homeTab" data-tab="dashboard">Home</button>
@@ -1205,8 +1205,8 @@ function openProfile(activeTab = "profile") {
   openModal(`
     <h3>Profile settings</h3>
     <p class="help">${me.isGoogle ? "Signed in with Google" : `Login ID: <b>@${esc(me.username)}</b>`} · UID: <b>${esc(curUid)}</b> <button type="button" class="link-btn" style="padding:0 4px;font-size:0.82rem;" data-act="copyMyUid">Copy</button></p>
+    ${window.ErbiumPremium?.state?.me?.isAdmin ? `<button type="button" class="btn ghost" style="margin-top:10px;width:100%;" data-act="openAdmin">🛡️ Admin Payments Panel</button>` : ""}
     ${me.isGoogle ? "" : `
-      ${window.ErbiumPremium?.state?.me?.isAdmin ? `<button type="button" class="btn ghost" style="margin-top:10px;width:100%;" data-act="openAdmin">🛡️ Admin Payments Panel</button>` : ""}
       <div class="seg" style="margin-top:14px;">
         <button type="button" class="${isProf ? "on" : ""}" data-act="profileTab" data-tab="profile">Profile &amp; QR</button>
         <button type="button" class="${isProf ? "" : "on"}" data-act="profileTab" data-tab="password">Password</button>
@@ -2151,6 +2151,7 @@ document.addEventListener("click", async e => {
     }
     case "printGroupReceipt": {
       if (!g || !expenses.length) return toast("No expenses to print.", "bad");
+      if (window.ErbiumPremium && !(await window.ErbiumPremium.checkReceiptAllowed())) break;
       const real = expenses.filter(ex => !ex.isSettlement && ex.category !== "settlement");
       const sets = calcSettlements(calcBalances(g));
       openPrintableReceipt({
