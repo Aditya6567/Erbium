@@ -854,9 +854,11 @@ function renderHome() {
         <div><small>Welcome back</small><b>${esc(myName())}</b></div>
       </button>
       <div class="top-actions">
-        <button class="link-btn" data-act="openProfile">Profile</button>
-        <button class="link-btn" data-act="logout">Log out</button>
-      </div>
+     <button class="link-btn" data-act="openUpgrade">★ Pro</button>
+     <button class="link-btn" data-act="openThemes">Themes</button>
+     <button class="link-btn" data-act="openProfile">Profile</button>
+     <button class="link-btn" data-act="logout">Log out</button>
+   </div>
     </header>
     <nav class="tabs">
       <button class="${homeTab === "dashboard" ? "on" : ""}" data-act="homeTab" data-tab="dashboard">Home</button>
@@ -1204,6 +1206,7 @@ function openProfile(activeTab = "profile") {
     <h3>Profile settings</h3>
     <p class="help">${me.isGoogle ? "Signed in with Google" : `Login ID: <b>@${esc(me.username)}</b>`} · UID: <b>${esc(curUid)}</b> <button type="button" class="link-btn" style="padding:0 4px;font-size:0.82rem;" data-act="copyMyUid">Copy</button></p>
     ${me.isGoogle ? "" : `
+      ${window.ErbiumPremium?.state?.me?.isAdmin ? `<button type="button" class="btn ghost" style="margin-top:10px;width:100%;" data-act="openAdmin">🛡️ Admin Payments Panel</button>` : ""}
       <div class="seg" style="margin-top:14px;">
         <button type="button" class="${isProf ? "on" : ""}" data-act="profileTab" data-tab="profile">Profile &amp; QR</button>
         <button type="button" class="${isProf ? "" : "on"}" data-act="profileTab" data-tab="password">Password</button>
@@ -2103,6 +2106,9 @@ document.addEventListener("click", async e => {
     case "openBudget": openBudget(); break;
     case "openIncome": openIncome(); break;
     case "openProfile": openProfile("profile"); break;
+    case "openUpgrade": window.ErbiumPremium?.openUpgradeModal(); break;
+    case "openThemes": window.ErbiumPremium?.openThemePicker(); break;
+    case "openAdmin": closeModal(); window.ErbiumPremium?.openAdminPayments(); break;
     case "pickReceipt": $("receiptFileInput")?.click(); break;
     case "removeReceipt": pendingReceiptData = ""; if ($("receiptPreviewWrap")) $("receiptPreviewWrap").innerHTML = `<small class="note" style="margin:0;">Attach a bill or receipt photo.</small>`; break;
     case "pickQr": $("qrFileInput")?.click(); break;
@@ -2132,6 +2138,7 @@ document.addEventListener("click", async e => {
     case "printPersonalReceipt": {
       const list = personal.filter(p => p.date && p.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date));
       if (!list.length) return toast("No expenses to print.", "bad");
+      if (window.ErbiumPremium && !(await window.ErbiumPremium.checkReceiptAllowed())) break;
       openPrintableReceipt({ title: "Personal Expenses", subtitle: `${myName()} · ${monthLabel(month)}`, totalPaise: list.reduce((s, p) => s + p.paise, 0), rows: list.map(p => ({ date: p.date, desc: p.desc, cat: catOf(p.category)[2], payer: myName(), paise: p.paise })) });
       break;
     }
@@ -2285,6 +2292,7 @@ if (configMissing || !auth || !db) {
     }
     ready = true;
     publishStore("auth");
+    if (me) window.ErbiumPremium?.init();
 
     if (me) {
       unsubProfile = onSnapshot(doc(db, "users", me.uid), async snap => {
