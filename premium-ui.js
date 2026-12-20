@@ -57,18 +57,30 @@
   }
   function closeModal() { document.querySelector('.ex-overlay')?.remove(); }
 
-  /* 1. Sync user status, theme, notifications & Admin button */
+  /* 1. Sync user status, theme, notifications & Dock Buttons */
   async function init() {
     const user = getCurrentFirebaseUser();
     if (!user || state.loadedUid === user.uid) return;
     try {
       state.me = await api('/me');
       state.loadedUid = user.uid;
-      document.documentElement.setAttribute('data-theme', state.me.theme || 'default');
+      if (state.me.theme && state.me.theme !== 'default') {
+        document.documentElement.setAttribute('data-theme', state.me.theme);
+      }
 
-      if (state.me?.isAdmin && !document.getElementById('ex-admin-btn')) {
-        const dock = document.getElementById('switcher-dock');
-        if (dock) {
+      const dock = document.getElementById('switcher-dock');
+      if (dock) {
+        if (!document.getElementById('ex-pro-btn')) {
+          const proBtn = document.createElement('button');
+          proBtn.id = 'ex-pro-btn';
+          proBtn.className = 'picker-btn icon-only';
+          proBtn.title = state.me?.premium ? 'Erbium PRO Hub' : 'Upgrade to PRO';
+          proBtn.textContent = '✨';
+          proBtn.onclick = () => openProHub();
+          dock.prepend(proBtn);
+        }
+
+        if (state.me?.isAdmin && !document.getElementById('ex-admin-btn')) {
           const btn = document.createElement('button');
           btn.id = 'ex-admin-btn';
           btn.className = 'picker-btn icon-only';
@@ -86,7 +98,220 @@
     }
   }
 
-  /* 2. Upgrade + Manual UPI QR + UTR Flow */
+  /* 2. PRO Hub (All 6 Exclusive Features in One Place) */
+  function openProHub() {
+    const isPro = !!state.me?.premium;
+    const until = state.me?.premiumUntil
+      ? new Date(state.me.premiumUntil).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+      : (state.me?.isAdmin ? 'Admin Lifetime' : null);
+
+    const modal = showModal(`
+      <h2>Erbium Exclusive <span class="ex-badge">${isPro ? 'ACTIVE' : 'PRO'}</span></h2>
+      <p class="ex-muted" style="margin-bottom:12px;">
+        ${isPro
+          ? `Pro Active (${esc(until || 'Unlimited')}) · Boosts left: <b>${state.me?.boostsLeft ?? 0}</b>`
+          : 'Pro unlock karke saare exclusive tools use karo.'}
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <button class="ex-btn" data-hub="scan">📸 AI Bill Scanner</button>
+        <button class="ex-btn" data-hub="themes">🎨 Pro Themes</button>
+        <button class="ex-btn" data-hub="guard">🛡️ Spending Guard</button>
+        <button class="ex-btn" data-hub="reminders">⏰ Reminders</button>
+        <button class="ex-btn" data-hub="boost">🚀 Squad Boost</button>
+        <button class="ex-btn" data-hub="wrapped">📊 Wrapped</button>
+      </div>
+      ${!isPro ? `<button id="ex-hub-upgrade" class="ex-btn ex-primary" style="width:100%;">Upgrade to PRO (₹49/mo)</button>` : ''}
+    `);
+
+    modal.querySelector('[data-hub="scan"]').onclick = () => openBillScanner();
+    modal.querySelector('[data-hub="themes"]').onclick = () => openThemePicker();
+    modal.querySelector('[data-hub="guard"]').onclick = () => openSpendingGuard();
+    modal.querySelector('[data-hub="reminders"]').onclick = () => openReminders();
+    modal.querySelector('[data-hub="boost"]').onclick = () => openSquadBoost();
+    modal.querySelector('[data-hub="wrapped"]').onclick = () => openWrapped();
+    const upg = modal.querySelector('#ex-hub-upgrade');
+    if (upg) upg.onclick = () => openUpgradeModal();
+  }
+
+  /* 2A. AI Bill Scanner */
+  function openBillScanner() {
+    const modal = showModal(`
+      <h2>📸 AI Bill Scanner</h2>
+      <p class="ex-muted">Bill ya receipt ki photo upload karo (JPG/PNG/WebP, max 1.5MB).</p>
+      <input id="ex-scan-file" type="file" accept="image/jpeg,image/png,image/webp" class="ex-input" style="margin-bottom:10px;">
+      <button id="ex-scan-go" class="ex-btn ex-primary" style="width:100%;">Scan Bill</button>
+      <div id="ex-scan-res" style="margin-top:12px;"></div>
+    `);
+
+    const btn = modal.querySelector('#ex-scan-go');
+    const out = modal.querySelector('#ex-scan-res');
+    btn.onclick = () => {
+      const file = modal.querySelector('#ex-scan-file').files?.[0];
+      if (!file) return toast('Pehle bill ki photo choose karo', 'error');
+      if (file.size > 1500000) return toast('Photo 1.5MB se chhoti honi chahiye', 'error');
+
+      btn.disabled = true;
+      btn.textContent = 'Scanning…';
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const base64 = String(reader.result).split(',')[1];
+          const res = await api('/scan', {
+            method: 'POST',
+            body: { image: base64, mediaType: file.type },
+          });
+          out.innerHTML = `
+            <div class="ex-card">
+              <div><b>Merchant:</b> ${esc(res.merchant || 'Unknown')}</div>
+              <div><b>Date:</b> ${esc(res.date || '—')} | <b>Total:</b> ₹${res.total}</div>
+              ${res.items?.length ? `<ul style="margin:8px 0 0;padding-left:18px;font-size:0.84rem;">${res.items.map((i) => `<li>${esc(i.name)} ×${i.qty} — ₹${i.price}</li>`).join('')}</ul>` : '<p class="ex-muted">Items detect nahi hue.</p>'}
+            </div>
+          `;
+        } catch (e) {
+          if (e.status !== 402) toast(e.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Scan Bill';
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+
+  /* 2B. Personal Spending Guard */
+  async function openSpendingGuard() {
+    try {
+      const { limits } = await api('/limits');
+      const modal = showModal(`
+        <h2>🛡️ Spending Guard</h2>
+        <div class="ex-card" style="margin-bottom:12px;">
+          <input id="ex-lim-cat" class="ex-input" placeholder="Category (e.g. food, travel, fun)" style="margin-bottom:8px;">
+          <input id="ex-lim-amt" class="ex-input" type="number" placeholder="Monthly limit in ₹ (0 = remove)" style="margin-bottom:8px;">
+          <button id="ex-lim-save" class="ex-btn ex-primary" style="width:100%;">Save Limit</button>
+        </div>
+        <div id="ex-lim-list">
+          ${limits.length
+            ? limits.map((l) => `<div class="ex-card"><b>${esc(l.category)}</b>: ₹${l.spent} / ₹${l.limit} (${l.percent}% · ${esc(l.level)})</div>`).join('')
+            : '<p class="ex-muted">Abhi koi limit set nahi hai.</p>'}
+        </div>
+      `);
+      modal.querySelector('#ex-lim-save').onclick = async () => {
+        const category = modal.querySelector('#ex-lim-cat').value.trim().toLowerCase();
+        const limit = Number(modal.querySelector('#ex-lim-amt').value);
+        if (!category) return toast('Category daalo', 'error');
+        try {
+          await api('/limits', { method: 'PUT', body: { category, limit } });
+          toast('Limit save ho gayi ✅');
+          openSpendingGuard();
+        } catch (e) { if (e.status !== 402) toast(e.message, 'error'); }
+      };
+    } catch (e) { if (e.status !== 402) toast(e.message, 'error'); }
+  }
+
+  /* 2C. Reminder Cards */
+  async function openReminders() {
+    try {
+      const { reminders } = await api('/reminders');
+      const modal = showModal(`
+        <h2>⏰ Reminders</h2>
+        <div class="ex-card" style="margin-bottom:12px;">
+          <input id="ex-rem-txt" class="ex-input" placeholder="e.g. Pay rent / Settle trip bill" style="margin-bottom:8px;">
+          <input id="ex-rem-due" class="ex-input" type="datetime-local" style="margin-bottom:8px;">
+          <button id="ex-rem-add" class="ex-btn ex-primary" style="width:100%;">Add Reminder</button>
+        </div>
+        <div id="ex-rem-list">
+          ${reminders.length ? '' : '<p class="ex-muted">Koi active reminder nahi hai.</p>'}
+        </div>
+      `);
+
+      const list = modal.querySelector('#ex-rem-list');
+      reminders.forEach((r) => {
+        const card = document.createElement('div');
+        card.className = 'ex-card';
+        card.innerHTML = `
+          <div><b>${esc(r.text)}</b></div>
+          <div class="ex-muted">${new Date(r.due_at).toLocaleString('en-IN')}</div>
+          <button class="ex-btn ex-primary" style="margin-top:6px;">Mark Done</button>
+        `;
+        card.querySelector('button').onclick = async () => {
+          await api(`/reminders/${r.id}/done`, { method: 'POST' });
+          card.remove();
+          toast('Reminder done ✅');
+        };
+        list.appendChild(card);
+      });
+
+      modal.querySelector('#ex-rem-add').onclick = async () => {
+        const text = modal.querySelector('#ex-rem-txt').value.trim();
+        const dueVal = modal.querySelector('#ex-rem-due').value;
+        const due_at = dueVal ? new Date(dueVal).getTime() : 0;
+        if (!text || !due_at) return toast('Text aur time dono daalo', 'error');
+        try {
+          await api('/reminders', { method: 'POST', body: { text, due_at, type: 'custom', repeat: 'none' } });
+          toast('Reminder set ho gaya ⏰');
+          openReminders();
+        } catch (e) { if (e.status !== 402) toast(e.message, 'error'); }
+      };
+    } catch (e) { if (e.status !== 402) toast(e.message, 'error'); }
+  }
+
+  /* 2D. Squad Boost */
+  function openSquadBoost() {
+    const groups = window.ErbiumStore?.groups || [];
+    const modal = showModal(`
+      <h2>🚀 Squad Boost</h2>
+      <p class="ex-muted">Boosts left this month: <b>${state.me?.boostsLeft ?? 0}</b> (7 din ke liye sab members ko Pro tools)</p>
+      <div id="ex-boost-list">
+        ${groups.length
+          ? groups.map((g) => `
+              <div class="ex-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <b>${esc(g.name || g.id)}</b>
+                <button class="ex-btn ex-primary" data-boost-gid="${esc(g.id)}">Boost 🚀</button>
+              </div>`).join('')
+          : '<p class="ex-muted">Pehle koi group join ya create karo.</p>'}
+      </div>
+    `);
+
+    modal.querySelectorAll('[data-boost-gid]').forEach((b) => {
+      b.onclick = async () => {
+        try {
+          await api(`/groups/${encodeURIComponent(b.dataset.boostGid)}/boost`, { method: 'POST' });
+          toast('Group 7 din ke liye boost ho gaya 🚀');
+          closeModal();
+        } catch (e) { if (e.status !== 402) toast(e.message, 'error'); }
+      };
+    });
+  }
+
+  /* 2E. Erbium Wrapped */
+  async function openWrapped() {
+    try {
+      const { items } = await api('/wrapped');
+      const modal = showModal(`
+        <h2>📊 Erbium Wrapped</h2>
+        <div id="ex-wrap-list">
+          ${items.length
+            ? items.map((w) => `<div class="ex-card"><b>${esc(w.scope.toUpperCase())}</b> · ${esc(w.period)} <button class="ex-btn" data-wid="${w.id}" style="margin-left:8px;">View</button></div>`).join('')
+            : '<p class="ex-muted">Abhi koi Wrapped ready nahi hai. Mahine ke start mein auto-generate hoga.</p>'}
+        </div>
+      `);
+      modal.querySelectorAll('[data-wid]').forEach((b) => {
+        b.onclick = async () => {
+          const w = await api(`/wrapped/${b.dataset.wid}`);
+          showModal(`
+            <h2>📊 Wrapped (${esc(w.period)})</h2>
+            <div class="ex-card">
+              <div><b>Total Spend:</b> ₹${w.data?.total ?? 0}</div>
+              <div><b>Entries:</b> ${w.data?.count ?? 0}</div>
+              ${w.data?.biggest ? `<div><b>Biggest:</b> ${esc(w.data.biggest.title)} (₹${w.data.biggest.amount})</div>` : ''}
+            </div>
+          `);
+        };
+      });
+    } catch (e) { toast(e.message, 'error'); }
+  }
+
+  /* 3. Upgrade + Manual UPI QR + UTR Flow */
   function openUpgradeModal(reason = '') {
     const plans = state.me?.plans || { monthly: { price: 49, days: 30 }, yearly: { price: 399, days: 365 } };
     const modal = showModal(`
@@ -170,7 +395,7 @@
     } catch (e) { toast(e.message, 'error'); }
   }
 
-  /* 3. Theme Picker */
+  /* 4. Theme Picker */
   function openThemePicker() {
     const list = [
       { id: 'default', name: 'Default', pro: false },
@@ -204,7 +429,7 @@
     });
   }
 
-  /* 4. Admin Panel: Pro ON/OFF + Pending Payments */
+  /* 5. Admin Panel: Pro ON/OFF + Pending Payments */
   async function openAdminPayments() {
     try {
       const { payments } = await api('/admin/payments?status=pending');
@@ -261,7 +486,7 @@
     } catch (e) { toast(e.message, 'error'); }
   }
 
-  /* 5. Receipt Limit & Pro Badges */
+  /* 6. Receipt Limit & Pro Badges */
   async function checkReceiptAllowed() {
     try { await api('/receipt/consume', { method: 'POST' }); return true; }
     catch { return false; }
@@ -292,7 +517,9 @@
   }, 500);
 
   window.ErbiumPremium = {
-    init, state, openUpgradeModal, openThemePicker,
-    openAdminPayments, checkReceiptAllowed, renderBadges,
+    init, state, openProHub, openUpgradeModal, openThemePicker,
+    openAdminPayments, openBillScanner, openSpendingGuard,
+    openReminders, openSquadBoost, openWrapped,
+    checkReceiptAllowed, renderBadges,
   };
 })();
