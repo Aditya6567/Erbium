@@ -1,7 +1,7 @@
 // premium-ui.js
 (() => {
   // 👇 YAHAN APNA WORKER URL DAALO (bina last '/' ke)
-  const API_BASE = 'https://erbiumapi.erbium-97.workers.dev/';
+  const API_BASE = "https://erbiumapi.erbium-97.workers.dev";
 
   const state = { me: null, loadedUid: null };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
