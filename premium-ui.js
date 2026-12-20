@@ -5,6 +5,7 @@
 
   const state = { me: null, loadedUid: null };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const isMobile = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   // Firebase se logged-in user aur fresh token nikaalta hai
   function getCurrentFirebaseUser() {
@@ -98,25 +99,57 @@
   async function startUpiPayment(plan) {
     try {
       const pay = await api('/pay/create', { method: 'POST', body: { plan } });
+      const mobile = isMobile();
+
       const modal = showModal(`
         <h2>UPI se Pay karo</h2>
-        <p class="ex-muted">Exact <b>₹${pay.amount.toFixed(2)}</b> pay karo taaki verification fast ho.</p>
+        <p class="ex-muted">Exact <b>₹${Number(pay.amount).toFixed(2)}</b> pay karo taaki verification fast ho.</p>
         <div class="ex-qr" id="ex-qr-box"></div>
-        <a class="ex-btn ex-primary" href="${esc(pay.upiLink)}">Open UPI App (GPay / PhonePe)</a>
+        ${mobile
+          ? `<a class="ex-btn ex-primary" href="${esc(pay.upiLink)}">Open UPI App (GPay / PhonePe)</a>`
+          : `<p class="ex-muted" style="margin:6px 0 8px;">Phone ke GPay / PhonePe / Paytm se QR scan karo.</p>
+             <button type="button" id="ex-copy-upi" class="ex-btn">Copy UPI Link</button>`
+        }
         <h3>Payment ke baad UTR daalo</h3>
         <input id="ex-utr" class="ex-input" maxlength="12" inputmode="numeric" placeholder="12-digit UTR number">
         <button id="ex-utr-submit" class="ex-btn ex-primary">I have paid</button>
       `);
-      if (window.QRCode) {
-        new QRCode(modal.querySelector('#ex-qr-box'), { text: pay.upiLink, width: 180, height: 180 });
+
+      const qrBox = modal.querySelector('#ex-qr-box');
+      if (window.QRCode && qrBox) {
+        new QRCode(qrBox, { text: pay.upiLink, width: 180, height: 180 });
       }
-      modal.querySelector('#ex-utr-submit').onclick = async () => {
+
+      const copyBtn = modal.querySelector('#ex-copy-upi');
+      if (copyBtn) {
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(pay.upiLink);
+            toast('UPI link copy ho gaya!');
+          } catch {
+            prompt('Copy UPI link:', pay.upiLink);
+          }
+        };
+      }
+
+      const submitBtn = modal.querySelector('#ex-utr-submit');
+      submitBtn.onclick = async () => {
         const utr = modal.querySelector('#ex-utr').value.trim();
+        if (!/^\d{12}$/.test(utr)) {
+          toast('Valid 12-digit UTR number daalo', 'error');
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting…';
         try {
           await api('/pay/submit', { method: 'POST', body: { payment_id: pay.id, utr } });
           closeModal();
           toast('UTR submit ho gaya! 24 ghante mein verify hoga.');
-        } catch (e) { toast(e.message, 'error'); }
+        } catch (e) {
+          toast(e.message, 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'I have paid';
+        }
       };
     } catch (e) { toast(e.message, 'error'); }
   }
