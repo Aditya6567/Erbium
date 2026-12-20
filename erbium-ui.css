@@ -1,0 +1,828 @@
+/* ==========================================================================
+   ERBIUM — PRO UI REDESIGN & 6 THEME WORLDS ENGINE (erbium-ui.css)
+   Free: Obsidian (Panther), Volt (Blitz), Frost (Cryo)
+   Premium: Raghav (Jatayu), Victor (Doom), Multiverse (Groot)
+   ========================================================================== */
+
+/* ===== 1. DEFAULT & 6 THEME WORLD TOKENS ===== */
+:root,
+[data-theme="obsidian"] {
+  --ink: #f5f3ff;
+  --paper: #07060b;
+  --white: #110e1a;
+  --card: #120f1c;
+  --card-elev: #1a1529;
+  --muted: #9b92b3;
+  --line: rgba(168, 85, 247, 0.22);
+  --gold: #a855f7;
+  --gold-deep: #7e22ce;
+  --accent-2: #d946ef;
+  --accent-soft: rgba(168, 85, 247, 0.22);
+  --btn-text: #ffffff;
+  --btn-shadow: #4c1d95;
+  --pos: #34d399;
+  --neg: #fb7185;
+  --warn: #fbbf24;
+  --pos-bg: rgba(52, 211, 153, 0.14);
+  --neg-bg: rgba(251, 113, 133, 0.14);
+  --invite-bg: #1c152e;
+  --invite-text: #f5f3ff;
+  --invite-sub: #c4b5fd;
+  --chip-bg: #a855f7;
+  --chip-text: #ffffff;
+  --toast-bg: #1e1633;
+  --toast-text: #f5f3ff;
+  --glass-bg: rgba(18, 15, 28, 0.82);
+  --nav-bg: rgba(14, 11, 23, 0.88);
+  --erb-frame-border: rgba(168, 85, 247, 0.34);
+  --erb-card-border: rgba(168, 85, 247, 0.18);
+  --erb-card-border-hover: rgba(217, 70, 239, 0.52);
+  --world-glow: rgba(168, 85, 247, 0.32);
+}
+
+[data-theme="volt"] {
+  --ink: #fff5f5;
+  --paper: #110407;
+  --white: #1c080d;
+  --card: #1c080d;
+  --card-elev: #290c14;
+  --muted: #c99aa2;
+  --line: rgba(239, 35, 60, 0.26);
+  --gold: #ef233c;
+  --gold-deep: #b91c1c;
+  --accent-2: #ffb703;
+  --accent-soft: rgba(255, 183, 3, 0.22);
+  --btn-text: #ffffff;
+  --btn-shadow: #7f1d1d;
+  --pos: #4ade80;
+  --neg: #ff4d6d;
+  --warn: #ffb703;
+  --pos-bg: rgba(74, 222, 128, 0.14);
+  --neg-bg: rgba(255, 77, 109, 0.16);
+  --invite-bg: #2b0b12;
+  --invite-text: #fff5f5;
+  --invite-sub: #fde68a;
+  --chip-bg: #ffb703;
+  --chip-text: #140407;
+  --toast-bg: #2b0b12;
+  --toast-text: #fff5f5;
+  --glass-bg: rgba(28, 8, 13, 0.84);
+  --nav-bg: rgba(20, 5, 9, 0.9);
+  --erb-frame-border: rgba(255, 183, 3, 0.36);
+  --erb-card-border: rgba(239, 35, 60, 0.24);
+  --erb-card-border-hover: rgba(255, 183, 3, 0.65);
+  --world-glow: rgba(239, 35, 60, 0.36);
+}
+
+[data-theme="frost"] {
+  --ink: #0c192c;
+  --paper: #eaf6ff;
+  --white: #ffffff;
+  --card: #ffffff;
+  --card-elev: #f4faff;
+  --muted: #4b6584;
+  --line: rgba(14, 165, 233, 0.2);
+  --gold: #0284c7;
+  --gold-deep: #0369a1;
+  --accent-2: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.22);
+  --btn-text: #ffffff;
+  --btn-shadow: #075985;
+  --pos: #059669;
+  --neg: #e11d48;
+  --warn: #d97706;
+  --pos-bg: #d1fae5;
+  --neg-bg: #ffe4e6;
+  --invite-bg: #0c2340;
+  --invite-text: #ffffff;
+  --invite-sub: #bae6fd;
+  --chip-bg: #0284c7;
+  --chip-text: #ffffff;
+  --toast-bg: #0c2340;
+  --toast-text: #ffffff;
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --nav-bg: rgba(244, 250, 255, 0.9);
+  --erb-frame-border: rgba(14, 165, 233, 0.34);
+  --erb-card-border: rgba(14, 165, 233, 0.18);
+  --erb-card-border-hover: rgba(2, 132, 199, 0.5);
+  --world-glow: rgba(56, 189, 248, 0.28);
+}
+
+/* --- PREMIUM WORLD: RAGHAV (Jatayu) --- */
+[data-theme="raghav"] {
+  --ink: #fef3c7;
+  --paper: #130906;
+  --white: #1f100a;
+  --card: #1e0f09;
+  --card-elev: #2c150c;
+  --muted: #c9a78e;
+  --line: rgba(245, 158, 11, 0.26);
+  --gold: #f59e0b;
+  --gold-deep: #b45309;
+  --accent-2: #dc2626;
+  --accent-soft: rgba(245, 158, 11, 0.24);
+  --btn-text: #1c0c05;
+  --btn-shadow: #78350f;
+  --pos: #4ade80;
+  --neg: #f87171;
+  --warn: #fde68a;
+  --pos-bg: rgba(74, 222, 128, 0.14);
+  --neg-bg: rgba(248, 113, 113, 0.15);
+  --invite-bg: #2b130a;
+  --invite-text: #fef3c7;
+  --invite-sub: #fcd34d;
+  --chip-bg: #f59e0b;
+  --chip-text: #1c0c05;
+  --toast-bg: #2b130a;
+  --toast-text: #fef3c7;
+  --glass-bg: rgba(30, 15, 9, 0.86);
+  --nav-bg: rgba(22, 10, 6, 0.92);
+  --erb-frame-border: rgba(245, 158, 11, 0.42);
+  --erb-card-border: rgba(245, 158, 11, 0.22);
+  --erb-card-border-hover: rgba(253, 230, 138, 0.62);
+  --world-glow: rgba(234, 88, 12, 0.34);
+}
+
+/* --- PREMIUM WORLD: VICTOR (Doom) --- */
+[data-theme="victor"] {
+  --ink: #ecfdf5;
+  --paper: #060a08;
+  --white: #0e1612;
+  --card: #0e1612;
+  --card-elev: #15221b;
+  --muted: #93a89d;
+  --line: rgba(34, 197, 94, 0.25);
+  --gold: #22c55e;
+  --gold-deep: #15803d;
+  --accent-2: #d97706;
+  --accent-soft: rgba(34, 197, 94, 0.22);
+  --btn-text: #04120a;
+  --btn-shadow: #14532d;
+  --pos: #4ade80;
+  --neg: #f87171;
+  --warn: #fbbf24;
+  --pos-bg: rgba(74, 222, 128, 0.14);
+  --neg-bg: rgba(248, 113, 113, 0.15);
+  --invite-bg: #122019;
+  --invite-text: #ecfdf5;
+  --invite-sub: #86efac;
+  --chip-bg: #22c55e;
+  --chip-text: #04120a;
+  --toast-bg: #122019;
+  --toast-text: #ecfdf5;
+  --glass-bg: rgba(14, 22, 18, 0.86);
+  --nav-bg: rgba(8, 14, 11, 0.92);
+  --erb-frame-border: rgba(161, 168, 176, 0.38);
+  --erb-card-border: rgba(34, 197, 94, 0.22);
+  --erb-card-border-hover: rgba(74, 222, 128, 0.6);
+  --world-glow: rgba(22, 163, 74, 0.34);
+}
+
+/* --- PREMIUM WORLD: MULTIVERSE (Groot) --- */
+[data-theme="multiverse"] {
+  --ink: #e6fff8;
+  --paper: #030d0e;
+  --white: #071a1d;
+  --card: #07191c;
+  --card-elev: #0c262b;
+  --muted: #82b5b0;
+  --line: rgba(0, 255, 136, 0.24);
+  --gold: #00ff88;
+  --gold-deep: #00b86b;
+  --accent-2: #ff2e63;
+  --accent-soft: rgba(0, 245, 212, 0.22);
+  --btn-text: #021410;
+  --btn-shadow: #065f46;
+  --pos: #00ff88;
+  --neg: #ff2e63;
+  --warn: #00f5d4;
+  --pos-bg: rgba(0, 255, 136, 0.14);
+  --neg-bg: rgba(255, 46, 99, 0.16);
+  --invite-bg: #082328;
+  --invite-text: #e6fff8;
+  --invite-sub: #5eead4;
+  --chip-bg: #00ff88;
+  --chip-text: #021410;
+  --toast-bg: #082328;
+  --toast-text: #e6fff8;
+  --glass-bg: rgba(7, 25, 28, 0.84);
+  --nav-bg: rgba(4, 15, 17, 0.92);
+  --erb-frame-border: rgba(0, 245, 212, 0.38);
+  --erb-card-border: rgba(0, 255, 136, 0.22);
+  --erb-card-border-hover: rgba(255, 46, 99, 0.58);
+  --world-glow: rgba(0, 255, 136, 0.3);
+}
+
+/* ===== 2. HIDE OLD SEPARATE WALLPAPER UI (NOW BUILT INTO THEMES) ===== */
+#bg-switcher,
+.wt-bg-row {
+  display: none !important;
+}
+
+/* ===== 3. BUILT-IN ANIMATED THEME WORLD BACKGROUNDS ===== */
+#bg-layer {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -3 !important;
+  background: var(--paper) !important;
+  overflow: hidden;
+}
+
+#erb-world-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+/* Obsidian: Vibranium Suit-Weave + Kinetic Purple Aura */
+[data-theme="obsidian"] #bg-layer {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(168, 85, 247, 0.26) 0%, transparent 45%),
+    radial-gradient(circle at 82% 78%, rgba(217, 70, 239, 0.2) 0%, transparent 48%),
+    repeating-linear-gradient(60deg, rgba(168, 85, 247, 0.04) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(-60deg, rgba(168, 85, 247, 0.04) 0 1px, transparent 1px 28px),
+    #07060b !important;
+}
+
+/* Volt: Speedster Crimson-Gold Energy Horizon */
+[data-theme="volt"] #bg-layer {
+  background:
+    radial-gradient(ellipse at 50% 10%, rgba(255, 183, 3, 0.24) 0%, transparent 50%),
+    radial-gradient(circle at 85% 65%, rgba(239, 35, 60, 0.3) 0%, transparent 52%),
+    linear-gradient(160deg, #160409 0%, #0d0204 60%, #1d050a 100%) !important;
+}
+
+/* Frost: Glacier Crystal Light Shimmer */
+[data-theme="frost"] #bg-layer {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(186, 230, 253, 0.55) 0%, transparent 50%),
+    linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 55%, #ffffff 100%) !important;
+}
+
+/* Raghav: Sunset Temple Crimson & Sunlit Forest Gold */
+[data-theme="raghav"] #bg-layer {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.32) 0%, transparent 52%),
+    radial-gradient(circle at 15% 85%, rgba(185, 28, 28, 0.34) 0%, transparent 50%),
+    linear-gradient(170deg, #1b0b06 0%, #110704 65%, #230c07 100%) !important;
+}
+
+/* Victor: Gothic Stained-Glass Emerald & Storm Mist */
+[data-theme="victor"] #bg-layer {
+  background:
+    radial-gradient(circle at 50% 14%, rgba(217, 119, 6, 0.2) 0%, transparent 38%),
+    radial-gradient(circle at 50% 42%, rgba(22, 163, 74, 0.24) 0%, transparent 58%),
+    repeating-conic-gradient(from 0deg at 50% 18%, rgba(34, 197, 94, 0.045) 0deg 15deg, transparent 15deg 30deg),
+    #060a08 !important;
+}
+
+/* Multiverse: Radiating Emerald Branches & Abyssal Teal */
+[data-theme="multiverse"] #bg-layer {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(0, 255, 136, 0.22) 0%, transparent 52%),
+    radial-gradient(circle at 85% 85%, rgba(255, 46, 99, 0.16) 0%, transparent 44%),
+    radial-gradient(circle at 15% 75%, rgba(0, 245, 212, 0.16) 0%, transparent 45%),
+    #030d0e !important;
+}
+
+/* ===== 4. CRISP FAMPAY / CRED SHELL & TACTILE BUTTONS ===== */
+#app {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border: 1.5px solid var(--erb-frame-border) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.05) inset !important;
+  margin-bottom: 108px !important;
+}
+
+[data-theme="frost"] #app {
+  box-shadow: 0 20px 48px rgba(14, 165, 233, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.8) inset !important;
+}
+
+/* Tactile 3D Spring Buttons (Zero Generic AI Gradients) */
+#app .btn,
+#modal .btn,
+.sheet .btn,
+.erb-btn-pro {
+  border-radius: 14px !important;
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, border-color 0.16s ease !important;
+}
+
+#app .btn.primary,
+#modal .btn.primary,
+.sheet .btn.primary,
+.erb-btn-pro.primary {
+  background: var(--gold) !important;
+  color: var(--btn-text) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 5px 0 var(--btn-shadow),
+    0 12px 26px var(--world-glow),
+    0 1px 0 rgba(255, 255, 255, 0.35) inset !important;
+}
+
+#app .btn.primary:hover,
+#modal .btn.primary:hover,
+.erb-btn-pro.primary:hover {
+  transform: translateY(-2px) !important;
+  box-shadow:
+    0 7px 0 var(--btn-shadow),
+    0 16px 32px var(--world-glow),
+    0 1px 0 rgba(255, 255, 255, 0.45) inset !important;
+}
+
+#app .btn.primary:active,
+#modal .btn.primary:active,
+.erb-btn-pro.primary:active {
+  transform: translateY(3px) scale(0.985) !important;
+  box-shadow:
+    0 1px 0 var(--btn-shadow),
+    0 4px 12px var(--world-glow) !important;
+}
+
+#app .btn.ghost,
+#modal .btn.ghost,
+.erb-btn-pro.ghost {
+  background: var(--card-elev) !important;
+  color: var(--ink) !important;
+  border: 1.5px solid var(--erb-card-border) !important;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.24) !important;
+}
+
+#app .btn.ghost:active,
+#modal .btn.ghost:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Polished Cards & Ticket */
+#app .panel,
+#app .list,
+#app .budget-card,
+#app .budget-empty,
+#app .group-spend-strip,
+#app .profile-preview {
+  background: var(--card) !important;
+  border: 1.5px solid var(--erb-card-border) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+}
+
+#app .ticket {
+  background: linear-gradient(145deg, var(--card-elev), var(--card)) !important;
+  border: 1.5px solid var(--erb-frame-border) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Clean Top Dock */
+.switcher-dock {
+  background: var(--nav-bg) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1.5px solid var(--erb-frame-border) !important;
+}
+
+/* ===== 5. FAMPAY-STYLE ANIMATED LOGIN HERO CARD ===== */
+.erb-login-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  perspective: 900px;
+}
+
+.erb-virtual-card {
+  position: relative;
+  width: min(100%, 340px);
+  height: 184px;
+  border-radius: 22px;
+  padding: 18px 20px;
+  background: linear-gradient(135deg, var(--card-elev) 0%, var(--paper) 55%, var(--gold-deep) 130%);
+  border: 1.5px solid var(--erb-frame-border);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45), 0 0 36px var(--world-glow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  animation: erbCardFloat 4.8s ease-in-out infinite;
+}
+
+.erb-virtual-card::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.22) 50%, transparent 62%);
+  transform: translateX(-100%) rotate(8deg);
+  animation: erbMetallicSweep 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.erb-vc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.erb-vc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.erb-vc-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--gold);
+  border: 1px solid var(--erb-frame-border);
+}
+
+.erb-vc-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.erb-vc-copy b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.erb-vc-copy small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.erb-vc-mascot {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 16px var(--world-glow));
+}
+
+.erb-vc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+@keyframes erbCardFloat {
+  0%, 100% { transform: translateY(0) rotateX(2deg) rotateY(-2deg); }
+  50% { transform: translateY(-7px) rotateX(-2deg) rotateY(3deg); }
+}
+
+@keyframes erbMetallicSweep {
+  0%, 60% { transform: translateX(-120%) rotate(8deg); }
+  100% { transform: translateX(130%) rotate(8deg); }
+}
+
+/* ===== 6. ACTIVE MASCOT COMPANION STRIP (DASHBOARD) ===== */
+.erb-mascot-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, var(--card-elev), var(--card));
+  border: 1.5px solid var(--erb-card-border);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+}
+
+.erb-mascot-av {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1.5px solid var(--erb-frame-border);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  animation: erbMascotBob 3.2s ease-in-out infinite;
+}
+
+.erb-mascot-av svg { width: 42px; height: 42px; display: block; }
+
+.erb-mascot-txt { flex: 1; min-width: 0; }
+.erb-mascot-txt b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.erb-world-pill {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--btn-text);
+}
+
+.erb-mascot-txt p {
+  margin: 2px 0 0;
+  font-size: 0.77rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.erb-mascot-switch {
+  border: 1px solid var(--erb-frame-border);
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@keyframes erbMascotBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* ===== 7. FLOATING FROSTED BOTTOM NAVIGATION BAR ===== */
+#erb-bottom-nav {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100vw - 20px), 460px);
+  height: 66px;
+  padding: 6px 10px;
+  border-radius: 22px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1.5px solid var(--erb-frame-border);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), 0 0 24px var(--world-glow);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  z-index: 9400;
+}
+
+.erb-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 52px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: color 0.16s ease, transform 0.15s ease, background 0.16s ease;
+}
+
+.erb-nav-btn svg { width: 20px; height: 20px; }
+.erb-nav-btn.is-active {
+  color: var(--gold);
+  background: var(--accent-soft);
+}
+.erb-nav-btn:active { transform: scale(0.92); }
+
+.erb-nav-fab {
+  width: 52px;
+  height: 52px;
+  margin: -22px auto 0;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: var(--gold);
+  color: var(--btn-text);
+  font-size: 1.65rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--btn-shadow), 0 12px 28px var(--world-glow);
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.erb-nav-fab:active { transform: translateY(3px) scale(0.94); }
+
+/* Keep install & perm pills cleanly above Bottom Nav */
+#erb-perm-banner,
+#erb-install-btn {
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 78px) !important;
+}
+
+/* ===== 8. THEME WORLD PICKER CARDS (FREE VS PREMIUM BADGES) ===== */
+.erb-tier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 2px 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+}
+
+.erb-tier-head.pro { color: #fbbf24; }
+
+.erb-pro-lock {
+  margin-left: auto;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+/* ===== 9. INTERACTIVE DOOM PREMIUM GATE & HELP / BUG REPORT MODALS ===== */
+#erb-doom-modal,
+#erb-help-modal {
+  z-index: 100040;
+}
+
+.erb-pro-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 22px 20px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #0c1511 0%, #060907 100%);
+  color: #ecfdf5;
+  border: 1.5px solid rgba(34, 197, 94, 0.45);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 42px rgba(22, 163, 74, 0.28);
+  position: relative;
+}
+
+.erb-doom-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.erb-doom-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 45%, rgba(34, 197, 94, 0.32), #070d0a 72%);
+  border: 2px solid rgba(161, 168, 176, 0.5);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 32px rgba(34, 197, 94, 0.35);
+}
+
+.erb-doom-bubble {
+  padding: 12px 15px;
+  border-radius: 16px;
+  background: rgba(20, 34, 27, 0.9);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: #d1fae5;
+}
+
+.erb-doom-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.erb-doom-opt {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(161, 168, 176, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ecfdf5;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.erb-doom-opt:hover,
+.erb-doom-opt.is-picked {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.16);
+}
+
+.erb-doom-perks {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(34, 197, 94, 0.22);
+  font-size: 0.78rem;
+  color: #bbf7d0;
+}
+
+.erb-doom-terms {
+  font-size: 0.72rem;
+  color: #9ca3af;
+  line-height: 1.45;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  margin-bottom: 14px;
+}
+
+/* Help & Bug Report Modal */
+.erb-help-card {
+  width: 100%;
+  max-width: 450px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1.5px solid var(--erb-frame-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.erb-help-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px 0 12px;
+}
+
+.erb-help-chip {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--erb-card-border);
+  background: var(--card-elev);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.erb-help-chip.is-active {
+  border-color: var(--gold);
+  background: var(--accent-soft);
+  color: var(--gold);
+}
+
+.erb-help-card textarea,
+.erb-help-card input[type="text"] {
+  width: 100%;
+  padding: 11px 12px;
+  margin-bottom: 10px;
+  background: var(--card-elev);
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+
+.erb-help-meta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--card-elev);
+  margin-bottom: 12px;
+}
