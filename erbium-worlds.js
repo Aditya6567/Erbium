@@ -178,6 +178,8 @@
     activeTheme = world.id;
     document.documentElement.setAttribute('data-theme', world.id);
     document.body.setAttribute('data-theme', world.id);
+     document.documentElement.removeAttribute('style');
+    document.body.className = document.body.className.replace(/\btheme-[^\s]+/g, '').trim();
     localStorage.setItem(STORAGE_KEY, world.id);
     refreshMascotUI();
     refreshWorldsModal();
@@ -435,8 +437,10 @@
       const btn = e.target.closest('button[data-nav]');
       if (!btn) return;
       const act = btn.dataset.nav;
-      nav.querySelectorAll('.erb-nav-btn').forEach(b => b.classList.remove('is-active'));
-      if (btn.classList.contains('erb-nav-btn')) btn.classList.add('is-active');
+      if (act === 'home') {
+        nav.querySelectorAll('.erb-nav-btn').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+      }
 
       if (act === 'home') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
