@@ -92,7 +92,11 @@
       </div>
     `);
     modal.querySelectorAll('.ex-plan').forEach((btn) => {
-      btn.onclick = () => startUpiPayment(btn.dataset.plan);
+      btn.onclick = async () => {
+        modal.querySelectorAll('.ex-plan').forEach((b) => (b.disabled = true));
+        await startUpiPayment(btn.dataset.plan);
+        modal.querySelectorAll('.ex-plan').forEach((b) => (b.disabled = false));
+      };
     });
   }
 
