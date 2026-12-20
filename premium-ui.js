@@ -66,6 +66,18 @@
     try {
       state.me = await api('/me');
       state.loadedUid = user.uid;
+      if (state.me?.isAdmin && !document.getElementById('ex-admin-btn')) {
+        const dock = document.getElementById('switcher-dock');
+        if (dock) {
+          const btn = document.createElement('button');
+          btn.id = 'ex-admin-btn';
+          btn.className = 'picker-btn icon-only';
+          btn.title = 'Admin Panel';
+          btn.textContent = '🛡️';
+          btn.onclick = () => openAdminPayments();
+          dock.prepend(btn);
+        }
+      }
       document.documentElement.setAttribute('data-theme', state.me.theme || 'default');
       const notifs = await api('/notifications');
       if (notifs.unread > 0) toast(`${notifs.unread} naye notification hain`);
@@ -192,14 +204,41 @@
     });
   }
 
-  /* 4. Admin Pending Payments Panel */
+  /* 4. Admin Panel: Pro ON/OFF + Pending Payments */
   async function openAdminPayments() {
     try {
       const { payments } = await api('/admin/payments?status=pending');
       const modal = showModal(`
-        <h2>Pending Payments (${payments.length})</h2>
+        <h2>🛡️ Admin Control Panel</h2>
+
+        <div class="ex-card" style="margin-bottom:14px;">
+          <h3 style="margin:0 0 8px;">User Pro ON / OFF</h3>
+          <input id="ex-adm-uid" class="ex-input" placeholder="User ki Firebase UID daalo" style="margin-bottom:8px;">
+          <input id="ex-adm-days" class="ex-input" type="number" value="30" min="1" max="3650" placeholder="Kitne din? (default 30)" style="margin-bottom:8px;">
+          <div style="display:flex;gap:8px;">
+            <button id="ex-adm-on" class="ex-btn ex-primary" style="flex:1;">Pro ON ✅</button>
+            <button id="ex-adm-off" class="ex-btn" style="flex:1;">Pro OFF ❌</button>
+          </div>
+        </div>
+
+        <h3>Pending Payments (${payments.length})</h3>
         <div id="ex-adm-list">${payments.length ? '' : '<p class="ex-muted">Koi pending payment nahi hai.</p>'}</div>
       `);
+
+      // Pro ON / OFF buttons
+      const setPro = async (enable) => {
+        const user_id = modal.querySelector('#ex-adm-uid').value.trim();
+        const days = Number(modal.querySelector('#ex-adm-days').value) || 30;
+        if (!user_id) return toast('Pehle User ID daalo', 'error');
+        try {
+          await api('/admin/premium/set', { method: 'POST', body: { user_id, enable, days } });
+          toast(enable ? `Pro ON ho gaya (${days} din) ✅` : 'Pro OFF kar diya ❌');
+        } catch (e) { toast(e.message, 'error'); }
+      };
+      modal.querySelector('#ex-adm-on').onclick = () => setPro(true);
+      modal.querySelector('#ex-adm-off').onclick = () => setPro(false);
+
+      // Pending payments list
       const list = modal.querySelector('#ex-adm-list');
       payments.forEach((p) => {
         const card = document.createElement('div');
@@ -223,40 +262,3 @@
       });
     } catch (e) { toast(e.message, 'error'); }
   }
-
-  /* 5. Receipt Limit & Pro Badges */
-  async function checkReceiptAllowed() {
-    try { await api('/receipt/consume', { method: 'POST' }); return true; }
-    catch { return false; }
-  }
-
-  async function renderBadges(selector = '[data-user-id]') {
-    const els = [...document.querySelectorAll(selector)];
-    const ids = [...new Set(els.map((e) => e.dataset.userId).filter(Boolean))];
-    if (!ids.length) return;
-    const { premium } = await api(`/badges?ids=${encodeURIComponent(ids.join(','))}`);
-    const set = new Set(premium.map(String));
-    els.forEach((el) => {
-      if (set.has(String(el.dataset.userId)) && !el.querySelector('.ex-badge')) {
-        el.insertAdjacentHTML('beforeend', `<span class="ex-badge">PRO</span>`);
-      }
-    });
-  }
-
-  // Firebase auth load hone ka wait karke auto-init karo
-  let tries = 0;
-  const timer = setInterval(() => {
-    tries++;
-    if (getCurrentFirebaseUser()) {
-      init();
-      clearInterval(timer);
-    } else if (tries > 20) {
-      clearInterval(timer);
-    }
-  }, 500);
-
-  window.ErbiumPremium = {
-    init, state, openUpgradeModal, openThemePicker,
-    openAdminPayments, checkReceiptAllowed, renderBadges,
-  };
-})();
