@@ -826,3 +826,96 @@
   background: var(--card-elev);
   margin-bottom: 12px;
 }
+/* ===== PATCH v2: CONTRAST FIX, SCROLL SPACE & CLEANUP ===== */
+
+/* 1. Old Matcha Milk / legacy dark-green variables ko override karo */
+html[data-theme],
+body[data-theme] {
+  --text: var(--ink) !important;
+  --fg: var(--ink) !important;
+  --heading: var(--ink) !important;
+  --title: var(--ink) !important;
+  --brand: var(--gold) !important;
+  --primary: var(--gold) !important;
+  --deep: var(--ink) !important;
+  --dark: var(--ink) !important;
+  --ink-strong: var(--ink) !important;
+  --accent-ink: var(--ink) !important;
+}
+
+/* 2. Username, main spending total aur budget numbers ko crisp bright banao */
+#app h1,
+#app h2,
+#app h3,
+#app .ticket .big,
+#app .ticket .amount,
+#app .ticket .amt,
+#app .ticket .total,
+#app .ticket .num,
+#app .budget-card .spent,
+#app .budget-card .val,
+#app .budget-card strong,
+#app .user-name,
+#app .username,
+#app .welcome-name,
+#app [id*="user-name"],
+#app [id*="username"],
+#app [id*="total-spend"],
+#app [id*="spending"],
+#app [id*="budget-used"],
+#app [id*="saved"] {
+  color: var(--ink) !important;
+}
+/* ===== PATCH v2: CONTRAST FIX, SCROLL SPACE & CLEANUP ===== */
+
+/* 1. Old Matcha Milk / legacy dark-green variables ko override karo */
+html[data-theme],
+body[data-theme] {
+  --text: var(--ink) !important;
+  --fg: var(--ink) !important;
+  --heading: var(--ink) !important;
+  --title: var(--ink) !important;
+  --brand: var(--gold) !important;
+  --primary: var(--gold) !important;
+  --deep: var(--ink) !important;
+  --dark: var(--ink) !important;
+  --ink-strong: var(--ink) !important;
+  --accent-ink: var(--ink) !important;
+}
+
+/* 2. Username, main spending total aur budget numbers ko crisp bright banao */
+#app h1,
+#app h2,
+#app h3,
+#app .ticket .big,
+#app .ticket .amount,
+#app .ticket .amt,
+#app .ticket .total,
+#app .ticket .num,
+#app .budget-card .spent,
+#app .budget-card .val,
+#app .budget-card strong,
+#app .user-name,
+#app .username,
+#app .welcome-name,
+#app [id*="user-name"],
+#app [id*="username"],
+#app [id*="total-spend"],
+#app [id*="spending"],
+#app [id*="budget-used"],
+#app [id*="saved"] {
+  color: var(--ink) !important;
+}
+
+/* 3. Bottom nav bar ke neeche clean scroll space taaki last card na chhupe */
+body {
+  padding-bottom: 118px !important;
+}
+
+/* 4. Top-right purana duplicate theme switcher (Matcha Milk) hide karo */
+#theme-switcher,
+#theme-select,
+.theme-switcher,
+.theme-pill-wrap {
+  display: none !important;
+}
