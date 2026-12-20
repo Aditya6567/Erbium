@@ -1,13 +1,11 @@
 // premium-ui.js
 (() => {
-  // 👇 YAHAN APNA WORKER URL DAALO (bina last '/' ke)
   const API_BASE = "https://erbiumapi.erbium-97.workers.dev";
 
   const state = { me: null, loadedUid: null };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const isMobile = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-  // Firebase se logged-in user aur fresh token nikaalta hai
   function getCurrentFirebaseUser() {
     return window.erbiumAuth?.currentUser || window.firebase?.auth?.().currentUser || null;
   }
@@ -59,13 +57,15 @@
   }
   function closeModal() { document.querySelector('.ex-overlay')?.remove(); }
 
-  /* 1. Sync user status, theme aur notifications */
+  /* 1. Sync user status, theme, notifications & Admin button */
   async function init() {
     const user = getCurrentFirebaseUser();
     if (!user || state.loadedUid === user.uid) return;
     try {
       state.me = await api('/me');
       state.loadedUid = user.uid;
+      document.documentElement.setAttribute('data-theme', state.me.theme || 'default');
+
       if (state.me?.isAdmin && !document.getElementById('ex-admin-btn')) {
         const dock = document.getElementById('switcher-dock');
         if (dock) {
@@ -78,7 +78,7 @@
           dock.prepend(btn);
         }
       }
-      document.documentElement.setAttribute('data-theme', state.me.theme || 'default');
+
       const notifs = await api('/notifications');
       if (notifs.unread > 0) toast(`${notifs.unread} naye notification hain`);
     } catch (e) {
@@ -225,7 +225,6 @@
         <div id="ex-adm-list">${payments.length ? '' : '<p class="ex-muted">Koi pending payment nahi hai.</p>'}</div>
       `);
 
-      // Pro ON / OFF buttons
       const setPro = async (enable) => {
         const user_id = modal.querySelector('#ex-adm-uid').value.trim();
         const days = Number(modal.querySelector('#ex-adm-days').value) || 30;
@@ -238,7 +237,6 @@
       modal.querySelector('#ex-adm-on').onclick = () => setPro(true);
       modal.querySelector('#ex-adm-off').onclick = () => setPro(false);
 
-      // Pending payments list
       const list = modal.querySelector('#ex-adm-list');
       payments.forEach((p) => {
         const card = document.createElement('div');
@@ -262,3 +260,39 @@
       });
     } catch (e) { toast(e.message, 'error'); }
   }
+
+  /* 5. Receipt Limit & Pro Badges */
+  async function checkReceiptAllowed() {
+    try { await api('/receipt/consume', { method: 'POST' }); return true; }
+    catch { return false; }
+  }
+
+  async function renderBadges(selector = '[data-user-id]') {
+    const els = [...document.querySelectorAll(selector)];
+    const ids = [...new Set(els.map((e) => e.dataset.userId).filter(Boolean))];
+    if (!ids.length) return;
+    const { premium } = await api(`/badges?ids=${encodeURIComponent(ids.join(','))}`);
+    const set = new Set(premium.map(String));
+    els.forEach((el) => {
+      if (set.has(String(el.dataset.userId)) && !el.querySelector('.ex-badge')) {
+        el.insertAdjacentHTML('beforeend', `<span class="ex-badge">PRO</span>`);
+      }
+    });
+  }
+
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    if (getCurrentFirebaseUser()) {
+      init();
+      clearInterval(timer);
+    } else if (tries > 20) {
+      clearInterval(timer);
+    }
+  }, 500);
+
+  window.ErbiumPremium = {
+    init, state, openUpgradeModal, openThemePicker,
+    openAdminPayments, checkReceiptAllowed, renderBadges,
+  };
+})();
