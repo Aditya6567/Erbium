@@ -168,5 +168,9 @@ match /reviews/{rid} {
         );
       }
     }
+    match /bugReports/{reportId} {
+      allow create: if request.auth != null;
+      allow read, update, delete: if false;
+    }
   }
 }
