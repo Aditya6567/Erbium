@@ -515,7 +515,58 @@
       clearInterval(timer);
     }
   }, 500);
+/* 7. Auto ⭐ PRO Badge on Profile & Group Members */
+  const proUids = new Set();
 
+  async function syncProBadges() {
+    const store = window.ErbiumStore || {};
+    const uids = new Set();
+    if (store.me?.uid) uids.add(store.me.uid);
+    (store.groups || []).forEach((g) => (g.members || []).forEach((u) => uids.add(u)));
+    if (!uids.size) return;
+
+    try {
+      const { premium } = await api(`/badges?ids=${encodeURIComponent([...uids].join(','))}`);
+      proUids.clear();
+      premium.forEach((u) => proUids.add(String(u)));
+      if (state.me?.premium && store.me?.uid) proUids.add(String(store.me.uid));
+      paintProBadges();
+    } catch {}
+  }
+
+  function paintProBadges() {
+    const store = window.ErbiumStore || {};
+    const app = document.getElementById('app');
+    if (!app || !proUids.size) return;
+
+    // 1. Current user ke header naam pe ⭐ PRO
+    if (store.me?.uid && proUids.has(String(store.me.uid))) {
+      const who = app.querySelector('.who b');
+      if (who && !who.querySelector('.ex-badge')) {
+        who.insertAdjacentHTML('beforeend', ' <span class="ex-badge">⭐ PRO</span>');
+      }
+    }
+
+    // 2. Group Members list mein Pro users ke naam pe ⭐ PRO
+    const proNames = new Set();
+    (store.groups || []).forEach((g) => {
+      Object.entries(g.memberNames || {}).forEach(([uid, name]) => {
+        if (proUids.has(String(uid)) && name) proNames.add(name.trim().toLowerCase());
+      });
+    });
+
+    app.querySelectorAll('.item b, .member b, .who b').forEach((el) => {
+      if (el.querySelector('.ex-badge')) return;
+      const txt = el.textContent.replace(/\(you\)/i, '').trim().toLowerCase();
+      if (proNames.has(txt)) {
+        el.insertAdjacentHTML('beforeend', ' <span class="ex-badge">⭐ PRO</span>');
+      }
+    });
+  }
+
+  window.addEventListener('erbium:sync', () => syncProBadges());
+  const appEl = document.getElementById('app');
+  if (appEl) new MutationObserver(() => paintProBadges()).observe(appEl, { childList: true, subtree: true });
   window.ErbiumPremium = {
     init, state, openProHub, openUpgradeModal, openThemePicker,
     openAdminPayments, openBillScanner, openSpendingGuard,
