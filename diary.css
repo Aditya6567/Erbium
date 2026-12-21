@@ -1,0 +1,55 @@
+/* diary.css — Erbium Diary (uses your theme variables: --paper --card --ink --muted --line) */
+.dy-lock-scroll{overflow:hidden}
+.dy-ov{position:fixed;inset:0;z-index:100050;display:none;align-items:flex-end;justify-content:center;background:rgba(20,20,20,.45);backdrop-filter:blur(4px)}
+.dy-ov.show{display:flex}
+.dy-panel{width:min(640px,100%);max-height:94vh;overflow-y:auto;background:var(--paper,#f6f3ee);color:var(--ink,#1f2421);border-radius:26px 26px 0 0;padding:16px 16px calc(28px + env(safe-area-inset-bottom,0px));animation:dyUp .28s ease}
+@media(min-width:700px){.dy-ov{align-items:center}.dy-panel{border-radius:26px}}
+@keyframes dyUp{from{transform:translateY(40px);opacity:0}}
+.dy-top{display:flex;justify-content:space-between;align-items:center;font-size:1.15rem;margin-bottom:10px}
+.dy-x{border:0;background:var(--card,#fff);color:inherit;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1rem}
+.dy-tabs{display:flex;gap:6px;background:var(--card,#fff);padding:5px;border-radius:16px;margin-bottom:12px;border:1px solid var(--line,#0001)}
+.dy-tabs button{flex:1;border:0;background:none;color:inherit;padding:10px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.dy-tabs button.on{background:var(--ink,#222);color:var(--btn-text,#fff)}
+#dy-gsel{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#0002);background:var(--card,#fff);color:inherit;font:inherit;margin-bottom:8px}
+.dy-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dy-stats span{background:var(--card,#fff);border:1px solid var(--line,#0001);padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:600}
+.dy-cal{background:var(--card,#fff);border:1px solid var(--line,#0001);border-radius:18px;padding:12px;margin-bottom:12px}
+.dy-cal b{font-size:.85rem;color:var(--muted,#666)}
+.dy-cal div{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center}
+.dy-cal i{font-style:normal;height:34px;display:grid;place-items:center;border-radius:10px;font-size:1.15rem}
+.dy-cal i small{font-size:.7rem;color:var(--muted,#666);opacity:.6}
+.dy-cal i.today{outline:2px solid var(--gold,#9a7b4f)}
+.dy-box{background:var(--card,#fff);border:1px solid var(--line,#0001);border-radius:20px;padding:14px;margin-bottom:16px;display:grid;gap:10px}
+.dy-prompt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:14px;background:var(--paper,#f6f3ee);font-size:.88rem;cursor:pointer}
+.dy-prompt button{border:0;background:none;font-size:1.3rem;cursor:pointer;transition:transform .3s}
+.dy-prompt button:active{transform:rotate(300deg) scale(1.2)}
+.dy-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dy-mood{border:2px solid transparent;background:var(--paper,#f6f3ee);border-radius:14px;width:42px;height:42px;font-size:1.4rem;cursor:pointer;transition:transform .15s}
+.dy-mood.on{border-color:var(--gold,#9a7b4f);transform:scale(1.15)}
+.dy-dot{width:28px;height:28px;border-radius:50%;border:2px solid #0002;cursor:pointer}
+.dy-dot.on{outline:3px solid var(--gold,#9a7b4f);outline-offset:2px}
+#dy-txt{width:100%;box-sizing:border-box;border:1px solid var(--line,#0002);border-radius:14px;padding:12px;font:inherit;background:var(--paper,#f6f3ee);color:inherit;resize:vertical;min-height:96px}
+.dy-seal{font-size:.85rem;color:var(--muted,#666);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dy-seal input[type=date]{border:1px solid var(--line,#0002);border-radius:8px;padding:4px 6px;background:var(--paper,#f6f3ee);color:inherit;font:inherit}
+.dy-save{border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;background:var(--ink,#222);color:var(--btn-text,#fff);cursor:pointer;transition:transform .15s}
+.dy-save:active{transform:scale(.97)}.dy-save:disabled{opacity:.6}
+#dy-feed{display:grid;gap:14px}
+.dy-note{position:relative;color:#2b2b2b;border-radius:6px 6px 18px 6px;padding:14px 16px;box-shadow:0 6px 14px #0002;transform:rotate(-.6deg)}
+.dy-note.alt{transform:rotate(.7deg)}
+.dy-note::before{content:"";position:absolute;top:-8px;left:50%;width:54px;height:16px;margin-left:-27px;background:#fff8;border-radius:3px;box-shadow:0 1px 3px #0002}
+.dy-note header{display:flex;align-items:center;gap:10px}
+.dy-note header div{flex:1;display:grid}.dy-note small{opacity:.65}
+.dy-m{font-size:1.9rem}
+.dy-note p{margin:10px 0 4px;white-space:pre-wrap;word-break:break-word;line-height:1.5}
+.dy-del{border:0;background:none;cursor:pointer;opacity:.5;font-size:1rem}.dy-del:hover{opacity:1}
+.dy-badge{margin-top:8px;font-size:.75rem;background:#0001;display:inline-block;padding:3px 9px;border-radius:999px}
+.dy-lock{text-align:center;padding:22px 8px;font-weight:700;filter:saturate(.6)}
+.dy-rx{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.dy-rx button{border:1px solid #0002;background:#fff8;border-radius:999px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer;transition:transform .15s}
+.dy-rx button:active{transform:scale(1.25)}.dy-rx button.on{background:#fff;border-color:#2b2b2b}
+.dy-empty{text-align:center;color:var(--muted,#666);padding:24px 8px}
+.dy-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:100060;background:var(--ink,#222);color:var(--btn-text,#fff);padding:11px 18px;border-radius:999px;font-weight:600;box-shadow:0 8px 24px #0004;animation:dyUp .25s ease;max-width:90vw;text-align:center}
+.dy-confetti{position:fixed;inset:0;z-index:100059;pointer-events:none;overflow:hidden}
+.dy-confetti i{position:absolute;top:-30px;left:var(--x);font-style:normal;font-size:1.5rem;animation:dyFall 1.6s var(--d) ease-in forwards;transform:rotate(var(--r))}
+@keyframes dyFall{to{top:105%;transform:rotate(calc(var(--r) + 360deg))}}
+@media(prefers-reduced-motion:reduce){.dy-note,.dy-note.alt{transform:none}.dy-confetti{display:none}}
