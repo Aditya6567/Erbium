@@ -487,7 +487,9 @@ function scheduleRender(immediate = false) {
 function renderNow() {
   if (!ready) return;
   const ae = document.activeElement;
-  const typingChat = !!(ae && ae.closest && ae.closest("#messageForm"));
+  const typingChat = !!(ae && ae.closest && (ae.closest("#messageForm") || ae.closest("#erb-chat-root") || ae.closest("#erb-diary-root")));
+  const liveKey = !me ? "auth" : currentGroupId ? `g:${currentGroupId}:${tab}` : `h:${homeTab}`;
+  if (typingChat && liveKey === lastViewKey) return;
   const typingSearch = !!(ae && ae.id === "expSearchInput");
   const typingUid = !!(ae && ae.id === "uidSearchInput");
   const oldScroll = $("chatScroll");
@@ -529,6 +531,9 @@ function renderNow() {
     chatShown = messages.length;
     sc.scrollTop = fresh || oldTop === null ? sc.scrollHeight : oldTop;
   }
+  window.dispatchEvent(new CustomEvent("erbium:rendered", {
+    detail: { me, homeTab, currentGroupId, tab }
+  }));
 }
 
 function renderAuth() {
@@ -621,7 +626,9 @@ function friendsView() {
             </span>
           </span>
           <div class="friend-acts">
-            <button type="button" class="mini neutral" data-act="viewUserProfile" data-uid="${esc(u.uid)}">Profile</button>
+            <button type="button" class="mini neutral" data-act="openDM" data-uid="${esc(f.uid)}">💬 Chat</button>
+          <button type="button" class="mini neutral" data-act="viewUserProfile" data-uid="${esc(f.uid)}">Profile</button>
+          <button type="button" class="mini" data-act="removeFriend" data-uid="${esc(f.uid)}">Remove</button>
             ${actionBtn}
           </div>
         </div>
@@ -860,13 +867,20 @@ function renderHome() {
         <button class="link-btn" data-act="logout">Log out</button>
       </div>
     </header>
-    <nav class="tabs">
+    <nav class="tabs" style="overflow-x:auto;">
       <button class="${homeTab === "dashboard" ? "on" : ""}" data-act="homeTab" data-tab="dashboard">Home</button>
       <button class="${homeTab === "groups" ? "on" : ""}" data-act="homeTab" data-tab="groups">Groups</button>
+      <button class="${homeTab === "chats" ? "on" : ""}" data-act="homeTab" data-tab="chats">Chats</button>
+      <button class="${homeTab === "diary" ? "on" : ""}" data-act="homeTab" data-tab="diary">Diary</button>
       <button class="${homeTab === "friends" ? "on" : ""}" data-act="homeTab" data-tab="friends">Friends${friendRequests.length ? `<i>${friendRequests.length}</i>` : ""}</button>
       <button class="${homeTab === "personal" ? "on" : ""}" data-act="homeTab" data-tab="personal">Personal</button>
     </nav>
-    ${homeTab === "dashboard" ? dashboardView() : homeTab === "friends" ? friendsView() : homeTab === "personal" ? personalView() : groupsView()}`;
+    ${homeTab === "dashboard" ? dashboardView()
+      : homeTab === "chats" ? `<div id="erb-chat-mount"></div>`
+      : homeTab === "diary" ? `<div id="erb-diary-mount"></div>`
+      : homeTab === "friends" ? friendsView()
+      : homeTab === "personal" ? personalView()
+      : groupsView()}`;
 }
 
 function amtHtml(v) {
@@ -1097,8 +1111,12 @@ function renderGroup(g) {
   const bal = calcBalances(g);
   const mine = bal[me.uid] || 0;
   const realCount = expenses.filter(e => !e.isSettlement && e.category !== "settlement").length;
-  const tabs = [["balances", "Balances"], ["expenses", "Expenses"], ["members", "Members"], ["chat", "Chat"]];
-  const body = tab === "expenses" ? expensesTab(g) : tab === "members" ? membersTab(g) : tab === "chat" ? chatTab(g) : balancesTab(g, bal);
+  const tabs = [["balances", "Balances"], ["expenses", "Expenses"], ["members", "Members"], ["diary", "Diary"], ["chat", "Chat"]];
+  const body = tab === "expenses" ? expensesTab(g)
+    : tab === "members" ? membersTab(g)
+    : tab === "diary" ? `<div id="erb-diary-mount"></div>`
+    : tab === "chat" ? `<div id="erb-chat-mount"></div>`
+    : balancesTab(g, bal);
 
   $app.innerHTML = `
     <header class="top">
@@ -1389,7 +1407,7 @@ async function openUserProfile(uid) {
     const mutual = groups.filter(g => g.members && g.members.includes(uid));
     let actionRow = `<button type="button" class="btn ghost" data-act="closeModal">Close</button>`;
     if (!isMe) {
-      if (isFriend) actionRow = `<div class="row-btns"><button type="button" class="btn ghost" data-act="closeModal">Close</button><button type="button" class="btn danger" data-act="removeFriendModal" data-uid="${esc(uid)}">Remove friend</button></div>`;
+      if (isFriend) actionRow = `<div class="row-btns"><button type="button" class="btn primary" data-act="openDM" data-uid="${esc(uid)}">💬 Message</button><button type="button" class="btn danger" data-act="removeFriendModal" data-uid="${esc(uid)}">Remove friend</button></div>`;
       else if (hasReq) actionRow = `<div class="row-btns"><button type="button" class="btn ghost" data-act="declineFriendModal" data-uid="${esc(uid)}">Decline</button><button type="button" class="btn primary" data-act="acceptFriendModal" data-uid="${esc(uid)}">Accept friend</button></div>`;
       else actionRow = `<div class="row-btns"><button type="button" class="btn ghost" data-act="closeModal">Close</button><button type="button" class="btn primary" data-act="sendFriendReqModal" data-uid="${esc(uid)}">+ Add friend</button></div>`;
     }
@@ -2182,6 +2200,16 @@ document.addEventListener("click", async e => {
       break;
     }
     case "closeModal": closeModal(); break;
+    case "openDM": {
+      const dmUid = el.dataset.uid;
+      if (!dmUid) break;
+      closeModal();
+      if (currentGroupId) closeGroup();
+      homeTab = "chats";
+      scheduleRender(true);
+      setTimeout(() => window.ErbiumChat?.openPrivateWith(dmUid), 50);
+      break;
+    }
     case "openGroup": openGroup(el.dataset.id); break;
     case "back": closeGroup(); break;
     case "tab": tab = el.dataset.tab; if (tab === "chat") chatShown = -1; scheduleRender(true); break;
