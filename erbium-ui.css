@@ -1,11 +1,227 @@
 /* ==========================================================================
-   ERBIUM — PRO UI v3 & 6 THEME WORLDS ENGINE (erbium-ui.css)
-   Free: Obsidian (Panther), Volt (Blitz), Frost (Cryo)
-   Premium: Raghav (Jatayu), Victor (Doom), Multiverse (Groot)
+   ERBIUM — PRO UI v4 (6 FREE STATIC THEMES + 6 PREMIUM ANIMATED WORLDS)
+   File: erbium-ui.css
    ========================================================================== */
 
-/* ===== 1. ALL 6 THEME WORLD TOKENS ===== */
+/* ==========================================================================
+   1. FREE STATIC COLOUR THEMES (ZERO ANIMATION, ULTRA-CLEAN FINTECH LOOK)
+   ========================================================================== */
+
+/* FREE 6 (DEFAULT): Obsidian Black + Chrome Silver + Laser Crimson Red */
 :root,
+[data-theme="crimson-chrome"] {
+  --ink: #f1f5f9;
+  --paper: #060608;
+  --white: #101116;
+  --card: #101116;
+  --card-elev: #191b24;
+  --muted: #a6b0c0;
+  --line: rgba(203, 213, 225, 0.22);
+  --gold: #ff1e42;
+  --gold-deep: #be123c;
+  --accent-2: #d4dce8;
+  --accent-soft: rgba(255, 30, 66, 0.18);
+  --btn-text: #ffffff;
+  --btn-shadow: #880d22;
+  --pos: #34d399;
+  --neg: #ff3b5c;
+  --warn: #fbbf24;
+  --pos-bg: rgba(52, 211, 153, 0.15);
+  --neg-bg: rgba(255, 59, 92, 0.16);
+  --invite-bg: #171922;
+  --invite-text: #f1f5f9;
+  --invite-sub: #cbd5e1;
+  --chip-bg: #ff1e42;
+  --chip-text: #ffffff;
+  --toast-bg: #171922;
+  --toast-text: #f1f5f9;
+  --glass-bg: rgba(14, 15, 20, 0.94);
+  --nav-bg: rgba(10, 11, 15, 0.95);
+  --erb-frame-border: rgba(203, 213, 225, 0.34);
+  --erb-card-border: rgba(203, 213, 225, 0.16);
+  --erb-card-border-hover: rgba(255, 30, 66, 0.6);
+  --world-glow: rgba(255, 30, 66, 0.28);
+}
+
+/* FREE 1: Black Cherry + Porcelain + Vermilion */
+[data-theme="cherry"] {
+  --ink: #faf5ef;
+  --paper: #16060b;
+  --white: #220a12;
+  --card: #220a12;
+  --card-elev: #2f0f19;
+  --muted: #d9bcc2;
+  --line: rgba(250, 245, 239, 0.18);
+  --gold: #e63926;
+  --gold-deep: #b82516;
+  --accent-2: #ff6044;
+  --accent-soft: rgba(230, 57, 38, 0.2);
+  --btn-text: #faf5ef;
+  --btn-shadow: #7f170d;
+  --pos: #4ade80;
+  --neg: #ff6b6b;
+  --warn: #fbbf24;
+  --pos-bg: rgba(74, 222, 128, 0.15);
+  --neg-bg: rgba(255, 107, 107, 0.16);
+  --invite-bg: #2e0e18;
+  --invite-text: #faf5ef;
+  --invite-sub: #f5d0c8;
+  --chip-bg: #e63926;
+  --chip-text: #faf5ef;
+  --toast-bg: #2e0e18;
+  --toast-text: #faf5ef;
+  --glass-bg: rgba(28, 8, 15, 0.94);
+  --nav-bg: rgba(20, 6, 11, 0.95);
+  --erb-frame-border: rgba(230, 57, 38, 0.38);
+  --erb-card-border: rgba(250, 245, 239, 0.14);
+  --erb-card-border-hover: rgba(255, 96, 68, 0.62);
+  --world-glow: rgba(230, 57, 38, 0.28);
+}
+
+/* FREE 2: Ice Blue + Midnight Navy + Tangerine */
+[data-theme="midnight-ice"] {
+  --ink: #ecf7ff;
+  --paper: #071024;
+  --white: #0e1b38;
+  --card: #0e1b38;
+  --card-elev: #15274d;
+  --muted: #9bd2f7;
+  --line: rgba(155, 210, 247, 0.22);
+  --gold: #ff7b1c;
+  --gold-deep: #d95d04;
+  --accent-2: #7dd3fc;
+  --accent-soft: rgba(255, 123, 28, 0.2);
+  --btn-text: #120800;
+  --btn-shadow: #9a3412;
+  --pos: #34d399;
+  --neg: #fb7185;
+  --warn: #fbbf24;
+  --pos-bg: rgba(52, 211, 153, 0.15);
+  --neg-bg: rgba(251, 113, 133, 0.16);
+  --invite-bg: #122245;
+  --invite-text: #ecf7ff;
+  --invite-sub: #bae6fd;
+  --chip-bg: #ff7b1c;
+  --chip-text: #120800;
+  --toast-bg: #122245;
+  --toast-text: #ecf7ff;
+  --glass-bg: rgba(11, 22, 46, 0.94);
+  --nav-bg: rgba(8, 16, 35, 0.96);
+  --erb-frame-border: rgba(125, 211, 252, 0.36);
+  --erb-card-border: rgba(125, 211, 252, 0.18);
+  --erb-card-border-hover: rgba(255, 123, 28, 0.65);
+  --world-glow: rgba(255, 123, 28, 0.26);
+}
+
+/* FREE 3: Midnight Black + Pure White + Vibrant Golden Yellow */
+[data-theme="noir-gold"] {
+  --ink: #ffffff;
+  --paper: #050507;
+  --white: #101014;
+  --card: #101014;
+  --card-elev: #1a1a21;
+  --muted: #bcbcc9;
+  --line: rgba(255, 255, 255, 0.16);
+  --gold: #ffd000;
+  --gold-deep: #ca9a00;
+  --accent-2: #ffe55c;
+  --accent-soft: rgba(255, 208, 0, 0.18);
+  --btn-text: #070709;
+  --btn-shadow: #8a6700;
+  --pos: #4ade80;
+  --neg: #fb7185;
+  --warn: #ffd000;
+  --pos-bg: rgba(74, 222, 128, 0.15);
+  --neg-bg: rgba(251, 113, 133, 0.16);
+  --invite-bg: #16161c;
+  --invite-text: #ffffff;
+  --invite-sub: #fef08a;
+  --chip-bg: #ffd000;
+  --chip-text: #070709;
+  --toast-bg: #16161c;
+  --toast-text: #ffffff;
+  --glass-bg: rgba(13, 13, 17, 0.95);
+  --nav-bg: rgba(9, 9, 12, 0.96);
+  --erb-frame-border: rgba(255, 208, 0, 0.38);
+  --erb-card-border: rgba(255, 255, 255, 0.14);
+  --erb-card-border-hover: rgba(255, 208, 0, 0.68);
+  --world-glow: rgba(255, 208, 0, 0.24);
+}
+
+/* FREE 4 (LIGHT): Warm Ivory + Deep Teal Green + Coral Orange */
+[data-theme="ivory-teal"] {
+  --ink: #0b3a3e;
+  --paper: #faf5eb;
+  --white: #ffffff;
+  --card: #ffffff;
+  --card-elev: #f3ecdf;
+  --muted: #2d6368;
+  --line: rgba(11, 58, 62, 0.16);
+  --gold: #ff6b4a;
+  --gold-deep: #d94a2b;
+  --accent-2: #0f5c63;
+  --accent-soft: rgba(255, 107, 74, 0.16);
+  --btn-text: #ffffff;
+  --btn-shadow: #a8331a;
+  --pos: #0d7a5f;
+  --neg: #d93829;
+  --warn: #c77700;
+  --pos-bg: #d9f5eb;
+  --neg-bg: #ffe5e0;
+  --invite-bg: #0b3a3e;
+  --invite-text: #faf5eb;
+  --invite-sub: #ffd6cc;
+  --chip-bg: #0b3a3e;
+  --chip-text: #faf5eb;
+  --toast-bg: #0b3a3e;
+  --toast-text: #faf5eb;
+  --glass-bg: rgba(255, 252, 246, 0.96);
+  --nav-bg: rgba(250, 245, 235, 0.96);
+  --erb-frame-border: rgba(11, 58, 62, 0.24);
+  --erb-card-border: rgba(11, 58, 62, 0.14);
+  --erb-card-border-hover: rgba(255, 107, 74, 0.58);
+  --world-glow: rgba(255, 107, 74, 0.2);
+}
+
+/* FREE 5 (LIGHT): Powder Blue + Soft Lavender White + Warm Sunset Peach */
+[data-theme="sunset-mist"] {
+  --ink: #1c2440;
+  --paper: #f5f2fc;
+  --white: #ffffff;
+  --card: #ffffff;
+  --card-elev: #e9f2fe;
+  --muted: #506086;
+  --line: rgba(125, 180, 245, 0.36);
+  --gold: #f47458;
+  --gold-deep: #d45237;
+  --accent-2: #8ec5fc;
+  --accent-soft: rgba(244, 116, 88, 0.16);
+  --btn-text: #ffffff;
+  --btn-shadow: #b03d25;
+  --pos: #059669;
+  --neg: #e11d48;
+  --warn: #d97706;
+  --pos-bg: #dcfce7;
+  --neg-bg: #ffe4e6;
+  --invite-bg: #1e284a;
+  --invite-text: #f5f2fc;
+  --invite-sub: #ffd4c4;
+  --chip-bg: #f47458;
+  --chip-text: #ffffff;
+  --toast-bg: #1e284a;
+  --toast-text: #f5f2fc;
+  --glass-bg: rgba(255, 255, 255, 0.95);
+  --nav-bg: rgba(245, 242, 252, 0.96);
+  --erb-frame-border: rgba(142, 197, 252, 0.65);
+  --erb-card-border: rgba(142, 197, 252, 0.42);
+  --erb-card-border-hover: rgba(244, 116, 88, 0.62);
+  --world-glow: rgba(244, 116, 88, 0.22);
+}
+
+/* ==========================================================================
+   2. PREMIUM ANIMATED WORLDS (ALL 6 WITH LIVE CANVAS + MASCOTS)
+   ========================================================================== */
+
 [data-theme="obsidian"] {
   --ink: #f8f6ff;
   --paper: #06040b;
@@ -34,10 +250,10 @@
   --toast-text: #f8f6ff;
   --glass-bg: rgba(14, 10, 24, 0.84);
   --nav-bg: rgba(12, 8, 22, 0.92);
-  --erb-frame-border: rgba(192, 132, 252, 0.45);
-  --erb-card-border: rgba(168, 85, 247, 0.24);
-  --erb-card-border-hover: rgba(232, 121, 249, 0.65);
-  --world-glow: rgba(168, 85, 247, 0.42);
+  --erb-frame-border: rgba(192, 132, 252, 0.52);
+  --erb-card-border: rgba(168, 85, 247, 0.26);
+  --erb-card-border-hover: rgba(232, 121, 249, 0.7);
+  --world-glow: rgba(168, 85, 247, 0.45);
 }
 
 [data-theme="volt"] {
@@ -66,12 +282,12 @@
   --chip-text: #140407;
   --toast-bg: #2b0b12;
   --toast-text: #fff7f7;
-  --glass-bg: rgba(24, 6, 11, 0.85);
+  --glass-bg: rgba(24, 6, 11, 0.84);
   --nav-bg: rgba(18, 4, 8, 0.92);
-  --erb-frame-border: rgba(255, 183, 3, 0.44);
+  --erb-frame-border: rgba(255, 183, 3, 0.5);
   --erb-card-border: rgba(239, 35, 60, 0.28);
-  --erb-card-border-hover: rgba(255, 183, 3, 0.72);
-  --world-glow: rgba(239, 35, 60, 0.42);
+  --erb-card-border-hover: rgba(255, 183, 3, 0.74);
+  --world-glow: rgba(239, 35, 60, 0.46);
 }
 
 [data-theme="frost"] {
@@ -100,15 +316,14 @@
   --chip-text: #ffffff;
   --toast-bg: #0c2340;
   --toast-text: #ffffff;
-  --glass-bg: rgba(255, 255, 255, 0.86);
+  --glass-bg: rgba(255, 255, 255, 0.85);
   --nav-bg: rgba(242, 249, 255, 0.94);
-  --erb-frame-border: rgba(14, 165, 233, 0.4);
+  --erb-frame-border: rgba(14, 165, 233, 0.46);
   --erb-card-border: rgba(14, 165, 233, 0.22);
-  --erb-card-border-hover: rgba(2, 132, 199, 0.55);
-  --world-glow: rgba(56, 189, 248, 0.34);
+  --erb-card-border-hover: rgba(2, 132, 199, 0.58);
+  --world-glow: rgba(56, 189, 248, 0.36);
 }
 
-/* --- PREMIUM WORLD 1: RAGHAV (Jatayu • Epic Sunset Temple Gold) --- */
 [data-theme="raghav"] {
   --ink: #fffbeb;
   --paper: #160703;
@@ -143,7 +358,6 @@
   --world-glow: rgba(255, 123, 0, 0.55);
 }
 
-/* --- PREMIUM WORLD 2: VICTOR (Doom • Sovereign Emerald & Forged Titanium) --- */
 [data-theme="victor"] {
   --ink: #f0fdf4;
   --paper: #040a07;
@@ -178,7 +392,6 @@
   --world-glow: rgba(34, 197, 94, 0.54);
 }
 
-/* --- PREMIUM WORLD 3: MULTIVERSE (Groot • Radiating Yggdrasil Cyber Neon) --- */
 [data-theme="multiverse"] {
   --ink: #edfffa;
   --paper: #020c0e;
@@ -213,7 +426,9 @@
   --world-glow: rgba(0, 255, 136, 0.52);
 }
 
-/* ===== 2. KILL LEGACY DARK-GREEN / MATCHA MILK OVERRIDES & GUARANTEE BRIGHT FRONT TEXT ===== */
+/* ==========================================================================
+   3. UNIVERSAL CONTRAST LOCK (DARK & LIGHT THEMES ALWAYS RAZOR-SHARP)
+   ========================================================================== */
 html[data-theme],
 body[data-theme] {
   --text: var(--ink) !important;
@@ -234,38 +449,23 @@ body[data-theme] {
   color: var(--ink) !important;
 }
 
-/* Force crisp bright text on ALL dark themes so nothing ever hides */
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app h1,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app h2,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app h3,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app h4,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app strong,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app b,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app .ticket .big,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app .ticket .amount,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app .ticket .amt,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app .ticket .total,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app .budget-card .spent,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app .budget-card .val,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app .budget-card .num,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app .user-name,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app .username,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app .greeting-name,
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app [class*="amount"],
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app [class*="total"],
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app [class*="spent"],
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app [class*="saved"],
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app [class*="name"],
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app [id*="amount"],
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app [id*="total"],
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app [id*="spent"],
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app [id*="saved"],
-:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app [id*="name"] {
+/* Override legacy dark-green text on ALL dark themes (Free + Premium) */
+:is(
+  [data-theme="crimson-chrome"], [data-theme="cherry"], [data-theme="midnight-ice"], [data-theme="noir-gold"],
+  [data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]
+) #app,
+:is(
+  [data-theme="crimson-chrome"], [data-theme="cherry"], [data-theme="midnight-ice"], [data-theme="noir-gold"],
+  [data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]
+) #app :is(h1, h2, h3, h4, strong, b, .big, .amount, .amt, .total, .spent, .val, .num, .user-name, .username, .greeting-name, [class*="amount"], [class*="total"], [class*="spent"], [class*="saved"], [class*="name"], [id*="amount"], [id*="total"], [id*="spent"], [id*="saved"], [id*="name"]) {
   color: var(--ink) !important;
 }
 
-/* Keep muted/pos/neg/pro-badges & button text readable */
+/* Clean crisp ink on light themes */
+:is([data-theme="ivory-teal"], [data-theme="sunset-mist"], [data-theme="frost"]) #app :is(h1, h2, h3, strong, b, .big, .amount, .total, .spent, .user-name, .username) {
+  color: var(--ink) !important;
+}
+
 #app .muted, #app small { color: var(--muted) !important; }
 #app .pos, #app .positive { color: var(--pos) !important; }
 #app .neg, #app .negative { color: var(--neg) !important; }
@@ -279,7 +479,6 @@ body[data-theme] {
   opacity: 0.78 !important;
 }
 
-/* Hide old duplicate wallpaper & Matcha dropdowns */
 #bg-switcher,
 .wt-bg-row,
 #theme-switcher,
@@ -289,11 +488,11 @@ body[data-theme] {
   display: none !important;
 }
 
-body {
-  padding-bottom: 124px !important;
-}
+body { padding-bottom: 124px !important; }
 
-/* ===== 3. NEXT-LEVEL BUILT-IN THEME WORLD BACKGROUNDS ===== */
+/* ==========================================================================
+   4. BACKGROUNDS (CLEAN STATIC FOR FREE • ANIMATED WORLDS FOR PREMIUM)
+   ========================================================================== */
 #bg-layer {
   position: fixed !important;
   inset: 0 !important;
@@ -312,10 +511,52 @@ body {
   opacity: 0.96;
 }
 
+/* --- FREE STATIC BACKGROUNDS (NO ANIMATION) --- */
+[data-theme="crimson-chrome"] #bg-layer {
+  background:
+    radial-gradient(circle at 85% 12%, rgba(255, 30, 66, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(203, 213, 225, 0.08) 0%, transparent 45%),
+    #060608 !important;
+}
+
+[data-theme="cherry"] #bg-layer {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(230, 57, 38, 0.16) 0%, transparent 48%),
+    linear-gradient(160deg, #1b070d 0%, #120509 100%) !important;
+}
+
+[data-theme="midnight-ice"] #bg-layer {
+  background:
+    radial-gradient(circle at 15% 12%, rgba(125, 211, 252, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 88% 82%, rgba(255, 123, 28, 0.14) 0%, transparent 44%),
+    #071024 !important;
+}
+
+[data-theme="noir-gold"] #bg-layer {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 208, 0, 0.11) 0%, transparent 45%),
+    #050507 !important;
+}
+
+[data-theme="ivory-teal"] #bg-layer {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(255, 107, 74, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 10% 88%, rgba(11, 58, 62, 0.08) 0%, transparent 46%),
+    #faf5eb !important;
+}
+
+[data-theme="sunset-mist"] #bg-layer {
+  background:
+    radial-gradient(circle at 15% 12%, rgba(142, 197, 252, 0.35) 0%, transparent 48%),
+    radial-gradient(circle at 88% 82%, rgba(244, 116, 88, 0.2) 0%, transparent 48%),
+    #f5f2fc !important;
+}
+
+/* --- PREMIUM ANIMATED WORLD BACKDROPS --- */
 [data-theme="obsidian"] #bg-layer {
   background:
-    radial-gradient(circle at 20% 12%, rgba(168, 85, 247, 0.34) 0%, transparent 48%),
-    radial-gradient(circle at 82% 80%, rgba(232, 121, 249, 0.24) 0%, transparent 50%),
+    radial-gradient(circle at 20% 12%, rgba(168, 85, 247, 0.36) 0%, transparent 48%),
+    radial-gradient(circle at 82% 80%, rgba(232, 121, 249, 0.26) 0%, transparent 50%),
     repeating-linear-gradient(60deg, rgba(168, 85, 247, 0.06) 0 1px, transparent 1px 26px),
     repeating-linear-gradient(-60deg, rgba(168, 85, 247, 0.06) 0 1px, transparent 1px 26px),
     #06040b !important;
@@ -323,19 +564,18 @@ body {
 
 [data-theme="volt"] #bg-layer {
   background:
-    radial-gradient(ellipse at 50% 8%, rgba(255, 183, 3, 0.26) 0%, transparent 50%),
-    radial-gradient(circle at 85% 68%, rgba(239, 35, 60, 0.34) 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 8%, rgba(255, 183, 3, 0.28) 0%, transparent 50%),
+    radial-gradient(circle at 85% 68%, rgba(239, 35, 60, 0.36) 0%, transparent 52%),
     linear-gradient(160deg, #160409 0%, #0d0204 60%, #1d050a 100%) !important;
 }
 
 [data-theme="frost"] #bg-layer {
   background:
-    radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.32) 0%, transparent 45%),
-    radial-gradient(circle at 85% 25%, rgba(186, 230, 253, 0.6) 0%, transparent 50%),
+    radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.34) 0%, transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(186, 230, 253, 0.62) 0%, transparent 50%),
     linear-gradient(180deg, #d8f0ff 0%, #f0f9ff 55%, #ffffff 100%) !important;
 }
 
-/* PREMIUM RAGHAV: Dramatic Temple Sunrise + Fiery Crimson Horizon */
 [data-theme="raghav"] #bg-layer {
   background:
     radial-gradient(circle at 50% -5%, rgba(255, 196, 61, 0.52) 0%, rgba(234, 88, 12, 0.28) 32%, transparent 62%),
@@ -344,7 +584,6 @@ body {
     linear-gradient(175deg, #270c04 0%, #140602 52%, #2e0d05 100%) !important;
 }
 
-/* PREMIUM VICTOR: Sovereign Stained-Glass Emerald + Storm Backlight */
 [data-theme="victor"] #bg-layer {
   background:
     radial-gradient(circle at 50% 12%, rgba(250, 204, 21, 0.28) 0%, rgba(22, 163, 74, 0.36) 30%, transparent 62%),
@@ -354,7 +593,6 @@ body {
     #040a07 !important;
 }
 
-/* PREMIUM MULTIVERSE: Glowing Yggdrasil Emerald-Cyan Core + Magenta Glitch Halo */
 [data-theme="multiverse"] #bg-layer {
   background:
     radial-gradient(circle at 50% 24%, rgba(0, 255, 136, 0.36) 0%, rgba(0, 245, 212, 0.18) 34%, transparent 64%),
@@ -363,29 +601,35 @@ body {
     #020c0e !important;
 }
 
-/* ===== 4. PREMIUM EXCLUSIVE ANIMATED FRAME EFFECTS ===== */
+/* ==========================================================================
+   5. SHELL, PREMIUM SHIMMER, TACTILE 3D BUTTONS & CARDS
+   ========================================================================== */
 #app {
   position: relative;
   background: var(--glass-bg) !important;
-  backdrop-filter: blur(20px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
   border: 1.5px solid var(--erb-frame-border) !important;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.52), 0 0 42px var(--world-glow), 0 1px 0 rgba(255, 255, 255, 0.08) inset !important;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.38), 0 0 32px var(--world-glow) !important;
   margin-bottom: 24px !important;
 }
 
-/* Premium shimmer top-edge glow on Raghav, Victor & Multiverse */
-:is([data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app::before {
+:is([data-theme="ivory-teal"], [data-theme="sunset-mist"], [data-theme="frost"]) #app {
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.8) inset !important;
+}
+
+/* Exclusive animated top shimmer border on ALL 6 Premium Worlds */
+:is([data-theme="obsidian"], [data-theme="volt"], [data-theme="frost"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app::before {
   content: "";
   position: absolute;
   top: 0;
   left: 8%;
   right: 8%;
-  height: 2px;
+  height: 2.5px;
   border-radius: 999px;
   background: linear-gradient(90deg, transparent, var(--gold), var(--accent-2), var(--gold), transparent);
   background-size: 200% 100%;
-  animation: erbProShimmer 3.2s linear infinite;
+  animation: erbProShimmer 3s linear infinite;
   pointer-events: none;
   z-index: 2;
 }
@@ -393,12 +637,6 @@ body {
 @keyframes erbProShimmer {
   0% { background-position: 0% 50%; }
   100% { background-position: 200% 50%; }
-}
-
-/* Premium Royal Card Polish */
-:is([data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]) #app .ticket {
-  border-width: 1.8px !important;
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.45), 0 0 28px var(--world-glow) !important;
 }
 
 /* Tactile 3D Spring Buttons */
@@ -417,24 +655,19 @@ body {
 #modal .btn.primary,
 .sheet .btn.primary,
 .erb-btn-pro.primary {
-  background: linear-gradient(135deg, var(--gold), var(--accent-2)) !important;
+  background: var(--gold) !important;
   color: var(--btn-text) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
-  box-shadow:
-    0 5px 0 var(--btn-shadow),
-    0 12px 28px var(--world-glow),
-    0 1px 0 rgba(255, 255, 255, 0.38) inset !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 5px 0 var(--btn-shadow), 0 10px 24px var(--world-glow), 0 1px 0 rgba(255, 255, 255, 0.32) inset !important;
 }
 
 #app .btn.primary:hover,
-.erb-btn-pro.primary:hover {
-  transform: translateY(-2px) !important;
-}
+.erb-btn-pro.primary:hover { transform: translateY(-2px) !important; }
 
 #app .btn.primary:active,
 .erb-btn-pro.primary:active {
   transform: translateY(3px) scale(0.985) !important;
-  box-shadow: 0 1px 0 var(--btn-shadow), 0 4px 12px var(--world-glow) !important;
+  box-shadow: 0 1px 0 var(--btn-shadow), 0 4px 10px var(--world-glow) !important;
 }
 
 #app .btn.ghost,
@@ -443,7 +676,7 @@ body {
   background: var(--card-elev) !important;
   color: var(--ink) !important;
   border: 1.5px solid var(--erb-card-border) !important;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25) !important;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18) !important;
 }
 
 #app .panel,
@@ -455,7 +688,7 @@ body {
   background: var(--card) !important;
   border: 1.5px solid var(--erb-card-border) !important;
   border-radius: 18px !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14) !important;
 }
 
 #app .ticket {
@@ -471,7 +704,9 @@ body {
   border: 1.5px solid var(--erb-frame-border) !important;
 }
 
-/* ===== 5. FAMPAY-STYLE ANIMATED LOGIN HERO CARD ===== */
+/* ==========================================================================
+   6. FAMPAY-STYLE LOGIN CARD, COMPANION BANNER & BOTTOM NAV BAR
+   ========================================================================== */
 .erb-login-stage {
   display: flex;
   flex-direction: column;
@@ -487,9 +722,9 @@ body {
   height: 192px;
   border-radius: 22px;
   padding: 18px 20px;
-  background: linear-gradient(135deg, var(--card-elev) 0%, var(--paper) 55%, var(--gold-deep) 135%);
+  background: linear-gradient(135deg, var(--card-elev) 0%, var(--paper) 60%, var(--gold-deep) 140%);
   border: 1.5px solid var(--erb-frame-border);
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5), 0 0 40px var(--world-glow);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42), 0 0 34px var(--world-glow);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -501,7 +736,7 @@ body {
   content: "";
   position: absolute;
   inset: -40%;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.24) 50%, transparent 62%);
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.22) 50%, transparent 62%);
   transform: translateX(-100%) rotate(8deg);
   animation: erbMetallicSweep 4.2s ease-in-out infinite;
   pointer-events: none;
@@ -515,9 +750,9 @@ body {
   border: 1px solid var(--erb-frame-border);
 }
 .erb-vc-mid { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.erb-vc-copy b { display: block; font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.erb-vc-copy b { display: block; font-family: var(--font-display); font-size: 1.14rem; color: var(--ink); }
 .erb-vc-copy small { color: var(--muted); font-size: 0.76rem; }
-.erb-vc-mascot { width: 72px; height: 72px; flex-shrink: 0; filter: drop-shadow(0 6px 18px var(--world-glow)); }
+.erb-vc-mascot { width: 68px; height: 68px; flex-shrink: 0; }
 .erb-vc-mascot svg { width: 100%; height: 100%; display: block; }
 .erb-vc-foot { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
 
@@ -530,7 +765,7 @@ body {
   100% { transform: translateX(130%) rotate(8deg); }
 }
 
-/* ===== 6. PROMINENT HERO MASCOT COMPANION BANNER (TAP TO TALK!) ===== */
+/* Dashboard Companion / Theme Banner */
 .erb-mascot-strip {
   display: flex;
   align-items: center;
@@ -540,76 +775,39 @@ body {
   border-radius: 20px;
   background: linear-gradient(125deg, var(--card-elev) 0%, var(--card) 75%);
   border: 1.5px solid var(--erb-frame-border);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28), 0 0 22px var(--world-glow);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2), 0 0 18px var(--world-glow);
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.2s ease;
+  transition: transform 0.16s ease;
 }
-
-.erb-mascot-strip:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.34), 0 0 32px var(--world-glow);
-}
+.erb-mascot-strip:hover { transform: translateY(-2px); }
 
 .erb-mascot-av {
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
-  background: radial-gradient(circle at 50% 45%, var(--accent-soft), var(--paper) 82%);
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 45%, var(--accent-soft), var(--paper) 84%);
   border: 2px solid var(--gold);
-  box-shadow: 0 0 22px var(--world-glow);
+  box-shadow: 0 0 18px var(--world-glow);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  overflow: visible;
-  animation: erbMascotBob 3s ease-in-out infinite;
 }
-
-.erb-mascot-av svg {
-  width: 56px;
-  height: 56px;
-  display: block;
-  filter: drop-shadow(0 4px 10px var(--world-glow));
-}
+.erb-mascot-av.is-animated { animation: erbMascotBob 3s ease-in-out infinite; }
+.erb-mascot-av svg { width: 52px; height: 52px; display: block; }
 
 .erb-mascot-txt { flex: 1; min-width: 0; }
 .erb-mascot-txt b {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  font-family: var(--font-display);
-  font-size: 0.96rem;
-  color: var(--ink) !important;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 7px;
+  font-family: var(--font-display); font-size: 0.94rem; color: var(--ink) !important;
 }
-
 .erb-world-pill {
-  font-size: 0.64rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, var(--gold), var(--accent-2));
-  color: var(--btn-text) !important;
+  font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+  padding: 3px 8px; border-radius: 999px; background: var(--gold); color: var(--btn-text) !important;
 }
-
-.erb-mascot-txt p {
-  margin: 4px 0 0;
-  font-size: 0.8rem;
-  color: var(--muted) !important;
-  line-height: 1.4;
-}
-
+.erb-mascot-txt p { margin: 4px 0 0; font-size: 0.78rem; color: var(--muted) !important; line-height: 1.38; }
 .erb-mascot-switch {
-  border: 1.5px solid var(--erb-frame-border);
-  background: var(--accent-soft);
-  color: var(--ink) !important;
-  border-radius: 12px;
-  padding: 8px 13px;
-  font-size: 0.74rem;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
+  border: 1.5px solid var(--erb-frame-border); background: var(--accent-soft); color: var(--ink) !important;
+  border-radius: 12px; padding: 8px 13px; font-size: 0.74rem; font-weight: 800; cursor: pointer; white-space: nowrap;
 }
 
 @keyframes erbMascotBob {
@@ -617,7 +815,7 @@ body {
   50% { transform: translateY(-4px) scale(1.04); }
 }
 
-/* ===== 7. FLOATING FROSTED BOTTOM NAVIGATION BAR ===== */
+/* Floating Bottom Navigation Dock */
 #erb-bottom-nav {
   position: fixed;
   bottom: max(12px, env(safe-area-inset-bottom));
@@ -631,7 +829,7 @@ body {
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   border: 1.5px solid var(--erb-frame-border);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 28px var(--world-glow);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.44), 0 0 24px var(--world-glow);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
@@ -639,139 +837,78 @@ body {
 }
 
 .erb-nav-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  height: 52px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 0.66rem;
-  font-weight: 700;
-  border-radius: 14px;
-  cursor: pointer;
-  transition: color 0.16s ease, transform 0.15s ease, background 0.16s ease;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  height: 52px; border: 0; background: transparent; color: var(--muted);
+  font-size: 0.66rem; font-weight: 700; border-radius: 14px; cursor: pointer;
 }
-
 .erb-nav-btn svg { width: 20px; height: 20px; }
 .erb-nav-btn.is-active { color: var(--gold); background: var(--accent-soft); }
 .erb-nav-btn:active { transform: scale(0.92); }
 
 .erb-nav-fab {
-  width: 52px;
-  height: 52px;
-  margin: -22px auto 0;
-  border-radius: 18px;
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  background: linear-gradient(135deg, var(--gold), var(--accent-2));
-  color: var(--btn-text);
-  font-size: 1.65rem;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  box-shadow: 0 5px 0 var(--btn-shadow), 0 12px 28px var(--world-glow);
-  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  width: 52px; height: 52px; margin: -22px auto 0; border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.25); background: var(--gold); color: var(--btn-text);
+  font-size: 1.65rem; font-weight: 800; display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 5px 0 var(--btn-shadow), 0 12px 26px var(--world-glow);
 }
 .erb-nav-fab:active { transform: translateY(3px) scale(0.94); }
 
-#erb-perm-banner,
-#erb-install-btn {
+#erb-perm-banner, #erb-install-btn {
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + 80px) !important;
 }
 
-/* ===== 8. THEME WORLD PICKER & MODALS ===== */
+/* ==========================================================================
+   7. THEME PICKER, DOOM PREMIUM GATE & HELP / BUG REPORT MODALS
+   ========================================================================== */
 .erb-tier-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 12px 2px 7px;
-  font-size: 0.68rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--muted);
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 12px 2px 7px; font-size: 0.68rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted);
 }
 .erb-tier-head.pro { color: #fbbf24; }
 
+.erb-swatch-tri {
+  display: flex; align-items: center; gap: 4px;
+}
+.erb-swatch-dot {
+  width: 14px; height: 14px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
 .erb-pro-lock {
-  margin-left: auto;
-  font-size: 0.62rem;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: rgba(251, 191, 36, 0.18);
-  color: #fbbf24;
-  border: 1px solid rgba(251, 191, 36, 0.42);
+  margin-left: auto; font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+  background: rgba(251, 191, 36, 0.18); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.42);
 }
-
 .erb-pro-unlocked {
-  margin-left: auto;
-  font-size: 0.62rem;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: rgba(52, 211, 153, 0.18);
-  color: #34d399;
-  border: 1px solid rgba(52, 211, 153, 0.4);
+  margin-left: auto; font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+  background: rgba(52, 211, 153, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4);
 }
 
-#erb-doom-modal,
-#erb-help-modal { z-index: 100040; }
+#erb-doom-modal, #erb-help-modal { z-index: 100040; }
 
 .erb-pro-card {
-  width: 100%;
-  max-width: 440px;
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 22px 20px;
-  border-radius: 24px;
-  background: linear-gradient(160deg, #0c1a13 0%, #050a07 100%);
-  color: #ecfdf5;
-  border: 1.5px solid rgba(34, 197, 94, 0.55);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 48px rgba(34, 197, 94, 0.34);
+  width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 22px 20px; border-radius: 24px;
+  background: linear-gradient(160deg, #0c1a13 0%, #050a07 100%); color: #ecfdf5;
+  border: 1.5px solid rgba(34, 197, 94, 0.55); box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 48px rgba(34, 197, 94, 0.34);
 }
-
-.erb-doom-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
+.erb-doom-stage { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; margin-bottom: 14px; }
 .erb-doom-avatar {
-  width: 98px;
-  height: 98px;
-  border-radius: 24px;
+  width: 96px; height: 96px; border-radius: 24px;
   background: radial-gradient(circle at 50% 45%, rgba(34, 197, 94, 0.38), #06100b 74%);
-  border: 2px solid rgba(161, 168, 176, 0.55);
-  display: grid;
-  place-items: center;
+  border: 2px solid rgba(161, 168, 176, 0.55); display: grid; place-items: center;
   box-shadow: 0 0 36px rgba(34, 197, 94, 0.42);
 }
-
 .erb-doom-bubble {
-  padding: 12px 15px;
-  border-radius: 16px;
-  background: rgba(18, 36, 26, 0.92);
-  border: 1px solid rgba(34, 197, 94, 0.4);
-  font-size: 0.85rem;
-  line-height: 1.48;
-  color: #dcfce7;
+  padding: 12px 15px; border-radius: 16px; background: rgba(18, 36, 26, 0.92);
+  border: 1px solid rgba(34, 197, 94, 0.4); font-size: 0.85rem; line-height: 1.48; color: #dcfce7;
 }
-
 .erb-doom-opts { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 .erb-doom-opt {
-  width: 100%; padding: 12px 14px; border-radius: 14px;
+  width: 100%; padding: 11px 13px; border-radius: 14px;
   border: 1.5px solid rgba(161, 168, 176, 0.28); background: rgba(255, 255, 255, 0.05);
-  color: #ecfdf5; font-size: 0.84rem; font-weight: 700; text-align: left; cursor: pointer;
+  color: #ecfdf5; font-size: 0.82rem; font-weight: 700; text-align: left; cursor: pointer;
 }
 .erb-doom-opt:hover, .erb-doom-opt.is-picked { border-color: #22c55e; background: rgba(34, 197, 94, 0.2); }
-
 .erb-doom-perks {
   display: grid; gap: 7px; margin: 12px 0; padding: 12px; border-radius: 14px;
   background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(34, 197, 94, 0.26);
@@ -783,9 +920,9 @@ body {
 }
 
 .erb-help-card {
-  width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; padding: 20px;
+  width: 100%; max-width: 470px; max-height: 90vh; overflow-y: auto; padding: 20px;
   border-radius: 24px; background: var(--card); color: var(--ink);
-  border: 1.5px solid var(--erb-frame-border); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  border: 1.5px solid var(--erb-frame-border); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
 }
 .erb-help-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 12px; }
 .erb-help-chip {
