@@ -1,5 +1,6 @@
 /* ==========================================================================
-   ERBIUM — PRO THEME WORLDS v3, ZERO-BUG MASCOTS, AUTO-PRO UNLOCK & HELP
+   ERBIUM — PRO THEME ENGINE v4
+   6 Free Static Themes + 6 Premium Animated Worlds & Interactive Mascots
    File: erbium-worlds.js
    ========================================================================== */
 (function () {
@@ -8,14 +9,78 @@
   const STORAGE_KEY = 'erbium_world_theme';
   const BUG_LOCAL_KEY = 'erbium_local_bug_reports';
 
-  // ===== 1. ALL 6 THEME WORLDS CONFIG =====
-  const WORLDS = {
-    obsidian: {
+  // ===== 1. 6 FREE STATIC THEMES + 6 PREMIUM ANIMATED WORLDS =====
+  const THEMES = {
+    // --- FREE STATIC PALETTES (ZERO ANIMATION) ---
+    'crimson-chrome': {
+      id: 'crimson-chrome',
+      name: 'Crimson Chrome',
+      tier: 'free',
+      animated: false,
+      mascot: 'Erbium Classic',
+      tagline: 'Obsidian black, chrome silver & laser crimson red.',
+      lines: ['Clean, crisp, zero clutter. Upgrade to Pro for 6 Animated Worlds & Mascots.'],
+      swatch: ['#060608', '#d4dce8', '#ff1e42']
+    },
+    'cherry': {
+      id: 'cherry',
+      name: 'Black Cherry',
+      tier: 'free',
+      animated: false,
+      mascot: 'Erbium Classic',
+      tagline: 'Deep black cherry, warm porcelain & vermilion red.',
+      lines: ['Sharp luxury dark palette. Ready to settle your next split?'],
+      swatch: ['#16060b', '#faf5ef', '#e63926']
+    },
+    'midnight-ice': {
+      id: 'midnight-ice',
+      name: 'Midnight Ice',
+      tier: 'free',
+      animated: false,
+      mascot: 'Erbium Classic',
+      tagline: 'Midnight navy, ice blue highlights & bold tangerine.',
+      lines: ['Cool navy contrast with vibrant tangerine focus.'],
+      swatch: ['#071024', '#7dd3fc', '#ff7b1c']
+    },
+    'noir-gold': {
+      id: 'noir-gold',
+      name: 'Noir Gold',
+      tier: 'free',
+      animated: false,
+      mascot: 'Erbium Classic',
+      tagline: 'Midnight black, pure white & vibrant golden yellow.',
+      lines: ['High-contrast precision for effortless expense tracking.'],
+      swatch: ['#050507', '#ffffff', '#ffd000']
+    },
+    'ivory-teal': {
+      id: 'ivory-teal',
+      name: 'Ivory Teal',
+      tier: 'free',
+      animated: false,
+      mascot: 'Erbium Classic',
+      tagline: 'Warm ivory light mode, deep teal green & coral orange.',
+      lines: ['Daylight-ready ivory and teal clarity.'],
+      swatch: ['#faf5eb', '#0b3a3e', '#ff6b4a']
+    },
+    'sunset-mist': {
+      id: 'sunset-mist',
+      name: 'Sunset Mist',
+      tier: 'free',
+      animated: false,
+      mascot: 'Erbium Classic',
+      tagline: 'Soft lavender white, powder blue & warm sunset peach.',
+      lines: ['Soft pastel daylight palette with zero eye strain.'],
+      swatch: ['#f5f2fc', '#8ec5fc', '#f47458']
+    },
+
+    // --- PREMIUM ANIMATED WORLDS (LIVE CANVAS + INTERACTIVE MASCOTS) ---
+    'obsidian': {
       id: 'obsidian',
       name: 'Obsidian',
-      tier: 'free',
+      tier: 'premium',
+      animated: true,
       mascot: 'Panther',
-      tagline: 'Vibranium dark matte with kinetic violet shockwaves.',
+      tagline: 'Animated vibranium shockwaves & violet energy sparks.',
       lines: [
         'Balance sharp, expenses sharper. Ready to split?',
         'Kinetic focus mode active. Zero wasted rupees.',
@@ -23,25 +88,27 @@
       ],
       swatch: ['#090514', '#a855f7', '#e879f9']
     },
-    volt: {
+    'volt': {
       id: 'volt',
       name: 'Volt',
-      tier: 'free',
+      tier: 'premium',
+      animated: true,
       mascot: 'Blitz',
-      tagline: 'Crimson carbon & high-voltage lightning trails.',
+      tagline: 'Animated crimson-gold lightning streaks & speedster trails.',
       lines: [
         'Log it in two seconds flat. Zero friction.',
-        'Speedster pace — split before the waiter brings the card machine.',
+        'Split before the waiter even brings the card machine.',
         'High voltage, clean ledger.'
       ],
       swatch: ['#160409', '#ef233c', '#ffb703']
     },
-    frost: {
+    'frost': {
       id: 'frost',
       name: 'Frost',
-      tier: 'free',
+      tier: 'premium',
+      animated: true,
       mascot: 'Cryo',
-      tagline: 'Crisp glacier glass & gently drifting snowflakes.',
+      tagline: 'Animated falling snowflakes & glacier crystal glass.',
       lines: [
         'Stay cool and keep your monthly budget crystal clear.',
         'Chill splits, zero arguments.',
@@ -49,12 +116,13 @@
       ],
       swatch: ['#e6f4ff', '#0284c7', '#38bdf8']
     },
-    raghav: {
+    'raghav': {
       id: 'raghav',
       name: 'Raghav',
       tier: 'premium',
+      animated: true,
       mascot: 'Jatayu',
-      tagline: 'Epic sunset temple gold, sunrays & soaring fire embers.',
+      tagline: 'Animated golden sunrays, sunset temple glow & fire embers.',
       lines: [
         'Guard every rupee with honour. Your ledger stands ready.',
         'Golden skies, disciplined savings. Nothing escapes my sight.',
@@ -62,12 +130,13 @@
       ],
       swatch: ['#240c04', '#ff9f1c', '#ff3b1f']
     },
-    victor: {
+    'victor': {
       id: 'victor',
       name: 'Victor',
       tier: 'premium',
+      animated: true,
       mascot: 'Doom',
-      tagline: 'Rotating Gothic stained-glass, emerald lightning & storm mist.',
+      tagline: 'Animated Gothic stained-glass, emerald lightning & storm mist.',
       lines: [
         'Order demands precision. Command your finances.',
         'Chaos belongs to amateurs. Every paisa accounted for.',
@@ -75,12 +144,13 @@
       ],
       swatch: ['#06140c', '#22c55e', '#eab308']
     },
-    multiverse: {
+    'multiverse': {
       id: 'multiverse',
       name: 'Multiverse',
       tier: 'premium',
+      animated: true,
       mascot: 'Groot',
-      tagline: 'Glowing Yggdrasil timeline branches & neon RGB glitches.',
+      tagline: 'Animated Yggdrasil timeline branches & neon RGB glitches.',
       lines: [
         'Across every timeline, nobody forgets who paid.',
         'I am Groot — translation: split the dinner bill right now.',
@@ -90,7 +160,19 @@
     }
   };
 
-  // ===== 2. ZERO-BUG HIGH-CONTRAST SVG MASCOTS (NO DUPLICATE url(#id) BUGS) =====
+  const FREE_IDS = ['crimson-chrome', 'cherry', 'midnight-ice', 'noir-gold', 'ivory-teal', 'sunset-mist'];
+  const PRO_IDS = ['obsidian', 'volt', 'frost', 'raghav', 'victor', 'multiverse'];
+
+  // ===== 2. EMBLEM FOR FREE THEMES + 6 CUSTOM SVG MASCOTS FOR PREMIUM =====
+  function getFreeEmblem(swatch) {
+    return `
+      <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Erbium Emblem">
+        <rect x="6" y="6" width="68" height="68" rx="20" fill="${swatch[0]}" stroke="${swatch[2]}" stroke-width="3"/>
+        <circle cx="56" cy="24" r="7" fill="${swatch[1]}" opacity="0.9"/>
+        <text x="40" y="51" text-anchor="middle" fill="${swatch[2]}" font-family="Montserrat, Arial Black, sans-serif" font-weight="900" font-size="30">Er</text>
+      </svg>`;
+  }
+
   const MASCOTS = {
     obsidian: `
       <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Panther">
@@ -156,10 +238,16 @@
       </svg>`
   };
 
-  // ===== 3. STATE & SMART AUTO-PRO DETECTION =====
-  let activeTheme = localStorage.getItem(STORAGE_KEY) || 'obsidian';
-  if (!WORLDS[activeTheme]) activeTheme = 'obsidian';
+  function getThemeGraphic(themeId) {
+    const t = THEMES[themeId] || THEMES['crimson-chrome'];
+    return t.animated ? MASCOTS[t.id] : getFreeEmblem(t.swatch);
+  }
+
+  // ===== 3. STATE & AUTO-PRO DETECTION =====
+  let activeTheme = localStorage.getItem(STORAGE_KEY) || 'crimson-chrome';
+  if (!THEMES[activeTheme]) activeTheme = 'crimson-chrome';
   let lineIdx = 0;
+  let applyingInternal = false;
 
   function hasPremiumAccess() {
     try {
@@ -176,7 +264,6 @@
         if (v === 'true' || v === '1' || v === 'pro' || v === 'premium' || v === 'active') return true;
       }
 
-      // Live DOM check: detect user's active yellow "PRO" / "★ PRO" badge next to username
       const appEl = document.getElementById('app') || document.body;
       const nodes = appEl.querySelectorAll('span, div, b, strong, small');
       for (const el of nodes) {
@@ -185,9 +272,7 @@
         const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().toUpperCase();
         if (/^[★⭐✦\s]*PRO$/.test(txt) || txt === 'PRO MEMBER' || txt === 'PREMIUM') {
           const st = window.getComputedStyle(el);
-          if (st.display !== 'none' && st.visibility !== 'hidden' && parseFloat(st.opacity) > 0.1) {
-            return true;
-          }
+          if (st.display !== 'none' && st.visibility !== 'hidden' && parseFloat(st.opacity) > 0.1) return true;
         }
       }
     } catch (_) {}
@@ -211,35 +296,38 @@
     t._tm = setTimeout(() => { t.style.opacity = '0'; }, 2800);
   }
 
-  // ===== 4. APPLY THEME WORLD =====
-  let applyingInternal = false;
-
-  function applyWorld(worldId, opts = {}) {
-    const world = WORLDS[worldId] || WORLDS.obsidian;
-    if (world.tier === 'premium' && !hasPremiumAccess() && !opts.preview) {
-      openDoomPremiumGate(world.id);
+  // ===== 4. APPLY THEME =====
+  function applyWorld(themeId, opts = {}) {
+    const theme = THEMES[themeId] || THEMES['crimson-chrome'];
+    if (theme.tier === 'premium' && !hasPremiumAccess() && !opts.preview) {
+      openDoomPremiumGate(theme.id);
       return false;
     }
+
     applyingInternal = true;
-    activeTheme = world.id;
+    activeTheme = theme.id;
     lineIdx = 0;
     document.documentElement.removeAttribute('style');
-    document.documentElement.setAttribute('data-theme', world.id);
-    document.body.setAttribute('data-theme', world.id);
+    document.documentElement.setAttribute('data-theme', theme.id);
+    document.body.setAttribute('data-theme', theme.id);
     document.body.className = document.body.className.replace(/\btheme-[^\s]+/g, '').trim();
-    localStorage.setItem(STORAGE_KEY, world.id);
+    localStorage.setItem(STORAGE_KEY, theme.id);
     applyingInternal = false;
 
+    syncCanvasState();
     refreshMascotUI();
     refreshWorldsModal();
+
     if (!opts.silent) {
-      showToastMsg(`${world.name} World active • Mascot: ${world.mascot}`);
+      showToastMsg(theme.animated
+        ? `${theme.name} Animated World active • Mascot: ${theme.mascot}`
+        : `${theme.name} theme active`);
     }
     return true;
   }
 
-  // ===== 5. NEXT-LEVEL ANIMATED CANVAS BACKGROUNDS FOR ALL 6 WORLDS =====
-  let canvas, ctx, particles = [];
+  // ===== 5. CANVAS ENGINE (ACTIVE ONLY FOR PREMIUM ANIMATED WORLDS) =====
+  let canvas, ctx, particles = [], rafId = null;
 
   function initCanvas() {
     if (document.getElementById('erb-world-canvas')) return;
@@ -263,185 +351,190 @@
       vy: 0.0005 + Math.random() * 0.0018,
       p: Math.random() * Math.PI * 2
     }));
-
-    const draw = (ts) => {
-      const t = ts * 0.001;
-      const w = canvas.width, h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      if (activeTheme === 'obsidian') {
-        // Vibranium kinetic purple shockwaves + neon violet sparks
-        for (let ring = 0; ring < 2; ring++) {
-          const prog = ((t * 0.28 + ring * 0.5) % 1);
-          ctx.strokeStyle = `rgba(192, 132, 252, ${(1 - prog) * 0.28})`;
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.arc(w * 0.5, h * 0.36, 40 + prog * Math.max(w, h) * 0.55, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        particles.forEach((pt) => {
-          pt.y -= pt.vy * 0.65;
-          if (pt.y < -0.05) { pt.y = 1.05; pt.x = Math.random(); }
-          ctx.fillStyle = pt.r > 4 ? 'rgba(232, 121, 249, 0.6)' : 'rgba(168, 85, 247, 0.52)';
-          ctx.beginPath();
-          ctx.arc(pt.x * w + Math.sin(t * 1.2 + pt.p) * 16, pt.y * h, pt.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      } else if (activeTheme === 'volt') {
-        // Crimson & golden high-speed lightning trails
-        particles.forEach((pt, idx) => {
-          pt.x += 0.008 + (idx % 4) * 0.0035;
-          if (pt.x > 1.2) { pt.x = -0.2; pt.y = Math.random(); }
-          const px = pt.x * w, py = pt.y * h;
-          const len = 60 + (idx % 5) * 32;
-          const grad = ctx.createLinearGradient(px - len, py, px, py);
-          grad.addColorStop(0, 'transparent');
-          grad.addColorStop(1, idx % 2 === 0 ? 'rgba(255, 183, 3, 0.65)' : 'rgba(239, 35, 60, 0.58)');
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = idx % 3 === 0 ? 2.4 : 1.3;
-          ctx.beginPath();
-          ctx.moveTo(px - len, py);
-          ctx.lineTo(px - len * 0.4, py + Math.sin(t * 16 + pt.p) * 5);
-          ctx.lineTo(px, py);
-          ctx.stroke();
-        });
-      } else if (activeTheme === 'frost') {
-        // Falling sparkling snowflakes & crystal glints
-        particles.forEach((pt) => {
-          pt.y += pt.vy * 0.72;
-          pt.x += Math.sin(t * 0.9 + pt.p) * 0.0005;
-          if (pt.y > 1.05) { pt.y = -0.05; pt.x = Math.random(); }
-          ctx.fillStyle = 'rgba(2, 132, 199, 0.34)';
-          ctx.beginPath();
-          ctx.arc(pt.x * w, pt.y * h, pt.r * 1.15, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      } else if (activeTheme === 'raghav') {
-        // PREMIUM RAGHAV: Dramatic Golden Sunburst Rays + Soaring Fiery Embers & Sparks
-        const cx = w * 0.5, cy = -30;
-        for (let r = 0; r < 7; r++) {
-          const baseAng = Math.PI * 0.22 + (r / 6) * Math.PI * 0.56 + Math.sin(t * 0.35 + r) * 0.04;
-          const grad = ctx.createLinearGradient(cx, cy, cx + Math.cos(baseAng) * h, cy + Math.sin(baseAng) * h);
-          grad.addColorStop(0, 'rgba(254, 240, 138, 0.24)');
-          grad.addColorStop(0.55, 'rgba(255, 159, 28, 0.09)');
-          grad.addColorStop(1, 'transparent');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx + Math.cos(baseAng - 0.045) * h * 1.1, cy + Math.sin(baseAng - 0.045) * h * 1.1);
-          ctx.lineTo(cx + Math.cos(baseAng + 0.045) * h * 1.1, cy + Math.sin(baseAng + 0.045) * h * 1.1);
-          ctx.closePath();
-          ctx.fill();
-        }
-        particles.forEach((pt, idx) => {
-          pt.y -= pt.vy * 1.25;
-          pt.x += Math.sin(t * 1.8 + pt.p) * 0.0009;
-          if (pt.y < -0.05) { pt.y = 1.05; pt.x = Math.random(); }
-          const px = pt.x * w, py = pt.y * h;
-          ctx.fillStyle = idx % 3 === 0 ? 'rgba(254, 240, 138, 0.88)' : (idx % 2 === 0 ? 'rgba(255, 159, 28, 0.78)' : 'rgba(255, 59, 31, 0.7)');
-          ctx.beginPath();
-          ctx.arc(px, py, pt.r * 1.1, 0, Math.PI * 2);
-          ctx.fill();
-          // Golden glowing tail
-          ctx.strokeStyle = 'rgba(255, 159, 28, 0.32)';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(px - Math.sin(t * 2 + pt.p) * 7, py + 16);
-          ctx.stroke();
-        });
-      } else if (activeTheme === 'victor') {
-        // PREMIUM VICTOR: Rotating Gothic Stained-Glass Cathedral Rose + Sovereign Emerald Lightning
-        const cx = w * 0.5, cy = h * 0.22;
-        const rad = Math.min(w, h) * 0.36;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(t * 0.08);
-        ctx.strokeStyle = 'rgba(74, 222, 128, 0.22)';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, 0, rad * 0.64, 0, Math.PI * 2); ctx.stroke();
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * Math.PI * 2;
-          ctx.strokeStyle = i % 2 === 0 ? 'rgba(34, 197, 94, 0.22)' : 'rgba(234, 179, 8, 0.16)';
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * rad * 0.2, Math.sin(a) * rad * 0.2);
-          ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // Rising emerald storm sparks + occasional lightning arc
-        particles.forEach((pt, idx) => {
-          pt.y -= pt.vy * 0.85;
-          pt.x += Math.cos(t * 0.7 + pt.p) * 0.0005;
-          if (pt.y < -0.05) { pt.y = 1.05; pt.x = Math.random(); }
-          ctx.fillStyle = idx % 4 === 0 ? 'rgba(250, 204, 21, 0.58)' : 'rgba(74, 222, 128, 0.65)';
-          ctx.beginPath();
-          ctx.arc(pt.x * w, pt.y * h, pt.r * 1.25, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        if (Math.sin(t * 3.1) > 0.94) {
-          ctx.strokeStyle = 'rgba(74, 222, 128, 0.65)';
-          ctx.lineWidth = 2.4;
-          const sx = w * (0.15 + Math.random() * 0.7);
-          ctx.beginPath();
-          ctx.moveTo(sx, 0);
-          ctx.lineTo(sx + (Math.random() - 0.5) * 90, h * 0.28);
-          ctx.lineTo(sx + (Math.random() - 0.5) * 120, h * 0.55);
-          ctx.stroke();
-        }
-      } else if (activeTheme === 'multiverse') {
-        // PREMIUM MULTIVERSE: Bright Pulsing Yggdrasil Emerald-Cyan Energy Branches + Cyber Glitches
-        const cx = w * 0.5, cy = h * 0.34;
-        const maxD = Math.max(w, h) * 0.78;
-        for (let i = 0; i < 24; i++) {
-          const ang = (i / 24) * Math.PI * 2 + Math.sin(t * 0.55 + i * 0.7) * 0.09;
-          const pulse = 0.16 + 0.16 * (Math.sin(t * 2.2 + i) * 0.5 + 0.5);
-          ctx.strokeStyle = i % 4 === 0 ? `rgba(0, 245, 212, ${pulse + 0.08})` : `rgba(0, 255, 136, ${pulse + 0.08})`;
-          ctx.lineWidth = i % 3 === 0 ? 2.4 : 1.4;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.quadraticCurveTo(
-            cx + Math.cos(ang + 0.22) * maxD * 0.42,
-            cy + Math.sin(ang + 0.22) * maxD * 0.42,
-            cx + Math.cos(ang) * maxD,
-            cy + Math.sin(ang) * maxD
-          );
-          ctx.stroke();
-        }
-        // Energy nodes travelling outward along branches
-        particles.forEach((pt, idx) => {
-          const prog = ((t * 0.3 + idx * 0.07) % 1);
-          const ang = (idx / 24) * Math.PI * 2 + Math.sin(t * 0.55 + idx * 0.7) * 0.09;
-          const px = cx + Math.cos(ang) * maxD * prog;
-          const py = cy + Math.sin(ang) * maxD * prog;
-          ctx.fillStyle = idx % 5 === 0 ? 'rgba(255, 46, 99, 0.8)' : 'rgba(0, 255, 136, 0.85)';
-          ctx.beginPath();
-          ctx.arc(px, py, 2.2 + (1 - prog) * 2, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        // Crisp neon RGB glitch bars
-        if (Math.sin(t * 6.4) > 0.91) {
-          const gy = Math.random() * h;
-          ctx.fillStyle = 'rgba(255, 46, 99, 0.28)';
-          ctx.fillRect(0, gy, w, 4);
-          ctx.fillStyle = 'rgba(0, 245, 212, 0.28)';
-          ctx.fillRect(0, gy + 5, w, 3);
-        }
-      }
-
-      requestAnimationFrame(draw);
-    };
-    requestAnimationFrame(draw);
   }
 
-  // ===== 6. FAMPAY-STYLE ANIMATED LOGIN CARD =====
+  function syncCanvasState() {
+    if (!canvas || !ctx) return;
+    const isAnim = THEMES[activeTheme]?.animated === true;
+    if (!isAnim) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.style.display = 'none';
+      return;
+    }
+    canvas.style.display = 'block';
+    if (!rafId) rafId = requestAnimationFrame(drawCanvasFrame);
+  }
+
+  function drawCanvasFrame(ts) {
+    if (!THEMES[activeTheme]?.animated) {
+      rafId = null;
+      return;
+    }
+    const t = ts * 0.001;
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (activeTheme === 'obsidian') {
+      for (let ring = 0; ring < 2; ring++) {
+        const prog = ((t * 0.28 + ring * 0.5) % 1);
+        ctx.strokeStyle = `rgba(192, 132, 252, ${(1 - prog) * 0.28})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.36, 40 + prog * Math.max(w, h) * 0.55, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      particles.forEach((pt) => {
+        pt.y -= pt.vy * 0.65;
+        if (pt.y < -0.05) { pt.y = 1.05; pt.x = Math.random(); }
+        ctx.fillStyle = pt.r > 4 ? 'rgba(232, 121, 249, 0.6)' : 'rgba(168, 85, 247, 0.52)';
+        ctx.beginPath();
+        ctx.arc(pt.x * w + Math.sin(t * 1.2 + pt.p) * 16, pt.y * h, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (activeTheme === 'volt') {
+      particles.forEach((pt, idx) => {
+        pt.x += 0.008 + (idx % 4) * 0.0035;
+        if (pt.x > 1.2) { pt.x = -0.2; pt.y = Math.random(); }
+        const px = pt.x * w, py = pt.y * h;
+        const len = 60 + (idx % 5) * 32;
+        const grad = ctx.createLinearGradient(px - len, py, px, py);
+        grad.addColorStop(0, 'transparent');
+        grad.addColorStop(1, idx % 2 === 0 ? 'rgba(255, 183, 3, 0.65)' : 'rgba(239, 35, 60, 0.58)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = idx % 3 === 0 ? 2.4 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(px - len, py);
+        ctx.lineTo(px - len * 0.4, py + Math.sin(t * 16 + pt.p) * 5);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+      });
+    } else if (activeTheme === 'frost') {
+      particles.forEach((pt) => {
+        pt.y += pt.vy * 0.72;
+        pt.x += Math.sin(t * 0.9 + pt.p) * 0.0005;
+        if (pt.y > 1.05) { pt.y = -0.05; pt.x = Math.random(); }
+        ctx.fillStyle = 'rgba(2, 132, 199, 0.34)';
+        ctx.beginPath();
+        ctx.arc(pt.x * w, pt.y * h, pt.r * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (activeTheme === 'raghav') {
+      const cx = w * 0.5, cy = -30;
+      for (let r = 0; r < 7; r++) {
+        const baseAng = Math.PI * 0.22 + (r / 6) * Math.PI * 0.56 + Math.sin(t * 0.35 + r) * 0.04;
+        const grad = ctx.createLinearGradient(cx, cy, cx + Math.cos(baseAng) * h, cy + Math.sin(baseAng) * h);
+        grad.addColorStop(0, 'rgba(254, 240, 138, 0.24)');
+        grad.addColorStop(0.55, 'rgba(255, 159, 28, 0.09)');
+        grad.addColorStop(1, 'transparent');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(baseAng - 0.045) * h * 1.1, cy + Math.sin(baseAng - 0.045) * h * 1.1);
+        ctx.lineTo(cx + Math.cos(baseAng + 0.045) * h * 1.1, cy + Math.sin(baseAng + 0.045) * h * 1.1);
+        ctx.closePath();
+        ctx.fill();
+      }
+      particles.forEach((pt, idx) => {
+        pt.y -= pt.vy * 1.25;
+        pt.x += Math.sin(t * 1.8 + pt.p) * 0.0009;
+        if (pt.y < -0.05) { pt.y = 1.05; pt.x = Math.random(); }
+        const px = pt.x * w, py = pt.y * h;
+        ctx.fillStyle = idx % 3 === 0 ? 'rgba(254, 240, 138, 0.88)' : (idx % 2 === 0 ? 'rgba(255, 159, 28, 0.78)' : 'rgba(255, 59, 31, 0.7)');
+        ctx.beginPath();
+        ctx.arc(px, py, pt.r * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 159, 28, 0.32)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - Math.sin(t * 2 + pt.p) * 7, py + 16);
+        ctx.stroke();
+      });
+    } else if (activeTheme === 'victor') {
+      const cx = w * 0.5, cy = h * 0.22;
+      const rad = Math.min(w, h) * 0.36;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.08);
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, rad * 0.64, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(34, 197, 94, 0.22)' : 'rgba(234, 179, 8, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * rad * 0.2, Math.sin(a) * rad * 0.2);
+        ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        ctx.stroke();
+      }
+      ctx.restore();
+      particles.forEach((pt, idx) => {
+        pt.y -= pt.vy * 0.85;
+        pt.x += Math.cos(t * 0.7 + pt.p) * 0.0005;
+        if (pt.y < -0.05) { pt.y = 1.05; pt.x = Math.random(); }
+        ctx.fillStyle = idx % 4 === 0 ? 'rgba(250, 204, 21, 0.58)' : 'rgba(74, 222, 128, 0.65)';
+        ctx.beginPath();
+        ctx.arc(pt.x * w, pt.y * h, pt.r * 1.25, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      if (Math.sin(t * 3.1) > 0.94) {
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.65)';
+        ctx.lineWidth = 2.4;
+        const sx = w * (0.15 + Math.random() * 0.7);
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx + (Math.random() - 0.5) * 90, h * 0.28);
+        ctx.lineTo(sx + (Math.random() - 0.5) * 120, h * 0.55);
+        ctx.stroke();
+      }
+    } else if (activeTheme === 'multiverse') {
+      const cx = w * 0.5, cy = h * 0.34;
+      const maxD = Math.max(w, h) * 0.78;
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2 + Math.sin(t * 0.55 + i * 0.7) * 0.09;
+        const pulse = 0.16 + 0.16 * (Math.sin(t * 2.2 + i) * 0.5 + 0.5);
+        ctx.strokeStyle = i % 4 === 0 ? `rgba(0, 245, 212, ${pulse + 0.08})` : `rgba(0, 255, 136, ${pulse + 0.08})`;
+        ctx.lineWidth = i % 3 === 0 ? 2.4 : 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.quadraticCurveTo(
+          cx + Math.cos(ang + 0.22) * maxD * 0.42,
+          cy + Math.sin(ang + 0.22) * maxD * 0.42,
+          cx + Math.cos(ang) * maxD,
+          cy + Math.sin(ang) * maxD
+        );
+        ctx.stroke();
+      }
+      particles.forEach((pt, idx) => {
+        const prog = ((t * 0.3 + idx * 0.07) % 1);
+        const ang = (idx / 24) * Math.PI * 2 + Math.sin(t * 0.55 + idx * 0.7) * 0.09;
+        const px = cx + Math.cos(ang) * maxD * prog;
+        const py = cy + Math.sin(ang) * maxD * prog;
+        ctx.fillStyle = idx % 5 === 0 ? 'rgba(255, 46, 99, 0.8)' : 'rgba(0, 255, 136, 0.85)';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2 + (1 - prog) * 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      if (Math.sin(t * 6.4) > 0.91) {
+        const gy = Math.random() * h;
+        ctx.fillStyle = 'rgba(255, 46, 99, 0.28)';
+        ctx.fillRect(0, gy, w, 4);
+        ctx.fillStyle = 'rgba(0, 245, 212, 0.28)';
+        ctx.fillRect(0, gy + 5, w, 3);
+      }
+    }
+
+    rafId = requestAnimationFrame(drawCanvasFrame);
+  }
+
+  // ===== 6. ANIMATED LOGIN CARD =====
   function injectLoginCard() {
     const authHost = document.querySelector('#auth-screen, #login-screen, #auth-view, .auth-card, .login-box, #auth-box');
     if (!authHost || document.getElementById('erb-login-stage')) return;
 
-    const w = WORLDS[activeTheme];
+    const w = THEMES[activeTheme];
     const stage = document.createElement('div');
     stage.id = 'erb-login-stage';
     stage.className = 'erb-login-stage';
@@ -449,25 +542,25 @@
       <div class="erb-virtual-card" id="erb-vc">
         <div class="erb-vc-top">
           <span class="erb-vc-brand">ERBIUM</span>
-          <span class="erb-vc-badge" id="erb-vc-badge">${w.name} • ${w.mascot}</span>
+          <span class="erb-vc-badge" id="erb-vc-badge">${w.name}</span>
         </div>
         <div class="erb-vc-mid">
           <div class="erb-vc-copy">
             <b>Money, minus the drama.</b>
             <small>Split bills, track spend &amp; settle fast.</small>
           </div>
-          <div class="erb-vc-mascot" id="erb-vc-mascot">${MASCOTS[activeTheme]}</div>
+          <div class="erb-vc-mascot" id="erb-vc-mascot">${getThemeGraphic(activeTheme)}</div>
         </div>
         <div class="erb-vc-foot">
           <span>INSTANT SPLIT</span>
-          <span>6 THEME WORLDS</span>
+          <span>12 THEMES &amp; WORLDS</span>
         </div>
       </div>
     `;
     authHost.prepend(stage);
   }
 
-  // ===== 7. PROMINENT INTERACTIVE MASCOT COMPANION BANNER =====
+  // ===== 7. DASHBOARD COMPANION / THEME BANNER =====
   function injectMascotStrip() {
     const appHost = document.querySelector('#app-content, #main-app, #dashboard, #app');
     if (!appHost || document.getElementById('erb-mascot-strip')) return;
@@ -475,14 +568,13 @@
     const strip = document.createElement('div');
     strip.id = 'erb-mascot-strip';
     strip.className = 'erb-mascot-strip';
-    strip.title = 'Tap mascot for a new tip!';
     strip.innerHTML = `
       <div class="erb-mascot-av" id="erb-ms-av"></div>
       <div class="erb-mascot-txt">
         <b><span id="erb-ms-name"></span> <span class="erb-world-pill" id="erb-ms-pill"></span></b>
         <p id="erb-ms-msg"></p>
       </div>
-      <button type="button" class="erb-mascot-switch" id="erb-ms-btn">Worlds</button>
+      <button type="button" class="erb-mascot-switch" id="erb-ms-btn">Themes</button>
     `;
 
     const topBar = appHost.querySelector('header, .topbar, .app-header, .header');
@@ -497,33 +589,40 @@
         openWorldsModal();
         return;
       }
-      const w = WORLDS[activeTheme];
-      lineIdx = (lineIdx + 1) % w.lines.length;
-      const msg = document.getElementById('erb-ms-msg');
-      if (msg) msg.textContent = w.lines[lineIdx];
+      const w = THEMES[activeTheme];
+      if (w.animated) {
+        lineIdx = (lineIdx + 1) % w.lines.length;
+        const msg = document.getElementById('erb-ms-msg');
+        if (msg) msg.textContent = w.lines[lineIdx];
+      } else {
+        openWorldsModal();
+      }
     });
 
     refreshMascotUI();
   }
 
   function refreshMascotUI() {
-    const w = WORLDS[activeTheme];
+    const w = THEMES[activeTheme];
     const av = document.getElementById('erb-ms-av');
     const nm = document.getElementById('erb-ms-name');
     const pill = document.getElementById('erb-ms-pill');
     const msg = document.getElementById('erb-ms-msg');
-    if (av) av.innerHTML = MASCOTS[activeTheme];
-    if (nm) nm.textContent = w.mascot;
-    if (pill) pill.textContent = w.tier === 'premium' ? `${w.name} ★` : w.name;
+    if (av) {
+      av.innerHTML = getThemeGraphic(activeTheme);
+      av.classList.toggle('is-animated', w.animated);
+    }
+    if (nm) nm.textContent = w.animated ? w.mascot : w.name;
+    if (pill) pill.textContent = w.animated ? `${w.name} ★ PRO` : 'FREE THEME';
     if (msg) msg.textContent = w.lines[lineIdx % w.lines.length];
 
     const vcMascot = document.getElementById('erb-vc-mascot');
     const vcBadge = document.getElementById('erb-vc-badge');
-    if (vcMascot) vcMascot.innerHTML = MASCOTS[activeTheme];
-    if (vcBadge) vcBadge.textContent = `${w.name} • ${w.mascot}`;
+    if (vcMascot) vcMascot.innerHTML = getThemeGraphic(activeTheme);
+    if (vcBadge) vcBadge.textContent = w.animated ? `${w.name} • ${w.mascot}` : w.name;
   }
 
-  // ===== 8. FLOATING FROSTED BOTTOM NAVIGATION BAR =====
+  // ===== 8. FLOATING BOTTOM NAVIGATION BAR =====
   function injectBottomNav() {
     if (document.getElementById('erb-bottom-nav')) return;
     const nav = document.createElement('nav');
@@ -536,7 +635,7 @@
       </button>
       <button type="button" class="erb-nav-btn" data-nav="worlds">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-        <span>Worlds</span>
+        <span>Themes</span>
       </button>
       <button type="button" class="erb-nav-fab" data-nav="add" aria-label="Add Expense">+</button>
       <button type="button" class="erb-nav-btn" data-nav="premium">
@@ -579,24 +678,24 @@
     });
   }
 
-  // ===== 9. THEME WORLDS PICKER MODAL =====
+  // ===== 9. THEME & WORLDS PICKER MODAL =====
   function buildWorldsModal() {
     if (document.getElementById('erb-worlds-modal')) return;
     const modal = document.createElement('div');
     modal.id = 'erb-worlds-modal';
     modal.style.cssText = 'position:fixed;inset:0;z-index:100030;background:rgba(4,4,8,.78);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px;';
     modal.innerHTML = `
-      <div class="erb-help-card" style="max-width:460px;">
+      <div class="erb-help-card">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
           <div>
-            <h3 style="margin:0;font-size:1.05rem;">Theme Worlds</h3>
-            <p style="margin:2px 0 0;font-size:0.75rem;color:var(--muted);">Animated world, tactile UI skin &amp; mascot included.</p>
+            <h3 style="margin:0;font-size:1.05rem;">Themes &amp; Animated Worlds</h3>
+            <p style="margin:2px 0 0;font-size:0.75rem;color:var(--muted);">6 clean Free palettes • 6 Animated Pro Worlds with mascots.</p>
           </div>
           <button type="button" id="erb-wm-close" class="erb-btn-pro ghost" style="padding:6px 11px;font-size:0.78rem;">Close</button>
         </div>
-        <div class="erb-tier-head"><span>Free Worlds</span><span>3 Included</span></div>
+        <div class="erb-tier-head"><span>Free Themes (Static)</span><span>6 Included</span></div>
         <div id="erb-wm-free" style="display:grid;gap:8px;"></div>
-        <div class="erb-tier-head pro"><span>Premium Worlds</span><span id="erb-wm-pro-status">Pro Required</span></div>
+        <div class="erb-tier-head pro"><span>Premium Animated Worlds</span><span id="erb-wm-pro-status">Pro Required</span></div>
         <div id="erb-wm-pro" style="display:grid;gap:8px;"></div>
       </div>
     `;
@@ -613,35 +712,55 @@
     if (!freeBox || !proBox) return;
 
     const isPro = hasPremiumAccess();
-    if (proStatus) proStatus.textContent = isPro ? '✓ Unlocked on Your Account' : 'Unlock with Doom';
+    if (proStatus) proStatus.textContent = isPro ? '✓ All 6 Unlocked' : 'Unlock with Doom';
 
-    const renderCard = (w) => {
+    const renderFreeCard = (w) => {
       const isCur = activeTheme === w.id;
-      const locked = w.tier === 'premium' && !isPro;
-      const badgeHtml = isCur
-        ? '<span class="erb-world-pill" style="margin-left:auto;">Active</span>'
-        : (locked
-          ? '<span class="erb-pro-lock">LOCKED • PRO</span>'
-          : (w.tier === 'premium' ? '<span class="erb-pro-unlocked">✓ PRO</span>' : ''));
-
       return `
-        <button type="button" data-pick-world="${w.id}" style="display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:16px;text-align:left;cursor:pointer;background:var(--card-elev);color:var(--ink);border:1.5px solid ${isCur ? 'var(--gold)' : 'var(--erb-card-border)'};">
-          <div style="width:52px;height:52px;border-radius:14px;background:${w.swatch[0]};border:1.8px solid ${w.swatch[1]};display:grid;place-items:center;flex-shrink:0;box-shadow:0 0 14px ${w.swatch[1]}44;">
-            <div style="width:44px;height:44px;">${MASCOTS[w.id]}</div>
+        <button type="button" data-pick-world="${w.id}" style="display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:16px;text-align:left;cursor:pointer;background:var(--card-elev);color:var(--ink);border:1.5px solid ${isCur ? 'var(--gold)' : 'var(--erb-card-border)'};">
+          <div style="width:48px;height:48px;border-radius:13px;background:${w.swatch[0]};border:1.8px solid ${w.swatch[2]};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <div class="erb-swatch-tri">
+              <span class="erb-swatch-dot" style="background:${w.swatch[1]};"></span>
+              <span class="erb-swatch-dot" style="background:${w.swatch[2]};"></span>
+            </div>
           </div>
           <div style="flex:1;min-width:0;">
-            <div style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:0.88rem;color:var(--ink);">
+            <div style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:0.86rem;color:var(--ink);">
               <span>${w.name}</span>
-              <span style="font-size:0.68rem;color:var(--muted);font-weight:700;">• ${w.mascot}</span>
-              ${badgeHtml}
+              ${isCur ? '<span class="erb-world-pill" style="margin-left:auto;">Active</span>' : ''}
             </div>
-            <div style="font-size:0.73rem;color:var(--muted);margin-top:3px;line-height:1.35;">${w.tagline}</div>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;line-height:1.32;">${w.tagline}</div>
           </div>
         </button>`;
     };
 
-    freeBox.innerHTML = ['obsidian', 'volt', 'frost'].map(id => renderCard(WORLDS[id])).join('');
-    proBox.innerHTML = ['raghav', 'victor', 'multiverse'].map(id => renderCard(WORLDS[id])).join('');
+    const renderProCard = (w) => {
+      const isCur = activeTheme === w.id;
+      const locked = !isPro;
+      const badgeHtml = isCur
+        ? '<span class="erb-world-pill" style="margin-left:auto;">Active</span>'
+        : (locked
+          ? '<span class="erb-pro-lock">PRO</span>'
+          : '<span class="erb-pro-unlocked">✓ PRO</span>');
+
+      return `
+        <button type="button" data-pick-world="${w.id}" style="display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:16px;text-align:left;cursor:pointer;background:var(--card-elev);color:var(--ink);border:1.5px solid ${isCur ? 'var(--gold)' : 'var(--erb-card-border)'};">
+          <div style="width:52px;height:52px;border-radius:14px;background:${w.swatch[0]};border:1.8px solid ${w.swatch[1]};display:grid;place-items:center;flex-shrink:0;box-shadow:0 0 14px ${w.swatch[1]}44;">
+            <div style="width:44px;height:44px;">${MASCOTS[w.id]}</div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:0.86rem;color:var(--ink);">
+              <span>${w.name}</span>
+              <span style="font-size:0.68rem;color:var(--muted);font-weight:700;">• ${w.mascot}</span>
+              ${badgeHtml}
+            </div>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;line-height:1.32;">${w.tagline}</div>
+          </div>
+        </button>`;
+    };
+
+    freeBox.innerHTML = FREE_IDS.map(id => renderFreeCard(THEMES[id])).join('');
+    proBox.innerHTML = PRO_IDS.map(id => renderProCard(THEMES[id])).join('');
 
     document.querySelectorAll('[data-pick-world]').forEach(btn => {
       btn.onclick = () => {
@@ -658,7 +777,7 @@
     document.getElementById('erb-worlds-modal').style.display = 'flex';
   }
 
-  // ===== 10. INTERACTIVE DOOM MASCOT PREMIUM GATE =====
+  // ===== 10. INTERACTIVE DOOM MASCOT PREMIUM GATE (ALL 6 ANIMATED WORLDS) =====
   let doomStep = 0;
   let doomAnswers = { goal: '', world: 'victor' };
 
@@ -683,13 +802,13 @@
           <div class="erb-doom-avatar"><div style="width:82px;height:82px;">${MASCOTS.victor}</div></div>
           <span style="font-size:0.68rem;font-weight:800;letter-spacing:0.12em;color:#4ade80;">DOOM • ERBIUM PREMIUM GUARDIAN</span>
           <div class="erb-doom-bubble">${isPro
-            ? '"Welcome back, Pro member. Your seal is already broken — choose what you want to command next."'
+            ? '"Welcome back, Pro member. All 6 Animated Worlds obey your command."'
             : '"You seek access to Erbium Premium. Before I lift the seal, tell me — what brings you here?"'}</div>
         </div>
         <div class="erb-doom-opts">
           <button type="button" class="erb-doom-opt" data-q1="splits">⚡ Splitting trips, dinners &amp; squad bills effortlessly</button>
           <button type="button" class="erb-doom-opt" data-q1="budgets">📊 Mastering monthly budgets &amp; savings goals</button>
-          <button type="button" class="erb-doom-opt" data-q1="worlds">👑 Entering animated Premium Worlds &amp; custom mascots</button>
+          <button type="button" class="erb-doom-opt" data-q1="worlds">👑 Unlocking all 6 Animated Worlds &amp; interactive mascots</button>
         </div>
         <button type="button" id="erb-doom-cancel" class="erb-btn-pro ghost" style="width:100%;padding:10px;">Close</button>
       `;
@@ -701,10 +820,13 @@
       body.innerHTML = `
         <div class="erb-doom-stage">
           <div class="erb-doom-avatar"><div style="width:82px;height:82px;">${MASCOTS.victor}</div></div>
-          <span style="font-size:0.68rem;font-weight:800;letter-spacing:0.12em;color:#4ade80;">STEP 2 OF 2 • CHOOSE YOUR REALM</span>
-          <div class="erb-doom-bubble">"Which Premium World will you activate now?"</div>
+          <span style="font-size:0.68rem;font-weight:800;letter-spacing:0.12em;color:#4ade80;">STEP 2 OF 2 • CHOOSE YOUR ANIMATED WORLD</span>
+          <div class="erb-doom-bubble">"Which Animated Premium World will you enter first?"</div>
         </div>
         <div class="erb-doom-opts">
+          <button type="button" class="erb-doom-opt ${doomAnswers.world === 'obsidian' ? 'is-picked' : ''}" data-q2="obsidian">🟣 Obsidian — Vibranium Purple &amp; Panther Mascot</button>
+          <button type="button" class="erb-doom-opt ${doomAnswers.world === 'volt' ? 'is-picked' : ''}" data-q2="volt">⚡ Volt — Speedster Lightning &amp; Blitz Mascot</button>
+          <button type="button" class="erb-doom-opt ${doomAnswers.world === 'frost' ? 'is-picked' : ''}" data-q2="frost">❄️ Frost — Falling Snow Glass &amp; Cryo Mascot</button>
           <button type="button" class="erb-doom-opt ${doomAnswers.world === 'raghav' ? 'is-picked' : ''}" data-q2="raghav">🔥 Raghav — Sunset Temple Gold &amp; Jatayu Mascot</button>
           <button type="button" class="erb-doom-opt ${doomAnswers.world === 'victor' ? 'is-picked' : ''}" data-q2="victor">🛡️ Victor — Gothic Emerald &amp; Doom Mascot</button>
           <button type="button" class="erb-doom-opt ${doomAnswers.world === 'multiverse' ? 'is-picked' : ''}" data-q2="multiverse">🌌 Multiverse — Glowing Branches &amp; Groot Mascot</button>
@@ -716,7 +838,7 @@
       });
       body.querySelector('#erb-doom-back').onclick = () => { doomStep = 0; renderDoomStep(); };
     } else {
-      const target = WORLDS[doomAnswers.world] || WORLDS.victor;
+      const target = THEMES[doomAnswers.world] || THEMES.victor;
       body.innerHTML = `
         <div class="erb-doom-stage">
           <div class="erb-doom-avatar"><div style="width:82px;height:82px;">${MASCOTS[target.id]}</div></div>
@@ -726,12 +848,12 @@
             : `"Review the privileges and conditions before unlocking <b>${target.name}</b>."`}</div>
         </div>
         <div class="erb-doom-perks">
-          <div>✦ <b>3 Animated Premium Worlds:</b> Raghav, Victor &amp; Multiverse</div>
-          <div>✦ <b>Interactive Mascots:</b> Jatayu, Doom &amp; Groot companions</div>
-          <div>✦ <b>Pro Exclusive Visuals:</b> Shimmer frames, custom particles &amp; early drops</div>
+          <div>✦ <b>6 Live Animated Worlds:</b> Obsidian, Volt, Frost, Raghav, Victor &amp; Multiverse</div>
+          <div>✦ <b>6 Interactive Mascots:</b> Panther, Blitz, Cryo, Jatayu, Doom &amp; Groot</div>
+          <div>✦ <b>Pro Exclusive Polish:</b> Animated shimmer frames, particle backdrops &amp; early drops</div>
         </div>
         <div class="erb-doom-terms">
-          <b>Conditions:</b> Premium unlocks all exclusive theme worlds on your signed-in Erbium Pro account. Switch back to any Free World anytime without losing your expenses.
+          <b>Conditions:</b> Premium unlocks all 6 Animated Worlds and interactive mascots on your signed-in Erbium Pro account. You can switch back to any of the 6 Free static colour themes anytime without losing expense data.
         </div>
         <div style="display:grid;gap:8px;">
           <button type="button" id="erb-doom-unlock" class="erb-btn-pro primary" style="width:100%;padding:13px;background:#22c55e!important;color:#04120a!important;">
@@ -781,7 +903,7 @@
   function openDoomPremiumGate(preferredWorld = 'victor') {
     buildDoomModal();
     doomStep = hasPremiumAccess() ? 1 : 0;
-    doomAnswers.world = WORLDS[preferredWorld]?.tier === 'premium' ? preferredWorld : 'victor';
+    doomAnswers.world = THEMES[preferredWorld]?.tier === 'premium' ? preferredWorld : 'victor';
     renderDoomStep();
     document.getElementById('erb-doom-modal').style.display = 'flex';
   }
@@ -878,31 +1000,30 @@
     buildHelpModal();
     const meta = document.getElementById('erb-hp-meta');
     if (meta) {
-      meta.textContent = `Auto-attached: World=${WORLDS[activeTheme].name} • Pro=${hasPremiumAccess() ? 'Yes' : 'No'} • Screen=${window.innerWidth}x${window.innerHeight}`;
+      meta.textContent = `Auto-attached: Theme=${THEMES[activeTheme].name} • Pro=${hasPremiumAccess() ? 'Yes' : 'No'} • Screen=${window.innerWidth}x${window.innerHeight}`;
     }
     document.getElementById('erb-help-modal').style.display = 'flex';
   }
 
   // ===== 12. BOOTSTRAP + LEGACY THEME GUARD =====
   function boot() {
-    applyWorld(activeTheme, { silent: true, preview: true });
     initCanvas();
+    // If a non-Pro user somehow had a Pro theme saved from v3, safely fall back to Crimson Chrome after auth settles
+    applyWorld(activeTheme, { silent: true, preview: true });
     injectLoginCard();
     injectMascotStrip();
     injectBottomNav();
     buildWorldsModal();
 
-    // Prevent legacy theme scripts (like Matcha Milk) from overriding our active World
     const attrObs = new MutationObserver(() => {
       if (applyingInternal) return;
       const cur = document.documentElement.getAttribute('data-theme');
-      if (cur && !WORLDS[cur]) {
+      if (cur && !THEMES[cur]) {
         applyWorld(activeTheme, { silent: true, preview: true });
       }
     });
     attrObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-    // Watch DOM for async Firebase login & PRO badge load
     let domTimer = null;
     const domObs = new MutationObserver(() => {
       clearTimeout(domTimer);
@@ -913,6 +1034,13 @@
       }, 220);
     });
     domObs.observe(document.body, { childList: true, subtree: true });
+
+    // Check 3.5s after boot: if user is NOT Pro and is on a Premium World, switch to Free default
+    setTimeout(() => {
+      if (THEMES[activeTheme]?.tier === 'premium' && !hasPremiumAccess()) {
+        applyWorld('crimson-chrome', { silent: true });
+      }
+    }, 3500);
   }
 
   window.ErbiumWorlds = {
@@ -921,7 +1049,7 @@
     openDoomPremiumGate,
     openHelpModal,
     hasPremiumAccess,
-    WORLDS
+    THEMES
   };
 
   if (document.readyState === 'loading') {
