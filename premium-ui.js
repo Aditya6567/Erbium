@@ -5,9 +5,8 @@
   const FAMPAY_MERCHANT_NAME = "Erbium Pro";
 
   // 👇 2. APNA (AUR DOST KA) FIREBASE UID YAHAN DAALO (Admin Panel + Lifetime Pro ke liye)
-  const ADMIN_UIDS = [
-    a26irVRIqOax4hsxVEISgi7uAJw2
-    "project-68-2628e"
+const ADMIN_UIDS = [
+    "a26irVRIqOax4hsxVEISgi7uAJw2"
   ];
 
   const PLANS = { 
