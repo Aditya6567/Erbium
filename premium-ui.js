@@ -1,15 +1,17 @@
-// premium-ui.js — Synced with Erbium Worlds v4 + FamPay UPI + 24hr Confirmation Popup
+// premium-ui.js — 100% Firebase Firestore Edition (Zero Cloudflare Worker)
 (() => {
-  const API_BASE = "https://erbiumapi.erbium-97.workers.dev";
-
-  // 👇 APNI FAMPAY UPI ID YAHAN DAALO (e.g. "yourname@fam")
+  // 👇 1. APNI FAMPAY UPI ID YAHAN DAALO (e.g. "yourname@fam")
   const FAMPAY_UPI_ID = "8778035119@fam";
   const FAMPAY_MERCHANT_NAME = "Erbium Pro";
+
+  // 👇 2. APNA (AUR DOST KA) FIREBASE UID YAHAN DAALO (Admin Panel + Lifetime Pro ke liye)
+  const ADMIN_UIDS = [
+    "project-68-2628e"
+  ];
 
   const PLANS = {
     early_bird: {
       key: 'early_bird',
-      workerPlan: 'monthly',
       name: 'First-Time Early Bird',
       price: 19,
       regularPrice: 29,
@@ -19,7 +21,6 @@
     },
     monthly: {
       key: 'monthly',
-      workerPlan: 'monthly',
       name: 'Monthly',
       price: 29,
       days: 30,
@@ -27,7 +28,6 @@
     },
     quarterly: {
       key: 'quarterly',
-      workerPlan: 'monthly',
       name: '3 Months',
       price: 69,
       days: 90,
@@ -36,7 +36,6 @@
     },
     yearly: {
       key: 'yearly',
-      workerPlan: 'yearly',
       name: 'Yearly',
       price: 149,
       days: 365,
@@ -45,42 +44,140 @@
     }
   };
 
-  const state = { me: null, loadedUid: null };
+  const state = {
+    me: null,
+    data: { limits: {}, reminders: [], boostsUsedMonth: '', boostsUsed: 0, receiptMonth: '', receiptsUsed: 0 },
+    loadedUid: null
+  };
+
   const esc = (s) =>
     String(s ?? '').replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
   const isMobile = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const currentMonthKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  };
 
-  function getCurrentFirebaseUser() {
+  function getUser() {
     return window.erbiumAuth?.currentUser || window.firebase?.auth?.().currentUser || null;
   }
 
-  async function getAuthToken() {
-    const user = getCurrentFirebaseUser();
-    return user ? await user.getIdToken() : '';
-  }
-
-  async function api(path, opts = {}) {
-    const token = await getAuthToken();
-    if (!token) throw Object.assign(new Error('Please sign in first'), { status: 401 });
-    const res = await fetch(`${API_BASE}/api/premium${path}`, {
-      method: opts.method || 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 402 && data.upgrade) {
-      openUpgradeModal(data.error);
-      throw Object.assign(new Error(data.error || 'Upgrade required'), { status: 402, data });
+  async function getAuthInfo() {
+    const user = getUser();
+    if (!user) throw new Error('Please sign in first');
+    const token = await user.getIdToken();
+    let projectId =
+      window.erbiumAuth?.app?.options?.projectId ||
+      window.firebase?.app?.().options?.projectId ||
+      window.firebaseConfig?.projectId || '';
+    // Fallback: decode Firebase projectId straight from ID token `aud` claim
+    if (!projectId && token) {
+      try {
+        const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        projectId = JSON.parse(atob(b64)).aud || '';
+      } catch (_) {}
     }
-    if (!res.ok) throw Object.assign(new Error(data.error || 'Request failed'), { status: res.status, data });
-    return data;
+    if (!projectId) throw new Error('Firebase project ID not found');
+    return { user, token, projectId };
   }
 
+  /* ===== FIRESTORE REST HELPERS (WORKS WITH BOTH MODULAR & COMPAT SDK) ===== */
+  function toFsVal(v) {
+    if (v === null || v === undefined) return { nullValue: null };
+    if (typeof v === 'boolean') return { booleanValue: v };
+    if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+    if (typeof v === 'string') return { stringValue: v };
+    if (Array.isArray(v)) return { arrayValue: { values: v.map(toFsVal) } };
+    if (typeof v === 'object') {
+      const fields = {};
+      Object.entries(v).forEach(([k, val]) => {
+        if (val !== undefined) fields[k] = toFsVal(val);
+      });
+      return { mapValue: { fields } };
+    }
+    return { stringValue: String(v) };
+  }
+
+  function fromFsVal(v) {
+    if (!v || typeof v !== 'object') return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    if ('nullValue' in v) return null;
+    if ('timestampValue' in v) return v.timestampValue;
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(fromFsVal);
+    if ('mapValue' in v) return fromFsFields(v.mapValue.fields || {});
+    return null;
+  }
+
+  function fromFsFields(fields = {}) {
+    const out = {};
+    Object.entries(fields).forEach(([k, v]) => { out[k] = fromFsVal(v); });
+    return out;
+  }
+
+  async function fsGet(docPath) {
+    const { token, projectId } = await getAuthInfo();
+    const res = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/${docPath}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Firestore read failed (${res.status})`);
+    const json = await res.json();
+    return fromFsFields(json.fields || {});
+  }
+
+  async function fsSet(docPath, obj) {
+    const { token, projectId } = await getAuthInfo();
+    const fields = {};
+    Object.entries(obj).forEach(([k, v]) => { if (v !== undefined) fields[k] = toFsVal(v); });
+    const res = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/${docPath}`,
+      {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields })
+      }
+    );
+    if (!res.ok) throw new Error(`Firestore write failed (${res.status})`);
+    return true;
+  }
+
+  async function fsAdd(collectionPath, obj) {
+    const { token, projectId } = await getAuthInfo();
+    const fields = {};
+    Object.entries(obj).forEach(([k, v]) => { if (v !== undefined) fields[k] = toFsVal(v); });
+    const res = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/${collectionPath}`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields })
+      }
+    );
+    if (!res.ok) throw new Error(`Firestore create failed (${res.status})`);
+    return await res.json();
+  }
+
+  async function fsList(collectionPath) {
+    const { token, projectId } = await getAuthInfo();
+    const res = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/${collectionPath}?pageSize=50`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (!res.ok) throw new Error(`Firestore list failed (${res.status})`);
+    const json = await res.json();
+    return (json.documents || []).map((d) => ({
+      id: d.name.split('/').pop(),
+      ...fromFsFields(d.fields || {})
+    }));
+  }
+
+  /* ===== UI HELPERS ===== */
   function toast(msg, type = '') {
     const el = document.createElement('div');
     el.className = `ex-toast ${type ? 'ex-' + type : ''}`;
@@ -105,100 +202,155 @@
     document.querySelector('.ex-overlay')?.remove();
   }
 
-  // Sync Pro state cleanly with erbium-worlds.js
+  /* ===== PRO STATUS & LOCAL/FIRESTORE DATA SYNC ===== */
+  function isProActive() {
+    if (!state.me) return false;
+    if (state.me.isAdmin) return true;
+    if (!state.me.premium) return false;
+    if (state.me.premiumUntil && Date.now() > Number(state.me.premiumUntil)) return false;
+    return true;
+  }
+
   function syncGlobalProFlags() {
-    const isPro = !!(state.me?.premium || state.me?.isAdmin);
-    window.isPremiumUser = isPro;
-    window.ERBIUM_PREMIUM = isPro;
-    document.documentElement.classList.toggle('is-premium', isPro);
-    document.body.classList.toggle('is-premium', isPro);
-    try {
-      localStorage.setItem('erbium_premium', isPro ? 'true' : 'false');
-    } catch (_) {}
+    const pro = isProActive();
+    window.isPremiumUser = pro;
+    window.ERBIUM_PREMIUM = pro;
+    document.documentElement.classList.toggle('is-premium', pro);
+    document.body.classList.toggle('is-premium', pro);
+    try { localStorage.setItem('erbium_premium', pro ? 'true' : 'false'); } catch (_) {}
+  }
+
+  function requirePro(featureName) {
+    if (isProActive()) return true;
+    openUpgradeModal(`Upgrade to Erbium PRO to unlock ${featureName}.`);
+    return false;
+  }
+
+  function localDataKey(uid) { return `erbium_pro_data_${uid}`; }
+
+  async function saveUserProData() {
+    const user = getUser();
+    if (!user) return;
+    try { localStorage.setItem(localDataKey(user.uid), JSON.stringify(state.data)); } catch (_) {}
+    try { await fsSet(`proData/${user.uid}`, state.data); } catch (_) {}
   }
 
   function isEarlyBirdEligible() {
-    const uid = getCurrentFirebaseUser()?.uid || 'guest';
-    if (state.me?.premium || state.me?.premiumUntil || state.me?.usedEarlyBird || state.me?.hasHadPremium) {
-      return false;
-    }
-    try {
-      if (localStorage.getItem(`erbium_eb_used_${uid}`) === '1') return false;
-    } catch (_) {}
+    const uid = getUser()?.uid || 'guest';
+    if (isProActive() || state.me?.usedEarlyBird || state.me?.premiumUntil) return false;
+    try { if (localStorage.getItem(`erbium_eb_used_${uid}`) === '1') return false; } catch (_) {}
     return true;
   }
 
   function getPendingRequest() {
-    const uid = getCurrentFirebaseUser()?.uid || 'guest';
+    const uid = getUser()?.uid || 'guest';
     try {
       const raw = localStorage.getItem(`erbium_pending_pro_${uid}`);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      // Clear pending banner automatically after 24 hours or once Pro is active
-      if (state.me?.premium || Date.now() - parsed.ts > 24 * 60 * 60 * 1000) {
+      if (isProActive() || Date.now() - parsed.ts > 24 * 60 * 60 * 1000) {
         localStorage.removeItem(`erbium_pending_pro_${uid}`);
         return null;
       }
       return parsed;
-    } catch (_) {
-      return null;
-    }
+    } catch (_) { return null; }
   }
 
-  /* 1. Sync user status, notifications & Dock Buttons */
+  function getBoostsLeft() {
+    if (!isProActive()) return 0;
+    const mk = currentMonthKey();
+    const used = state.data.boostsUsedMonth === mk ? Number(state.data.boostsUsed || 0) : 0;
+    return Math.max(0, 3 - used);
+  }
+
+  /* ===== 1. INIT FROM FIRESTORE ===== */
   async function init() {
-    const user = getCurrentFirebaseUser();
+    const user = getUser();
     if (!user || state.loadedUid === user.uid) return;
-    try {
-      state.me = await api('/me');
-      state.loadedUid = user.uid;
-      syncGlobalProFlags();
+    state.loadedUid = user.uid;
 
-      const dock = document.getElementById('switcher-dock');
-      if (dock) {
-        if (!document.getElementById('ex-pro-btn')) {
-          const proBtn = document.createElement('button');
-          proBtn.id = 'ex-pro-btn';
-          proBtn.className = 'picker-btn icon-only';
-          proBtn.title = state.me?.premium ? 'Erbium PRO Hub' : 'Upgrade to PRO';
-          proBtn.textContent = '✨';
-          proBtn.onclick = () => openProHub();
-          dock.prepend(proBtn);
-        }
-        if (state.me?.isAdmin && !document.getElementById('ex-admin-btn')) {
-          const btn = document.createElement('button');
-          btn.id = 'ex-admin-btn';
-          btn.className = 'picker-btn icon-only';
-          btn.title = 'Admin Panel';
-          btn.textContent = '🛡️';
-          btn.onclick = () => openAdminPayments();
-          dock.prepend(btn);
-        }
-      }
+    const isAdmin = ADMIN_UIDS.includes(user.uid);
+    let profile = null;
+    try { profile = await fsGet(`proProfiles/${user.uid}`); } catch (_) {}
 
-      const notifs = await api('/notifications');
-      if (notifs.unread > 0) toast(`You have ${notifs.unread} new notification${notifs.unread > 1 ? 's' : ''}`);
-    } catch (e) {
-      console.warn('ErbiumPremium init:', e.message);
+    // Also check if legacy users/{uid} already had isPro/premium
+    let legacyUser = null;
+    if (!profile) {
+      try { legacyUser = await fsGet(`users/${user.uid}`); } catch (_) {}
     }
+
+    const premiumUntil = Number(profile?.premiumUntil || legacyUser?.premiumUntil || 0);
+    const activeByDate = premiumUntil > Date.now();
+    const premiumFlag = Boolean(
+      isAdmin ||
+      profile?.premium ||
+      profile?.isPro ||
+      activeByDate ||
+      legacyUser?.premium ||
+      legacyUser?.isPro
+    );
+
+    state.me = {
+      uid: user.uid,
+      premium: premiumFlag,
+      premiumUntil: premiumUntil || null,
+      usedEarlyBird: Boolean(profile?.usedEarlyBird || premiumUntil > 0),
+      isAdmin: isAdmin || Boolean(profile?.isAdmin)
+    };
+
+    // Load user's Pro workspace data (Spending Guard limits + Reminders + Boosts)
+    let savedData = null;
+    try { savedData = await fsGet(`proData/${user.uid}`); } catch (_) {}
+    if (!savedData) {
+      try { savedData = JSON.parse(localStorage.getItem(localDataKey(user.uid)) || 'null'); } catch (_) {}
+    }
+    if (savedData && typeof savedData === 'object') {
+      state.data = {
+        limits: savedData.limits || {},
+        reminders: Array.isArray(savedData.reminders) ? savedData.reminders : [],
+        boostsUsedMonth: savedData.boostsUsedMonth || '',
+        boostsUsed: Number(savedData.boostsUsed || 0),
+        receiptMonth: savedData.receiptMonth || '',
+        receiptsUsed: Number(savedData.receiptsUsed || 0)
+      };
+    }
+
+    syncGlobalProFlags();
+    paintProBadges();
+
+    // Add Admin Shield Button to top dock if admin
+    const dock = document.getElementById('switcher-dock');
+    if (dock && state.me.isAdmin && !document.getElementById('ex-admin-btn')) {
+      const btn = document.createElement('button');
+      btn.id = 'ex-admin-btn';
+      btn.className = 'picker-btn icon-only';
+      btn.title = 'Admin Panel';
+      btn.textContent = '🛡️';
+      btn.onclick = () => openAdminPayments();
+      dock.prepend(btn);
+    }
+
+    // Check due reminders
+    const dueCount = state.data.reminders.filter((r) => !r.done && Number(r.due_at) <= Date.now()).length;
+    if (dueCount > 0) toast(`⏰ You have ${dueCount} due reminder${dueCount > 1 ? 's' : ''}!`);
   }
 
-  /* 2. PRO Hub (All 6 Exclusive Features in One Place) */
+  /* ===== 2. PRO HUB ===== */
   function openProHub() {
-    const isPro = !!(state.me?.premium || state.me?.isAdmin);
-    const pending = !isPro ? getPendingRequest() : null;
+    const pro = isProActive();
+    const pending = !pro ? getPendingRequest() : null;
     const until = state.me?.premiumUntil
       ? new Date(state.me.premiumUntil).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-      : (state.me?.isAdmin ? 'Admin Lifetime' : null);
-
+      : (state.me?.isAdmin ? 'Admin Lifetime' : 'Active');
     const priceHint = isEarlyBirdEligible() ? '₹19 first month' : '₹29/mo';
+    const uid = getUser()?.uid || '';
 
     const modal = showModal(`
-      <h2>Erbium Exclusive <span class="ex-badge">${isPro ? 'ACTIVE' : 'PRO'}</span></h2>
+      <h2>Erbium Exclusive <span class="ex-badge">✦ PRO</span></h2>
       <p class="ex-muted" style="margin-bottom:12px;">
-        ${isPro
-          ? `Pro Active (${esc(until || 'Unlimited')}) · Boosts left: <b>${state.me?.boostsLeft ?? 0}</b>`
-          : 'Unlock Pro to access animated theme worlds, mascots & smart finance tools.'}
+        ${pro
+          ? `Pro Active (${esc(until)}) · Squad Boosts left: <b>${getBoostsLeft()}</b>`
+          : 'Unlock Pro for 6 Animated Worlds, mascots & smart finance tools.'}
       </p>
       ${pending ? `
         <div class="ex-pending-banner">
@@ -214,7 +366,9 @@
         <button class="ex-btn" data-hub="boost">🚀 Squad Boost</button>
         <button class="ex-btn" data-hub="wrapped">📊 Wrapped</button>
       </div>
-      ${!isPro ? `<button id="ex-hub-upgrade" class="ex-btn ex-primary" style="width:100%;">Upgrade to PRO (${priceHint})</button>` : ''}
+      ${state.me?.isAdmin ? `<button id="ex-hub-admin" class="ex-btn" style="width:100%;margin-bottom:8px;">🛡️ Open Admin Panel</button>` : ''}
+      ${!pro ? `<button id="ex-hub-upgrade" class="ex-btn ex-primary" style="width:100%;">Upgrade to PRO (${priceHint})</button>` : ''}
+      ${uid ? `<button id="ex-copy-uid" class="ex-btn" style="width:100%;margin-top:8px;font-size:0.74rem;opacity:0.85;">Copy My UID (${esc(uid.slice(0, 10))}…)</button>` : ''}
     `);
 
     modal.querySelector('[data-hub="scan"]').onclick = () => openBillScanner();
@@ -223,198 +377,356 @@
     modal.querySelector('[data-hub="reminders"]').onclick = () => openReminders();
     modal.querySelector('[data-hub="boost"]').onclick = () => openSquadBoost();
     modal.querySelector('[data-hub="wrapped"]').onclick = () => openWrapped();
+
+    const admBtn = modal.querySelector('#ex-hub-admin');
+    if (admBtn) admBtn.onclick = () => openAdminPayments();
     const upg = modal.querySelector('#ex-hub-upgrade');
     if (upg) upg.onclick = () => openUpgradeModal();
+    const uidBtn = modal.querySelector('#ex-copy-uid');
+    if (uidBtn) {
+      uidBtn.onclick = async () => {
+        try { await navigator.clipboard.writeText(uid); toast('UID copied! Paste it in ADMIN_UIDS if needed.'); }
+        catch { prompt('Your Firebase UID:', uid); }
+      };
+    }
   }
 
-  /* 2A. AI Bill Scanner */
+  /* ===== 2A. AI BILL SCANNER (100% FREE CLIENT-SIDE OCR VIA TESSERACT.JS) ===== */
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = () => resolve(window.Tesseract);
+      s.onerror = () => reject(new Error('Could not load OCR engine. Check internet connection.'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function parseReceiptText(rawText) {
+    const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 1);
+    const merchant = lines.find((l) => /[A-Za-z]{3,}/.test(l) && !/invoice|receipt|tax|gst|date|bill/i.test(l)) || lines[0] || 'Receipt';
+    const dateMatch = rawText.match(/\b(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4})\b/);
+    const date = dateMatch ? dateMatch[1] : new Date().toLocaleDateString('en-IN');
+
+    // Find Grand Total / Net Payable line first, else largest sensible rupee amount
+    let total = 0;
+    const totalLine = lines.find((l) => /(grand\s*total|net\s*payable|total\s*amount|amount\s*due|total|payable)/i.test(l) && /\d/.test(l));
+    if (totalLine) {
+      const nums = totalLine.match(/\d[\d,]*(\.\d{1,2})?/g);
+      if (nums) total = parseFloat(nums[nums.length - 1].replace(/,/g, '')) || 0;
+    }
+    if (!total) {
+      const allNums = (rawText.match(/(?:₹|Rs\.?|INR)?\s*\d{1,6}(?:\.\d{2})?\b/gi) || [])
+        .map((n) => parseFloat(n.replace(/[^0-9.]/g, '')))
+        .filter((n) => !isNaN(n) && n > 0 && n < 500000);
+      if (allNums.length) total = Math.max(...allNums);
+    }
+
+    // Extract line items ending with a price
+    const items = [];
+    for (const l of lines) {
+      if (/(total|subtotal|gst|cgst|sgst|tax|discount|round\s*off|change|cash|upi)/i.test(l)) continue;
+      const m = l.match(/^(.{3,36}?)\s+(?:₹|Rs\.?)?\s*(\d{1,5}(?:\.\d{1,2})?)$/);
+      if (m) {
+        const price = parseFloat(m[2]);
+        if (price > 0 && price <= (total || 100000)) {
+          items.push({ name: m[1].replace(/[^A-Za-z0-9\s\-&]/g, '').trim(), price });
+        }
+      }
+    }
+    return { merchant, date, total: Number(total.toFixed(2)), items: items.slice(0, 12) };
+  }
+
   function openBillScanner() {
+    if (!requirePro('AI Bill Scanner')) return;
     const modal = showModal(`
       <h2>📸 AI Bill Scanner</h2>
-      <p class="ex-muted">Upload a bill or receipt photo (JPG/PNG/WebP, max 1.5MB).</p>
-      <input id="ex-scan-file" type="file" accept="image/jpeg,image/png,image/webp" class="ex-input" style="margin-bottom:10px;">
-      <button id="ex-scan-go" class="ex-btn ex-primary" style="width:100%;">Scan Bill</button>
+      <p class="ex-muted">Upload a clear receipt photo (JPG/PNG/WebP). Runs privately right on your device — zero server errors.</p>
+      <input id="ex-scan-file" type="file" accept="image/*" class="ex-input" style="margin-bottom:10px;">
+      <button id="ex-scan-go" class="ex-btn ex-primary" style="width:100%;">Scan Receipt</button>
       <div id="ex-scan-res" style="margin-top:12px;"></div>
     `);
     const btn = modal.querySelector('#ex-scan-go');
     const out = modal.querySelector('#ex-scan-res');
-    btn.onclick = () => {
+
+    btn.onclick = async () => {
       const file = modal.querySelector('#ex-scan-file').files?.[0];
-      if (!file) return toast('Please choose a receipt image first', 'error');
-      if (file.size > 1500000) return toast('Image must be smaller than 1.5MB', 'error');
+      if (!file) return toast('Please choose a receipt photo first', 'error');
       btn.disabled = true;
-      btn.textContent = 'Scanning…';
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const base64 = String(reader.result).split(',')[1];
-          const res = await api('/scan', {
-            method: 'POST',
-            body: { image: base64, mediaType: file.type },
-          });
-          out.innerHTML = `
-            <div class="ex-card">
-              <div><b>Merchant:</b> ${esc(res.merchant || 'Unknown')}</div>
-              <div><b>Date:</b> ${esc(res.date || '—')} | <b>Total:</b> ₹${res.total}</div>
-              ${res.items?.length
-                ? `<ul style="margin:8px 0 0;padding-left:18px;font-size:0.84rem;">${res.items.map((i) => `<li>${esc(i.name)} ×${i.qty} — ₹${i.price}</li>`).join('')}</ul>`
-                : '<p class="ex-muted">No line items detected.</p>'}
-            </div>
-          `;
-        } catch (e) {
-          if (e.status !== 402) toast(e.message, 'error');
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Scan Bill';
-        }
-      };
-      reader.readAsDataURL(file);
+      btn.textContent = 'Loading OCR engine…';
+      out.innerHTML = `<div class="ex-card"><span class="ex-muted">Preparing scanner (first scan takes ~5 seconds)…</span></div>`;
+      try {
+        const Tesseract = await loadTesseract();
+        const result = await Tesseract.recognize(file, 'eng', {
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              const pct = Math.round((m.progress || 0) * 100);
+              btn.textContent = `Scanning… ${pct}%`;
+            }
+          }
+        });
+        const parsed = parseReceiptText(result?.data?.text || '');
+        out.innerHTML = `
+          <div class="ex-card">
+            <div><b>Merchant:</b> ${esc(parsed.merchant)}</div>
+            <div><b>Date:</b> ${esc(parsed.date)} | <b>Total:</b> ₹${parsed.total}</div>
+            ${parsed.items.length
+              ? `<ul style="margin:8px 0 0;padding-left:18px;font-size:0.82rem;">${parsed.items.map((i) => `<li>${esc(i.name)} — ₹${i.price}</li>`).join('')}</ul>`
+              : '<p class="ex-muted" style="margin:6px 0 0;">No separate line items matched — total detected above.</p>'}
+            <button type="button" id="ex-scan-copy" class="ex-btn ex-primary" style="width:100%;margin-top:10px;">Copy Total (₹${parsed.total})</button>
+          </div>
+        `;
+        out.querySelector('#ex-scan-copy').onclick = async () => {
+          try { await navigator.clipboard.writeText(String(parsed.total)); toast(`Copied ₹${parsed.total}`); }
+          catch { prompt('Total amount:', String(parsed.total)); }
+        };
+      } catch (e) {
+        toast(e.message || 'Scan failed — try a clearer photo', 'error');
+        out.innerHTML = '';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Scan Receipt';
+      }
     };
   }
 
-  /* 2B. Personal Spending Guard */
-  async function openSpendingGuard() {
-    try {
-      const { limits } = await api('/limits');
-      const modal = showModal(`
-        <h2>🛡️ Spending Guard</h2>
-        <div class="ex-card" style="margin-bottom:12px;">
-          <input id="ex-lim-cat" class="ex-input" placeholder="Category (e.g. food, travel, fun)" style="margin-bottom:8px;">
-          <input id="ex-lim-amt" class="ex-input" type="number" placeholder="Monthly limit in ₹ (0 = remove)" style="margin-bottom:8px;">
-          <button id="ex-lim-save" class="ex-btn ex-primary" style="width:100%;">Save Limit</button>
-        </div>
-        <div id="ex-lim-list">
-          ${limits.length
-            ? limits.map((l) => `<div class="ex-card"><b>${esc(l.category)}</b>: ₹${l.spent} / ₹${l.limit} (${l.percent}% · ${esc(l.level)})</div>`).join('')
-            : '<p class="ex-muted">No spending limits set yet.</p>'}
-        </div>
-      `);
-      modal.querySelector('#ex-lim-save').onclick = async () => {
-        const category = modal.querySelector('#ex-lim-cat').value.trim().toLowerCase();
-        const limit = Number(modal.querySelector('#ex-lim-amt').value);
-        if (!category) return toast('Please enter a category', 'error');
-        try {
-          await api('/limits', { method: 'PUT', body: { category, limit } });
-          toast('Spending limit saved');
-          openSpendingGuard();
-        } catch (e) {
-          if (e.status !== 402) toast(e.message, 'error');
-        }
-      };
-    } catch (e) {
-      if (e.status !== 402) toast(e.message, 'error');
-    }
+  /* ===== 2B. SPENDING GUARD (FIRESTORE) ===== */
+  function collectCurrentMonthExpenses() {
+    const store = window.ErbiumStore || {};
+    const all = [
+      ...(store.personalExpenses || []),
+      ...(store.personal || []),
+      ...(store.expenses || [])
+    ];
+    const now = new Date();
+    return all.filter((e) => {
+      const dt = new Date(e.createdAt || e.date || e.ts || Date.now());
+      return dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear();
+    });
   }
 
-  /* 2C. Reminder Cards */
-  async function openReminders() {
-    try {
-      const { reminders } = await api('/reminders');
-      const modal = showModal(`
-        <h2>⏰ Reminders</h2>
-        <div class="ex-card" style="margin-bottom:12px;">
-          <input id="ex-rem-txt" class="ex-input" placeholder="e.g. Pay rent / Settle trip bill" style="margin-bottom:8px;">
-          <input id="ex-rem-due" class="ex-input" type="datetime-local" style="margin-bottom:8px;">
-          <button id="ex-rem-add" class="ex-btn ex-primary" style="width:100%;">Add Reminder</button>
+  function openSpendingGuard() {
+    if (!requirePro('Spending Guard')) return;
+    const limitsObj = state.data.limits || {};
+    const monthExps = collectCurrentMonthExpenses();
+
+    const rows = Object.entries(limitsObj).map(([cat, limit]) => {
+      const spent = monthExps
+        .filter((e) => `${e.category || ''} ${e.title || ''} ${e.note || ''}`.toLowerCase().includes(cat.toLowerCase()))
+        .reduce((s, e) => s + Number(e.amount || 0), 0);
+      const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+      const level = spent > limit ? 'Exceeded' : (pct >= 80 ? 'Warning' : 'Safe');
+      const color = level === 'Exceeded' ? 'var(--neg)' : (level === 'Warning' ? 'var(--warn)' : 'var(--pos)');
+      return `
+        <div class="ex-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b style="text-transform:capitalize;">${esc(cat)}</b>
+            <span style="font-size:0.75rem;font-weight:800;color:${color};">${level} (${pct}%)</span>
+          </div>
+          <div class="ex-muted" style="margin:4px 0 6px;">₹${spent.toFixed(0)} / ₹${Number(limit).toFixed(0)} this month</div>
+          <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:${color};"></div>
+          </div>
         </div>
-        <div id="ex-rem-list">
-          ${reminders.length ? '' : '<p class="ex-muted">No active reminders right now.</p>'}
-        </div>
-      `);
-      const list = modal.querySelector('#ex-rem-list');
-      reminders.forEach((r) => {
-        const card = document.createElement('div');
-        card.className = 'ex-card';
-        card.innerHTML = `
-          <div><b>${esc(r.text)}</b></div>
-          <div class="ex-muted">${new Date(r.due_at).toLocaleString('en-IN')}</div>
-          <button class="ex-btn ex-primary" style="margin-top:6px;">Mark Done</button>
-        `;
-        card.querySelector('button').onclick = async () => {
-          await api(`/reminders/${r.id}/done`, { method: 'POST' });
-          card.remove();
-          toast('Reminder completed');
-        };
-        list.appendChild(card);
+      `;
+    });
+
+    const modal = showModal(`
+      <h2>🛡️ Spending Guard</h2>
+      <div class="ex-card" style="margin-bottom:12px;">
+        <input id="ex-lim-cat" class="ex-input" placeholder="Category (e.g. food, travel, fun)" style="margin-bottom:8px;">
+        <input id="ex-lim-amt" class="ex-input" type="number" placeholder="Monthly limit in ₹ (0 = remove)" style="margin-bottom:8px;">
+        <button id="ex-lim-save" class="ex-btn ex-primary" style="width:100%;">Save Limit</button>
+      </div>
+      <div>${rows.length ? rows.join('') : '<p class="ex-muted">No spending limits set yet. Add one above!</p>'}</div>
+    `);
+
+    modal.querySelector('#ex-lim-save').onclick = async () => {
+      const cat = modal.querySelector('#ex-lim-cat').value.trim().toLowerCase();
+      const limit = Number(modal.querySelector('#ex-lim-amt').value);
+      if (!cat) return toast('Enter a category name', 'error');
+      if (isNaN(limit) || limit < 0) return toast('Enter a valid amount', 'error');
+      if (limit === 0) delete state.data.limits[cat];
+      else state.data.limits[cat] = limit;
+      await saveUserProData();
+      toast(limit === 0 ? `Removed ${cat} limit` : `Saved ₹${limit} limit for ${cat}`);
+      openSpendingGuard();
+    };
+  }
+
+  /* ===== 2C. REMINDERS (FIRESTORE) ===== */
+  function openReminders() {
+    if (!requirePro('Reminders')) return;
+    const activeList = (state.data.reminders || [])
+      .filter((r) => !r.done)
+      .sort((a, b) => Number(a.due_at) - Number(b.due_at));
+
+    const modal = showModal(`
+      <h2>⏰ Reminders</h2>
+      <div class="ex-card" style="margin-bottom:12px;">
+        <input id="ex-rem-txt" class="ex-input" placeholder="e.g. Settle Goa trip bill / Pay hostel fee" style="margin-bottom:8px;">
+        <input id="ex-rem-due" class="ex-input" type="datetime-local" style="margin-bottom:8px;">
+        <button id="ex-rem-add" class="ex-btn ex-primary" style="width:100%;">Add Reminder</button>
+      </div>
+      <div id="ex-rem-list">
+        ${activeList.length ? '' : '<p class="ex-muted">No active reminders right now.</p>'}
+      </div>
+    `);
+
+    const list = modal.querySelector('#ex-rem-list');
+    activeList.forEach((r) => {
+      const card = document.createElement('div');
+      card.className = 'ex-card';
+      const overdue = Number(r.due_at) <= Date.now();
+      card.innerHTML = `
+        <div><b>${esc(r.text)}</b> ${overdue ? '<span style="color:var(--neg);font-size:0.72rem;font-weight:800;">• DUE</span>' : ''}</div>
+        <div class="ex-muted">${new Date(Number(r.due_at)).toLocaleString('en-IN')}</div>
+        <button class="ex-btn ex-primary" style="margin-top:8px;">Mark Done</button>
+      `;
+      card.querySelector('button').onclick = async () => {
+        state.data.reminders = state.data.reminders.filter((x) => x.id !== r.id);
+        await saveUserProData();
+        toast('Reminder completed');
+        openReminders();
+      };
+      list.appendChild(card);
+    });
+
+    modal.querySelector('#ex-rem-add').onclick = async () => {
+      const text = modal.querySelector('#ex-rem-txt').value.trim();
+      const dueVal = modal.querySelector('#ex-rem-due').value;
+      const due_at = dueVal ? new Date(dueVal).getTime() : 0;
+      if (!text || !due_at) return toast('Enter both reminder text and date/time', 'error');
+      state.data.reminders.push({
+        id: `rem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        text,
+        due_at,
+        done: false
       });
-      modal.querySelector('#ex-rem-add').onclick = async () => {
-        const text = modal.querySelector('#ex-rem-txt').value.trim();
-        const dueVal = modal.querySelector('#ex-rem-due').value;
-        const due_at = dueVal ? new Date(dueVal).getTime() : 0;
-        if (!text || !due_at) return toast('Enter both reminder text and time', 'error');
-        try {
-          await api('/reminders', { method: 'POST', body: { text, due_at, type: 'custom', repeat: 'none' } });
-          toast('Reminder scheduled');
-          openReminders();
-        } catch (e) {
-          if (e.status !== 402) toast(e.message, 'error');
-        }
-      };
-    } catch (e) {
-      if (e.status !== 402) toast(e.message, 'error');
-    }
+      await saveUserProData();
+      toast('Reminder saved');
+      openReminders();
+    };
   }
 
-  /* 2D. Squad Boost */
-  function openSquadBoost() {
+  /* ===== 2D. SQUAD BOOST (FIRESTORE) ===== */
+  async function openSquadBoost() {
+    if (!requirePro('Squad Boost')) return;
     const groups = window.ErbiumStore?.groups || [];
+    const boostsLeft = getBoostsLeft();
+
     const modal = showModal(`
       <h2>🚀 Squad Boost</h2>
-      <p class="ex-muted">Boosts left this month: <b>${state.me?.boostsLeft ?? 0}</b> (unlocks Pro tools for all group members for 7 days)</p>
+      <p class="ex-muted">Boosts left this month: <b>${boostsLeft}</b> (highlights &amp; unlocks Pro badge perk for a squad for 7 days)</p>
       <div id="ex-boost-list">
         ${groups.length
           ? groups.map((g) => `
             <div class="ex-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <b>${esc(g.name || g.id)}</b>
+              <div>
+                <b>${esc(g.name || g.id)}</b>
+                <div class="ex-muted" id="ex-bstat-${esc(g.id)}" style="font-size:0.72rem;">Checking status…</div>
+              </div>
               <button class="ex-btn ex-primary" data-boost-gid="${esc(g.id)}">Boost 🚀</button>
             </div>`).join('')
-          : '<p class="ex-muted">Create or join a group first.</p>'}
+          : '<p class="ex-muted">Create or open a Group first, then come back to boost it.</p>'}
       </div>
     `);
-    modal.querySelectorAll('[data-boost-gid]').forEach((b) => {
-      b.onclick = async () => {
+
+    // Load boost status from Firestore for each group
+    groups.forEach(async (g) => {
+      const stEl = modal.querySelector(`#ex-bstat-${CSS.escape(g.id)}`);
+      try {
+        const b = await fsGet(`proBoosts/${g.id}`);
+        if (b && Number(b.boostedUntil) > Date.now()) {
+          const days = Math.ceil((Number(b.boostedUntil) - Date.now()) / (24 * 60 * 60 * 1000));
+          if (stEl) stEl.textContent = `⚡ Boosted (${days}d left)`;
+        } else if (stEl) {
+          stEl.textContent = 'Ready to boost';
+        }
+      } catch (_) {
+        if (stEl) stEl.textContent = 'Ready to boost';
+      }
+    });
+
+    modal.querySelectorAll('[data-boost-gid]').forEach((btn) => {
+      btn.onclick = async () => {
+        if (getBoostsLeft() <= 0) return toast('No boosts left this month (resets next month)', 'error');
+        const gid = btn.dataset.boostGid;
+        btn.disabled = true;
+        btn.textContent = 'Boosting…';
         try {
-          await api(`/groups/${encodeURIComponent(b.dataset.boostGid)}/boost`, { method: 'POST' });
-          toast('Group boosted for 7 days');
-          closeModal();
+          const mk = currentMonthKey();
+          const until = Date.now() + 7 * 24 * 60 * 60 * 1000;
+          await fsSet(`proBoosts/${gid}`, {
+            groupId: gid,
+            boostedBy: getUser()?.uid || '',
+            boostedUntil: until,
+            updatedAt: Date.now()
+          });
+          state.data.boostsUsed = state.data.boostsUsedMonth === mk ? Number(state.data.boostsUsed || 0) + 1 : 1;
+          state.data.boostsUsedMonth = mk;
+          await saveUserProData();
+          toast('Group boosted for 7 days! 🚀');
+          openSquadBoost();
         } catch (e) {
-          if (e.status !== 402) toast(e.message, 'error');
+          toast('Publish Firestore rules for proBoosts first', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Boost 🚀';
         }
       };
     });
   }
 
-  /* 2E. Erbium Wrapped */
-  async function openWrapped() {
-    try {
-      const { items } = await api('/wrapped');
-      const modal = showModal(`
-        <h2>📊 Erbium Wrapped</h2>
-        <div id="ex-wrap-list">
-          ${items.length
-            ? items.map((w) => `<div class="ex-card"><b>${esc(w.scope.toUpperCase())}</b> · ${esc(w.period)} <button class="ex-btn" data-wid="${w.id}" style="margin-left:8px;">View</button></div>`).join('')
-            : '<p class="ex-muted">No Wrapped report ready yet. Auto-generated at the start of each month.</p>'}
-        </div>
-      `);
-      modal.querySelectorAll('[data-wid]').forEach((b) => {
-        b.onclick = async () => {
-          const w = await api(`/wrapped/${b.dataset.wid}`);
-          showModal(`
-            <h2>📊 Wrapped (${esc(w.period)})</h2>
-            <div class="ex-card">
-              <div><b>Total Spend:</b> ₹${w.data?.total ?? 0}</div>
-              <div><b>Entries:</b> ${w.data?.count ?? 0}</div>
-              ${w.data?.biggest ? `<div><b>Biggest:</b> ${esc(w.data.biggest.title)} (₹${w.data.biggest.amount})</div>` : ''}
-            </div>
-          `);
-        };
-      });
-    } catch (e) {
-      toast(e.message, 'error');
+  /* ===== 2E. ERBIUM WRAPPED (LIVE ANALYTICS FROM USER DATA) ===== */
+  function openWrapped() {
+    if (!requirePro('Erbium Wrapped')) return;
+    const store = window.ErbiumStore || {};
+    const monthName = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    const exps = collectCurrentMonthExpenses();
+    const total = exps.reduce((s, e) => s + Number(e.amount || 0), 0);
+    const count = exps.length;
+    const biggest = exps.reduce((mx, e) => (Number(e.amount || 0) > Number(mx?.amount || 0) ? e : mx), null);
+    const avg = count ? total / count : 0;
+
+    // Fallback: also read visible monthly spend card if store didn't expose array
+    let displayTotal = total;
+    if (count === 0) {
+      const amtEl = document.querySelector('#app .ticket .big, #app .ticket .amount, #app [id*="total-spend"]');
+      const parsed = amtEl ? parseFloat((amtEl.textContent || '').replace(/[^0-9.]/g, '')) : 0;
+      if (parsed > 0) displayTotal = parsed;
     }
+
+    const catTotals = {};
+    exps.forEach((e) => {
+      const c = (e.category || 'General').toString();
+      catTotals[c] = (catTotals[c] || 0) + Number(e.amount || 0);
+    });
+    const topCat = Object.entries(catTotals).sort((a, b) => b[1] - a[1])[0];
+
+    const summaryText = `📊 My Erbium Wrapped (${monthName})\n• Total Spend: ₹${displayTotal.toFixed(2)}\n• Entries: ${count}\n• Active Groups: ${(store.groups || []).length}${biggest ? `\n• Biggest Spend: ${biggest.title || biggest.note || 'Expense'} (₹${biggest.amount})` : ''}`;
+
+    const modal = showModal(`
+      <h2>📊 Erbium Wrapped</h2>
+      <p class="ex-muted">${esc(monthName)} • Live Financial Snapshot</p>
+      <div class="ex-card" style="display:grid;gap:8px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;"><span class="ex-muted">Total Spend</span><b>₹${displayTotal.toFixed(2)}</b></div>
+        <div style="display:flex;justify-content:space-between;"><span class="ex-muted">Recorded Entries</span><b>${count}</b></div>
+        <div style="display:flex;justify-content:space-between;"><span class="ex-muted">Avg per Entry</span><b>₹${avg.toFixed(0)}</b></div>
+        <div style="display:flex;justify-content:space-between;"><span class="ex-muted">Active Squads</span><b>${(store.groups || []).length}</b></div>
+        ${topCat ? `<div style="display:flex;justify-content:space-between;"><span class="ex-muted">Top Category</span><b style="text-transform:capitalize;">${esc(topCat[0])} (₹${topCat[1].toFixed(0)})</b></div>` : ''}
+        ${biggest ? `<div style="display:flex;justify-content:space-between;"><span class="ex-muted">Biggest Expense</span><b>${esc(biggest.title || biggest.note || 'Item')} (₹${biggest.amount})</b></div>` : ''}
+      </div>
+      <button type="button" id="ex-wrap-copy" class="ex-btn ex-primary" style="width:100%;">Share / Copy Wrapped Summary</button>
+    `);
+
+    modal.querySelector('#ex-wrap-copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(summaryText); toast('Wrapped summary copied!'); }
+      catch { prompt('Copy your Wrapped:', summaryText); }
+    };
   }
 
-  /* 3. Upgrade + FamPay UPI QR + 12-Digit UTR + 24-Hour Confirmation Flow */
+  /* ===== 3. UPGRADE + FAMPAY UPI QR + 12-DIGIT UTR + 24-HOUR CONFIRMATION ===== */
   function openUpgradeModal(reason = '') {
     const eligibleEB = isEarlyBirdEligible();
     const pending = getPendingRequest();
@@ -423,8 +735,8 @@
       : [PLANS.monthly, PLANS.quarterly, PLANS.yearly];
 
     const modal = showModal(`
-      <h2>Erbium Exclusive <span class="ex-badge">PRO</span></h2>
-      ${reason ? `<p class="ex-warn">${esc(reason)}</p>` : ''}
+      <h2>Erbium Exclusive <span class="ex-badge">✦ PRO</span></h2>
+      ${reason ? `<p class="ex-muted" style="color:var(--warn)!important;margin-bottom:8px;">${esc(reason)}</p>` : ''}
       ${pending ? `
         <div class="ex-pending-banner">
           <b>⏳ Previous UTR Submitted</b>
@@ -433,9 +745,9 @@
       ` : ''}
       <ul class="ex-perks">
         <li><b>6 Animated Worlds &amp; Mascots:</b> Obsidian, Volt, Frost, Raghav, Victor &amp; Multiverse</li>
-        <li>Unlimited receipt exports &amp; ⭐ PRO profile badge</li>
+        <li>Unlimited receipt exports &amp; metallic ✦ PRO badge</li>
         <li>AI Bill Scanner &amp; 7-day Squad Boost</li>
-        <li>Spending Guard, Reminders &amp; Monthly Wrapped</li>
+        <li>Spending Guard, Reminders &amp; Live Wrapped</li>
       </ul>
       <div class="ex-plans ex-plans-3">
         ${visiblePlans.map((p) => `
@@ -449,49 +761,30 @@
       </div>
       <p class="ex-muted" style="font-size:0.72rem;text-align:center;margin:8px 0 0;">
         ${eligibleEB
-          ? 'Early Bird (₹19) is valid once for first-time Pro members. Standard monthly renewal is ₹29/month.'
+          ? 'Early Bird (₹19) is valid once for first-time Pro members. Standard renewal is ₹29/month.'
           : 'Pay securely via FamPay or any UPI app. Activated within 24 hours after UTR submission.'}
       </p>
     `);
 
     modal.querySelectorAll('.ex-plan').forEach((btn) => {
-      btn.onclick = async () => {
-        modal.querySelectorAll('.ex-plan').forEach((b) => (b.disabled = true));
-        await startUpiPayment(btn.dataset.plan);
-        modal.querySelectorAll('.ex-plan').forEach((b) => (b.disabled = false));
-      };
+      btn.onclick = () => startUpiPayment(btn.dataset.plan);
     });
   }
 
-  async function startUpiPayment(planKey) {
+  function startUpiPayment(planKey) {
     const plan = PLANS[planKey] || PLANS.monthly;
-    const user = getCurrentFirebaseUser();
+    const user = getUser();
     const uid = user?.uid || 'guest';
 
-    // Try creating a tracking record on the Worker (non-blocking if custom plan)
-    let workerPay = null;
-    try {
-      workerPay = await api('/pay/create', { method: 'POST', body: { plan: plan.workerPlan } });
-    } catch (_) {}
-
-    // Determine exact FamPay UPI link with the new price (19 / 29 / 69 / 149)
-    let upiId = FAMPAY_UPI_ID;
-    let upiLink = '';
-    const note = `ErbiumPro-${plan.key}-${uid.slice(0, 6)}`;
-
-    if (upiId && upiId !== 'YOUR_FAMPAY_ID@fam') {
-      upiLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(FAMPAY_MERCHANT_NAME)}&am=${plan.price}&cu=INR&tn=${encodeURIComponent(note)}`;
-    } else if (workerPay?.upiLink) {
-      // Fallback: use Worker's UPI link but enforce the updated price
-      upiLink = workerPay.upiLink.replace(/am=[^&]+/, `am=${plan.price}`);
-      const paMatch = upiLink.match(/pa=([^&]+)/);
-      if (paMatch) upiId = decodeURIComponent(paMatch[1]);
-    } else {
-      toast('UPI ID is not configured yet. Please contact support.', 'error');
+    if (!FAMPAY_UPI_ID || FAMPAY_UPI_ID === 'YOUR_FAMPAY_ID@fam') {
+      toast('Set your FamPay UPI ID in premium-ui.js line 4 first!', 'error');
       return;
     }
 
+    const note = `ErbiumPro-${plan.key}-${uid.slice(0, 6)}`;
+    const upiLink = `upi://pay?pa=${encodeURIComponent(FAMPAY_UPI_ID)}&pn=${encodeURIComponent(FAMPAY_MERCHANT_NAME)}&am=${plan.price}&cu=INR&tn=${encodeURIComponent(note)}`;
     const mobile = isMobile();
+
     const modal = showModal(`
       <h2>Pay via FamPay / UPI</h2>
       <p class="ex-muted">
@@ -501,14 +794,13 @@
       <div class="ex-qr" id="ex-qr-box"></div>
       <div class="ex-upi-actions">
         ${mobile ? `<a class="ex-btn ex-primary" href="${esc(upiLink)}" style="width:100%;text-align:center;text-decoration:none;display:block;">Open FamPay / UPI App</a>` : ''}
-        <button type="button" id="ex-copy-upi-id" class="ex-btn" style="width:100%;">Copy UPI ID (${esc(upiId)})</button>
+        <button type="button" id="ex-copy-upi-id" class="ex-btn" style="width:100%;">Copy UPI ID (${esc(FAMPAY_UPI_ID)})</button>
       </div>
       <h3 style="margin:14px 0 6px;font-size:0.9rem;">Enter 12-Digit UTR Number</h3>
       <input id="ex-utr" class="ex-input" maxlength="12" inputmode="numeric" placeholder="e.g. 435612345678" style="margin-bottom:10px;">
       <button id="ex-utr-submit" class="ex-btn ex-primary" style="width:100%;">Submit UTR &amp; Confirm Payment</button>
     `);
 
-    // Render crisp QR code (uses local QRCode library, falls back to QR image)
     const qrBox = modal.querySelector('#ex-qr-box');
     if (qrBox) {
       if (window.QRCode) {
@@ -519,84 +811,52 @@
     }
 
     modal.querySelector('#ex-copy-upi-id').onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(upiId);
-        toast('UPI ID copied!');
-      } catch {
-        prompt('Copy UPI ID:', upiId);
-      }
+      try { await navigator.clipboard.writeText(FAMPAY_UPI_ID); toast('UPI ID copied!'); }
+      catch { prompt('Copy UPI ID:', FAMPAY_UPI_ID); }
     };
 
     const submitBtn = modal.querySelector('#ex-utr-submit');
     submitBtn.onclick = async () => {
       const utr = modal.querySelector('#ex-utr').value.trim();
-      if (!/^\d{12}$/.test(utr)) {
-        toast('Please enter a valid 12-digit UTR number', 'error');
-        return;
-      }
+      if (!/^\d{12}$/.test(utr)) return toast('Please enter a valid 12-digit UTR number', 'error');
 
-      // Block duplicate UTR reuse on device
       let usedUtrs = [];
       try { usedUtrs = JSON.parse(localStorage.getItem('erbium_used_utrs') || '[]'); } catch (_) {}
-      if (usedUtrs.includes(utr)) {
-        toast('This UTR number has already been submitted.', 'error');
-        return;
-      }
+      if (usedUtrs.includes(utr)) return toast('This UTR number has already been submitted.', 'error');
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'Submitting…';
 
-      let submittedWorker = false;
-      if (workerPay?.id) {
-        try {
-          await api('/pay/submit', { method: 'POST', body: { payment_id: workerPay.id, utr } });
-          submittedWorker = true;
-        } catch (_) {}
-      }
-
-      // Also save exact plan & amount to Firestore proRequests for easy admin approval
       try {
-        const db = window.firebase?.firestore?.();
-        if (db) {
-          await db.collection('proRequests').add({
-            uid,
-            email: user?.email || '',
-            planKey: plan.key,
-            planName: plan.name,
-            amount: plan.price,
-            days: plan.days,
-            utr,
-            upiId,
-            status: 'pending',
-            workerSynced: submittedWorker,
-            createdAt: new Date().toISOString()
-          });
-        }
-      } catch (_) {}
-
-      // Save local pending status & lock 1-time Early Bird offer
-      try {
-        usedUtrs.unshift(utr);
-        localStorage.setItem('erbium_used_utrs', JSON.stringify(usedUtrs.slice(0, 30)));
-        if (plan.key === 'early_bird') {
-          localStorage.setItem(`erbium_eb_used_${uid}`, '1');
-        }
-        localStorage.setItem(`erbium_pending_pro_${uid}`, JSON.stringify({
+        await fsAdd('proRequests', {
+          uid,
+          email: user?.email || '',
           planKey: plan.key,
           planName: plan.name,
           amount: plan.price,
           days: plan.days,
           utr,
-          ts: Date.now()
+          upiId: FAMPAY_UPI_ID,
+          status: 'pending',
+          createdAt: Date.now()
+        });
+      } catch (e) {
+        console.warn('proRequests Firestore save:', e.message);
+      }
+
+      try {
+        usedUtrs.unshift(utr);
+        localStorage.setItem('erbium_used_utrs', JSON.stringify(usedUtrs.slice(0, 30)));
+        if (plan.key === 'early_bird') localStorage.setItem(`erbium_eb_used_${uid}`, '1');
+        localStorage.setItem(`erbium_pending_pro_${uid}`, JSON.stringify({
+          planKey: plan.key, planName: plan.name, amount: plan.price, days: plan.days, utr, ts: Date.now()
         }));
       } catch (_) {}
 
-      // Show mandatory 24-hour confirmation popup
       openUtrConfirmationModal(plan, utr);
     };
   }
 
-  /* 3B. Mandatory 24-Hour Premium Credit Confirmation Popup */
   function openUtrConfirmationModal(plan, utr) {
     const modal = showModal(`
       <div class="ex-confirm-wrap">
@@ -622,181 +882,126 @@
     };
   }
 
-  /* 4. Theme Picker (Redirects cleanly to the New 12 Themes & Animated Worlds Modal) */
+  /* ===== 4. THEME PICKER REDIRECT ===== */
   function openThemePicker() {
     closeModal();
-    if (window.ErbiumWorlds?.openWorldsModal) {
-      window.ErbiumWorlds.openWorldsModal();
-      return;
-    }
-    toast('Themes modal is loading — please tap Themes again.');
+    if (window.ErbiumWorlds?.openWorldsModal) window.ErbiumWorlds.openWorldsModal();
   }
 
-  /* 5. Admin Panel: Pro ON/OFF + Pending Payments (Worker + Firestore FamPay Requests) */
+  /* ===== 5. ADMIN PANEL (100% FIRESTORE) ===== */
   async function openAdminPayments() {
+    if (!state.me?.isAdmin) return toast('Admin access required', 'error');
+    let pendingReqs = [];
     try {
-      const { payments } = await api('/admin/payments?status=pending');
-      let fsReqs = [];
-      try {
-        const db = window.firebase?.firestore?.();
-        if (db) {
-          const snap = await db.collection('proRequests').where('status', '==', 'pending').get();
-          fsReqs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        }
-      } catch (_) {}
-
-      const modal = showModal(`
-        <h2>🛡️ Admin Control Panel</h2>
-        <div class="ex-card" style="margin-bottom:14px;">
-          <h3 style="margin:0 0 8px;">User Pro ON / OFF</h3>
-          <input id="ex-adm-uid" class="ex-input" placeholder="Paste User Firebase UID" style="margin-bottom:8px;">
-          <input id="ex-adm-days" class="ex-input" type="number" value="30" min="1" max="3650" placeholder="Days (30 / 90 / 365)" style="margin-bottom:8px;">
-          <div style="display:flex;gap:8px;">
-            <button id="ex-adm-on" class="ex-btn ex-primary" style="flex:1;">Pro ON ✅</button>
-            <button id="ex-adm-off" class="ex-btn" style="flex:1;">Pro OFF ❌</button>
-          </div>
-        </div>
-        <h3>Pending Payments (${payments.length + fsReqs.length})</h3>
-        <div id="ex-adm-list">${payments.length + fsReqs.length ? '' : '<p class="ex-muted">No pending payments right now.</p>'}</div>
-      `);
-
-      const setPro = async (enable) => {
-        const user_id = modal.querySelector('#ex-adm-uid').value.trim();
-        const days = Number(modal.querySelector('#ex-adm-days').value) || 30;
-        if (!user_id) return toast('Enter a User UID first', 'error');
-        try {
-          await api('/admin/premium/set', { method: 'POST', body: { user_id, enable, days } });
-          toast(enable ? `Pro enabled (${days} days)` : 'Pro disabled');
-        } catch (e) {
-          toast(e.message, 'error');
-        }
-      };
-
-      modal.querySelector('#ex-adm-on').onclick = () => setPro(true);
-      modal.querySelector('#ex-adm-off').onclick = () => setPro(false);
-
-      const list = modal.querySelector('#ex-adm-list');
-      payments.forEach((p) => {
-        const card = document.createElement('div');
-        card.className = 'ex-card';
-        card.innerHTML = `
-          <div><b>User:</b> ${esc(p.user_id)} | <b>Plan:</b> ${esc(p.plan)}</div>
-          <div><b>Amount:</b> ₹${(p.amount_paise / 100).toFixed(2)} | <b>UTR:</b> ${esc(p.utr)}</div>
-          <div style="display:flex;gap:8px;margin-top:8px;">
-            <button class="ex-btn ex-primary" data-act="approve" style="flex:1;">Approve</button>
-            <button class="ex-btn" data-act="reject" style="flex:1;">Reject</button>
-          </div>
-        `;
-        card.querySelectorAll('[data-act]').forEach((b) => {
-          b.onclick = async () => {
-            const act = b.dataset.act;
-            const reason = act === 'reject' ? prompt('Reject reason:') || '' : '';
-            await api(`/admin/payments/${p.id}/${act}`, { method: 'POST', body: { reason } });
-            card.remove();
-            toast(`Payment ${act}d`);
-          };
-        });
-        list.appendChild(card);
-      });
-
-      fsReqs.forEach((r) => {
-        const card = document.createElement('div');
-        card.className = 'ex-card';
-        card.innerHTML = `
-          <div><b>FamPay Req:</b> ${esc(r.planName)} (₹${r.amount} · ${r.days}d)</div>
-          <div><b>UID:</b> ${esc(r.uid)} | <b>UTR:</b> ${esc(r.utr)}</div>
-          <button class="ex-btn ex-primary" style="width:100%;margin-top:8px;">Fill UID &amp; ${r.days} Days Above</button>
-        `;
-        card.querySelector('button').onclick = () => {
-          modal.querySelector('#ex-adm-uid').value = r.uid || '';
-          modal.querySelector('#ex-adm-days').value = r.days || 30;
-          toast('UID filled — tap Pro ON to activate!');
-        };
-        list.appendChild(card);
-      });
+      const all = await fsList('proRequests');
+      pendingReqs = all.filter((r) => r.status === 'pending').sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     } catch (e) {
-      toast(e.message, 'error');
+      toast('Publish updated firestore.rules to view pending UTRs', 'error');
     }
+
+    const modal = showModal(`
+      <h2>🛡️ Admin Control Panel</h2>
+      <div class="ex-card" style="margin-bottom:14px;">
+        <h3 style="margin:0 0 8px;">Grant / Revoke User Pro</h3>
+        <input id="ex-adm-uid" class="ex-input" placeholder="Paste User Firebase UID" style="margin-bottom:8px;">
+        <input id="ex-adm-days" class="ex-input" type="number" value="30" min="1" max="3650" placeholder="Days (30 / 90 / 365)" style="margin-bottom:8px;">
+        <div style="display:flex;gap:8px;">
+          <button id="ex-adm-on" class="ex-btn ex-primary" style="flex:1;">Pro ON ✅</button>
+          <button id="ex-adm-off" class="ex-btn" style="flex:1;">Pro OFF ❌</button>
+        </div>
+      </div>
+      <h3>Pending FamPay UTRs (${pendingReqs.length})</h3>
+      <div id="ex-adm-list">${pendingReqs.length ? '' : '<p class="ex-muted">No pending payments right now.</p>'}</div>
+    `);
+
+    const setPro = async (uid, enable, days, usedEarlyBird = false) => {
+      if (!uid) return toast('Enter a User UID first', 'error');
+      const until = enable ? Date.now() + Number(days || 30) * 24 * 60 * 60 * 1000 : 0;
+      await fsSet(`proProfiles/${uid}`, {
+        premium: !!enable,
+        isPro: !!enable,
+        premiumUntil: until,
+        usedEarlyBird: usedEarlyBird || !!enable,
+        updatedAt: Date.now()
+      });
+      toast(enable ? `Pro enabled for ${days} days!` : 'Pro disabled');
+    };
+
+    modal.querySelector('#ex-adm-on').onclick = async () => {
+      try { await setPro(modal.querySelector('#ex-adm-uid').value.trim(), true, modal.querySelector('#ex-adm-days').value); }
+      catch (e) { toast(e.message, 'error'); }
+    };
+    modal.querySelector('#ex-adm-off').onclick = async () => {
+      try { await setPro(modal.querySelector('#ex-adm-uid').value.trim(), false, 0); }
+      catch (e) { toast(e.message, 'error'); }
+    };
+
+    const list = modal.querySelector('#ex-adm-list');
+    pendingReqs.forEach((r) => {
+      const card = document.createElement('div');
+      card.className = 'ex-card';
+      card.innerHTML = `
+        <div><b>${esc(r.planName)}</b> (₹${r.amount} · ${r.days}d)</div>
+        <div class="ex-muted">UTR: <b>${esc(r.utr)}</b> | UID: ${esc(r.uid)}</div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="ex-btn ex-primary" data-act="approve" style="flex:1;">Approve ✅</button>
+          <button class="ex-btn" data-act="reject" style="flex:1;">Reject ❌</button>
+        </div>
+      `;
+      card.querySelector('[data-act="approve"]').onclick = async () => {
+        try {
+          await setPro(r.uid, true, r.days || 30, r.planKey === 'early_bird');
+          await fsSet(`proRequests/${r.id}`, { ...r, status: 'approved', reviewedAt: Date.now() });
+          card.remove();
+          toast('Payment approved & Pro activated!');
+        } catch (e) { toast(e.message, 'error'); }
+      };
+      card.querySelector('[data-act="reject"]').onclick = async () => {
+        try {
+          await fsSet(`proRequests/${r.id}`, { ...r, status: 'rejected', reviewedAt: Date.now() });
+          card.remove();
+          toast('Request rejected');
+        } catch (e) { toast(e.message, 'error'); }
+      };
+      list.appendChild(card);
+    });
   }
 
-  /* 6. Receipt Limit & Pro Badges */
+  /* ===== 6. RECEIPT LIMIT & CLEAN ✦ PRO BADGES ===== */
   async function checkReceiptAllowed() {
-    try {
-      await api('/receipt/consume', { method: 'POST' });
-      return true;
-    } catch {
+    if (isProActive()) return true;
+    const mk = currentMonthKey();
+    const used = state.data.receiptMonth === mk ? Number(state.data.receiptsUsed || 0) : 0;
+    if (used >= 5) {
+      openUpgradeModal('Free accounts include 5 receipts/month. Upgrade to PRO for unlimited receipts.');
       return false;
     }
+    state.data.receiptMonth = mk;
+    state.data.receiptsUsed = used + 1;
+    saveUserProData();
+    return true;
   }
 
-  async function renderBadges(selector = '[data-user-id]') {
-    const els = [...document.querySelectorAll(selector)];
-    const ids = [...new Set(els.map((e) => e.dataset.userId).filter(Boolean))];
-    if (!ids.length) return;
-    const { premium } = await api(`/badges?ids=${encodeURIComponent(ids.join(','))}`);
-    const set = new Set(premium.map(String));
-    els.forEach((el) => {
-      if (set.has(String(el.dataset.userId)) && !el.querySelector('.ex-badge')) {
-        el.insertAdjacentHTML('beforeend', `<span class="ex-badge">PRO</span>`);
-      }
-    });
+  function paintProBadges() {
+    const app = document.getElementById('app');
+    if (!app || !isProActive()) return;
+    const who = app.querySelector('.who b');
+    if (who && !who.querySelector('.ex-badge')) {
+      who.insertAdjacentHTML('beforeend', ' <span class="ex-badge">✦ PRO</span>');
+    }
   }
 
   let tries = 0;
   const timer = setInterval(() => {
     tries++;
-    if (getCurrentFirebaseUser()) {
+    if (getUser()) {
       init();
       clearInterval(timer);
-    } else if (tries > 20) {
+    } else if (tries > 24) {
       clearInterval(timer);
     }
   }, 500);
 
-  /* 7. Auto ⭐ PRO Badge on Profile & Group Members */
-  const proUids = new Set();
-  async function syncProBadges() {
-    const store = window.ErbiumStore || {};
-    const uids = new Set();
-    if (store.me?.uid) uids.add(store.me.uid);
-    (store.groups || []).forEach((g) => (g.members || []).forEach((u) => uids.add(u)));
-    if (!uids.size) return;
-    try {
-      const { premium } = await api(`/badges?ids=${encodeURIComponent([...uids].join(','))}`);
-      proUids.clear();
-      premium.forEach((u) => proUids.add(String(u)));
-      if (state.me?.premium && store.me?.uid) proUids.add(String(store.me.uid));
-      syncGlobalProFlags();
-      paintProBadges();
-    } catch {}
-  }
-
-  function paintProBadges() {
-    const store = window.ErbiumStore || {};
-    const app = document.getElementById('app');
-    if (!app || !proUids.size) return;
-    if (store.me?.uid && proUids.has(String(store.me.uid))) {
-      const who = app.querySelector('.who b');
-      if (who && !who.querySelector('.ex-badge')) {
-        who.insertAdjacentHTML('beforeend', ' <span class="ex-badge">⭐ PRO</span>');
-      }
-    }
-    const proNames = new Set();
-    (store.groups || []).forEach((g) => {
-      Object.entries(g.memberNames || {}).forEach(([uid, name]) => {
-        if (proUids.has(String(uid)) && name) proNames.add(name.trim().toLowerCase());
-      });
-    });
-    app.querySelectorAll('.item b, .member b, .who b').forEach((el) => {
-      if (el.querySelector('.ex-badge')) return;
-      const txt = el.textContent.replace(/\(you\)/i, '').trim().toLowerCase();
-      if (proNames.has(txt)) {
-        el.insertAdjacentHTML('beforeend', ' <span class="ex-badge">⭐ PRO</span>');
-      }
-    });
-  }
-
-  window.addEventListener('erbium:sync', () => syncProBadges());
   const appEl = document.getElementById('app');
   if (appEl) new MutationObserver(() => paintProBadges()).observe(appEl, { childList: true, subtree: true });
 
@@ -813,8 +1018,7 @@
     openSquadBoost,
     openWrapped,
     checkReceiptAllowed,
-    renderBadges,
+    renderBadges: async () => {}
   };
-  // Also expose hook for Doom modal inside erbium-worlds.js
   window.openPremiumModal = openUpgradeModal;
 })();
