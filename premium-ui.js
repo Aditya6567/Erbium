@@ -262,27 +262,51 @@
     const used = state.data.boostsUsedMonth === mk ? Number(state.data.boostsUsed || 0) : 0;
     return Math.max(0, 3 - used);
   }
+/* ===== 1. HYBRID INIT (OLD WORKER PRO + NEW FIRESTORE PRO) ===== */
+  const LEGACY_API = "https://erbiumapi.erbium-97.workers.dev/api/premium";
+  const proUids = new Set();
 
-  /* ===== 1. INIT FROM FIRESTORE ===== */
+  async function fetchWorkerJson(path) {
+    try {
+      const { token } = await getAuthInfo();
+      const res = await fetch(`${LEGACY_API}${path}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function init() {
     const user = getUser();
     if (!user || state.loadedUid === user.uid) return;
     state.loadedUid = user.uid;
 
-    const isAdmin = ADMIN_UIDS.includes(user.uid);
-    let profile = null;
-    try { profile = await fsGet(`proProfiles/${user.uid}`); } catch (_) {}
+    // 1) Read BOTH old Worker Pro status AND new Firestore Pro status in parallel
+    const [workerMe, profile, legacyUser] = await Promise.all([
+      fetchWorkerJson('/me'),
+      fsGet(`proProfiles/${user.uid}`).catch(() => null),
+      fsGet(`users/${user.uid}`).catch(() => null)
+    ]);
 
-    // Also check if legacy users/{uid} already had isPro/premium
-    let legacyUser = null;
-    if (!profile) {
-      try { legacyUser = await fsGet(`users/${user.uid}`); } catch (_) {}
-    }
+    const isAdmin = Boolean(
+      ADMIN_UIDS.includes(user.uid) ||
+      workerMe?.isAdmin ||
+      profile?.isAdmin
+    );
 
-    const premiumUntil = Number(profile?.premiumUntil || legacyUser?.premiumUntil || 0);
+    const premiumUntil = Math.max(
+      Number(workerMe?.premiumUntil || 0),
+      Number(profile?.premiumUntil || 0),
+      Number(legacyUser?.premiumUntil || 0)
+    );
     const activeByDate = premiumUntil > Date.now();
+
     const premiumFlag = Boolean(
       isAdmin ||
+      workerMe?.premium ||
       profile?.premium ||
       profile?.isPro ||
       activeByDate ||
@@ -294,11 +318,12 @@
       uid: user.uid,
       premium: premiumFlag,
       premiumUntil: premiumUntil || null,
-      usedEarlyBird: Boolean(profile?.usedEarlyBird || premiumUntil > 0),
-      isAdmin: isAdmin || Boolean(profile?.isAdmin)
+      usedEarlyBird: Boolean(profile?.usedEarlyBird || workerMe?.premiumUntil || premiumUntil > 0),
+      isAdmin
     };
+    if (premiumFlag) proUids.add(String(user.uid));
 
-    // Load user's Pro workspace data (Spending Guard limits + Reminders + Boosts)
+    // 2) Load user's Pro workspace data from Firestore (with local backup)
     let savedData = null;
     try { savedData = await fsGet(`proData/${user.uid}`); } catch (_) {}
     if (!savedData) {
@@ -316,9 +341,8 @@
     }
 
     syncGlobalProFlags();
-    paintProBadges();
+    syncAllProBadges();
 
-    // Add Admin Shield Button to top dock if admin
     const dock = document.getElementById('switcher-dock');
     if (dock && state.me.isAdmin && !document.getElementById('ex-admin-btn')) {
       const btn = document.createElement('button');
@@ -330,11 +354,40 @@
       dock.prepend(btn);
     }
 
-    // Check due reminders
     const dueCount = state.data.reminders.filter((r) => !r.done && Number(r.due_at) <= Date.now()).length;
     if (dueCount > 0) toast(`⏰ You have ${dueCount} due reminder${dueCount > 1 ? 's' : ''}!`);
   }
 
+  // Restore Pro badges for ALL group members (from Worker + Firestore)
+  async function syncAllProBadges() {
+    const store = window.ErbiumStore || {};
+    const uids = new Set();
+    if (store.me?.uid) uids.add(String(store.me.uid));
+    if (getUser()?.uid) uids.add(String(getUser().uid));
+    (store.groups || []).forEach((g) => (g.members || []).forEach((u) => uids.add(String(u))));
+    if (!uids.size) return;
+
+    const workerRes = await fetchWorkerJson(`/badges?ids=${encodeURIComponent([...uids].join(','))}`);
+    if (Array.isArray(workerRes?.premium)) {
+      workerRes.premium.forEach((u) => proUids.add(String(u)));
+    }
+    if (isProActive() && getUser()?.uid) proUids.add(String(getUser().uid));
+
+    // Also check new Firestore proProfiles for group members
+    await Promise.all([...uids].map(async (uid) => {
+      if (proUids.has(uid)) return;
+      try {
+        const p = await fsGet(`proProfiles/${uid}`);
+        if (p && (p.premium || p.isPro) && (!p.premiumUntil || Number(p.premiumUntil) > Date.now())) {
+          proUids.add(uid);
+        }
+      } catch (_) {}
+    }));
+
+    paintProBadges();
+  }
+  window.addEventListener('erbium:sync', () => syncAllProBadges());
+  
   /* ===== 2. PRO HUB ===== */
   function openProHub() {
     const pro = isProActive();
