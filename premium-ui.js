@@ -9,7 +9,7 @@
     "project-68-2628e"
   ];
 
-  const PLANS = {
+  const PLANS = { 
     early_bird: {
       key: 'early_bird',
       name: 'First-Time Early Bird',
