@@ -189,6 +189,9 @@ function mkPc() {
     else if (s === "disconnected") { setStatus("Reconnecting…"); CALL.dropTimer = setTimeout(() => CALL.pc && CALL.pc.connectionState !== "connected" && endCall("Connection lost"), 9000); }
     else if (s === "failed") endCall("Couldn't connect — this network may need a TURN server");
   };
+  pc.oniceconnectionstatechange = () => {
+  if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") onConnected();
+};
 }
 function sendCand(c) {
   if (!CALL.docReady) return void CALL.buf.push(c);
