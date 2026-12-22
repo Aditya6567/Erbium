@@ -1,4 +1,4 @@
-const CACHE_NAME = "erbium-v20";
+const CACHE_NAME = "erbium-v21";
 const ASSETS = [
   "./",
   "./index.html",
