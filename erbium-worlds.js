@@ -671,7 +671,11 @@
           else showToastMsg('Open Personal or a Group to add an expense.');
         }
       } else if (act === 'premium') {
-        openDoomPremiumGate('victor');
+        if (window.ErbiumPremium && typeof window.ErbiumPremium.openProHub === 'function') {
+          window.ErbiumPremium.openProHub();
+        } else {
+          openDoomPremiumGate('victor');
+        }
       } else if (act === 'help') {
         openHelpModal();
       }
@@ -704,7 +708,20 @@
     modal.querySelector('#erb-wm-close').onclick = () => { modal.style.display = 'none'; };
     refreshWorldsModal();
   }
-
+   
+// Hide redundant header Pro & Themes buttons (already in Bottom Nav)
+        document.querySelectorAll('#app button').forEach((b) => {
+          if (b.closest('#erb-bottom-nav, #erb-worlds-modal, #erb-doom-modal, #erb-help-modal, .ex-modal')) return;
+          const t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+          if (/^[★⭐✨\s]*Pro$/i.test(t) || /^Themes$/i.test(t)) {
+            b.style.display = 'none';
+          }
+        });
+        // Clean double-star PRO badge into crisp "✦ PRO"
+        document.querySelectorAll('.ex-badge').forEach((el) => {
+          const t = (el.textContent || '').trim().toUpperCase();
+          if (t.includes('PRO') && el.textContent !== '✦ PRO') el.textContent = '✦ PRO';
+        });
   function refreshWorldsModal() {
     const freeBox = document.getElementById('erb-wm-free');
     const proBox = document.getElementById('erb-wm-pro');
