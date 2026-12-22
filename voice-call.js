@@ -14,7 +14,18 @@ const SAFE_AUDIO = /^data:audio\/(webm|ogg|mp4|mpeg|aac|wav|x-m4a)(;codecs=[A-Za
 const MAX_REC = 60;       // seconds per voice note
 const MAX_B64 = 480000;   // keeps a message well under Firestore's 1 MB document limit
 // Add your own TURN server for calls on strict mobile networks:  window.ERBIUM_ICE_SERVERS = [{urls:"stun:..."},{urls:"turn:...",username:"..",credential:".."}]
-const iceServers = () => window.ERBIUM_ICE_SERVERS || [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+const iceServers = () => [
+  { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
+  {
+    urls: [
+      "turn:global.relay.metered.ca:80",
+      "turn:global.relay.metered.ca:443",
+      "turns:global.relay.metered.ca:443?transport=tcp"
+    ],
+    username: "aa4b5491216f38515c77e7cc",
+    credential: "/jJyetjnLjeMheNA"
+  }
+];
 
 /* ---------------- styles ---------------- */
 (function css() {
