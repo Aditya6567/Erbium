@@ -1247,6 +1247,40 @@ body { padding-bottom: 124px !important; }
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
 }
 .ex-toast.ex-error {
+ /* ===== PATCH v7: KILL WEIRD 2-3 SEC OVAL PILL OVERLAPS & BLANK TOASTS ===== */
+
+/* 1. Blank ya hidden toasts/status pills kabhi oval shape banke na dikhein */
+#toast:empty,
+#erb-world-toast:empty,
+#erb-net-bar:empty,
+.ex-toast:empty {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* 2. Purane bottom #toast ko clean top-center par shift karo taaki bottom nav ke peeche oval jaisa na fasse */
+#toast {
+  top: 72px !important;
+  bottom: auto !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  max-width: min(calc(100vw - 32px), 380px) !important;
+  padding: 10px 16px !important;
+  border-radius: 14px !important;
+  background: var(--toast-bg, #14141a) !important;
+  color: var(--toast-text, #ffffff) !important;
+  border: 1.5px solid var(--erb-frame-border, rgba(255, 255, 255, 0.25)) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+  pointer-events: none !important;
+}
+
+/* 3. View switch par ticket ke upar aane wala white sheen/flash band karo */
+#app.erb-view-enter .ticket::after,
+#erb-net-bar.is-online {
+  display: none !important;
+  animation: none !important;
+}  
   border-color: #fb7185 !important;
   color: #ffe4e6 !important;
 }
