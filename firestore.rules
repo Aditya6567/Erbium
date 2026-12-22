@@ -184,9 +184,27 @@ service cloud.firestore {
       allow create: if request.auth != null;
       allow read, update, delete: if false;
     }
+    match /proRequests/{reqId}
+    function isProAdmin() {
+      return signedIn() && request.auth.uid in ['PASTE_YOUR_FIREBASE_UID_HERE'];
+    }
+
+    match /proProfiles/{uid} {
+      allow read: if signedIn();
+      allow write: if isProAdmin();
+    }
+
+    match /proData/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /proBoosts/{gid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if isProAdmin();
+    }
+
     match /proRequests/{reqId} {
       allow create: if signedIn();
-      allow read, update, delete: if false;
+      allow read, update, delete: if isProAdmin();
     }
-  }
-}
