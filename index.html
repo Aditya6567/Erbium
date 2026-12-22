@@ -2409,6 +2409,31 @@
   <link rel="stylesheet" href="erbium-ui.css?v=3" />
   <script type="module" src="/diary.js"></script>
   <script src="erbium-worlds.js?v=6"></script>
+  const iceServers = [
+  {
+    urls: "stun:stun.relay.metered.ca:80",
+  },
+  {
+    urls: "turn:global.relay.metered.ca:80",
+    username: "aa4b5491216f38515c77e7cc",
+    credential: "/jJyetjnLjeMheNA",
+  },
+  {
+    urls: "turn:global.relay.metered.ca:80?transport=tcp",
+    username: "aa4b5491216f38515c77e7cc",
+    credential: "/jJyetjnLjeMheNA",
+  },
+  {
+    urls: "turn:global.relay.metered.ca:443",
+    username: "aa4b5491216f38515c77e7cc",
+    credential: "/jJyetjnLjeMheNA",
+  },
+  {
+    urls: "turns:global.relay.metered.ca:443?transport=tcp",
+    username: "aa4b5491216f38515c77e7cc",
+    credential: "/jJyetjnLjeMheNA",
+  },
+];
   <script type="module" src="voice-call.js?v=1"></script>
 </body>
 </html>
