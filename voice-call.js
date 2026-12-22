@@ -167,6 +167,11 @@ function mkPc() {
   CALL.local.getTracks().forEach(t => pc.addTrack(t, CALL.local));
   pc.ontrack = e => { if (!e.streams[0]) return; CALL.remoteStream = e.streams[0]; const v = $("#vc-remote"); if (v) { v.srcObject = e.streams[0]; v.play?.().catch(() => {}); } };
   pc.onicecandidate = e => { if (e.candidate) sendCand(e.candidate.toJSON()); };
+  pc.oniceconnectionstatechange = () => {
+    console.log("ICE STATE:", pc.iceConnectionState);
+    if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") onConnected();
+  };
+  pc.onicecandidateerror = e => console.warn("ICE ERROR:", e.errorCode, e.errorText, e.url);
   pc.onconnectionstatechange = () => {
     const s = pc.connectionState;
     if (s === "connected") onConnected();
