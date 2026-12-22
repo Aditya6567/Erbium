@@ -13,7 +13,7 @@ const FX_LIST = [
   { cmd: "/matrix", key: "matrix", emoji: "💚", label: "Matrix" }
 ];
 const THEMES = {
-  default: { label: "Clean", bg: "var(--card,#ffffff)", fg: "#111827", accent: "#0f766e", meBg: "#0f766e", meFg: "#ffffff", othBg: "#f1f5f9", othFg: "#0f172a" },
+  default: { label: "Clean", bg: "var(--card,#ffffff)", fg: "var(--ink,#111827)", accent: "#0f766e", meBg: "#0f766e", meFg: "#ffffff", othBg: "color-mix(in srgb, var(--ink,#111827) 12%, var(--card,#ffffff))", othFg: "var(--ink,#0f172a)" },
   neon: { label: "Neon", bg: "linear-gradient(160deg,#0f172a,#1e1b4b)", fg: "#f8fafc", accent: "#22d3ee", meBg: "linear-gradient(135deg,#06b6d4,#6366f1)", meFg: "#fff", othBg: "rgba(255,255,255,.11)", othFg: "#f1f5f9" },
   cyber: { label: "Cyber", bg: "linear-gradient(160deg,#111827,#1f072d)", fg: "#f8fafc", accent: "#f43f5e", meBg: "linear-gradient(135deg,#ec4899,#8b5cf6)", meFg: "#fff", othBg: "rgba(255,255,255,.1)", othFg: "#fde68a" },
   aurora: { label: "Aurora", bg: "linear-gradient(160deg,#052e2b,#0f2942)", fg: "#ecfdf5", accent: "#34d399", meBg: "linear-gradient(135deg,#10b981,#0ea5e9)", meFg: "#fff", othBg: "rgba(255,255,255,.1)", othFg: "#ecfdf5" },
@@ -72,6 +72,7 @@ const myUid = () => store().me?.uid || "";
 const myName = () => (store().profile?.displayName || store().me?.username || "User").slice(0, 40);
 const myEmoji = () => (store().profile?.avatarEmoji || "").slice(0, 20);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isSafeAudio = s => typeof s === "string" && s.length < 520000 && /^data:audio\/(webm|ogg|mp4|mpeg|aac|wav|x-m4a)(;codecs=[A-Za-z0-9.,=-]+)?;base64,[A-Za-z0-9+/=]+$/.test(s);
 const isSafeImg = s => typeof s === "string" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s);
 const colBase = () => C.scope === "group" ? "groups" : "chats";
 const dmId = (a, b) => [a, b].sort().join("_");
@@ -140,8 +141,8 @@ function injectStyles() {
     .ec-send{border:0;border-radius:999px;padding:0 18px;font-weight:800;font-size:.9rem;background:var(--ec-accent,#0f766e);color:#fff;cursor:pointer}
     .ec-inbox-wrap{display:flex;flex-direction:column;gap:12px}
     .ec-friend-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px}
-    .ec-fpill{flex:none;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--card,#fff);color:#111827;border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
-    .ec-dm-item{width:100%;text-align:left;border:1px solid var(--line,rgba(0,0,0,.1));background:var(--card,#fff);color:#111827;border-radius:14px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+    .ec-fpill{flex:none;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--card,#fff);color:var(--ink,#111827);border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+    .ec-dm-item{width:100%;text-align:left;border:1px solid var(--line,rgba(0,0,0,.1));background:var(--card,#fff);color:var(--ink,#111827);border-radius:14px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
     .ec-dm-item b{display:block;font-size:.92rem}.ec-dm-item small{display:block;font-size:.78rem;opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
     .ec-vanish-pill{font-size:.66rem;padding:1px 6px;border-radius:999px;background:rgba(168,85,247,.25);font-weight:800}
     .ec-shake{animation:ecShake .55s ease}
@@ -337,6 +338,12 @@ function renderMsgContent(m) {
       <small style="opacity:.7;">${total} total ${total === 1 ? "vote" : "votes"}</small>
     </div>`;
   }
+  if (t === "voice" && isSafeAudio(m.payload?.audio)) {
+    const peaks = Array.isArray(m.payload.peaks) && m.payload.peaks.length ? m.payload.peaks.slice(0, 40) : Array(30).fill(3);
+    const bars = peaks.map(p => `<i style="height:${Math.round(4 + Math.max(1, Math.min(9, Number(p) || 3)) * 2.6)}px"></i>`).join("");
+    const d = Math.max(1, Number(m.payload.dur) || 1);
+    return `<div class="ec-voice" data-mid="${esc(m.id)}"><button type="button" class="ec-vbtn" data-vc="play" aria-label="Play voice message">▶</button><div class="ec-vwave">${bars}</div><small>${Math.floor(d / 60)}:${String(d % 60).padStart(2, "0")}</small><button type="button" class="ec-vspd" data-vc="speed" aria-label="Playback speed">1x</button></div>`;
+  }
   if (t === "doodle" && m.payload?.dataUrl && isSafeImg(m.payload.dataUrl)) {
     return `<img class="ec-doodle-img" src="${m.payload.dataUrl}" alt="Doodle">${m.text ? `<div style="margin-top:4px;font-size:.82rem;">${esc(m.text)}</div>` : ""}`;
   }
@@ -483,6 +490,8 @@ function renderChatShell(mountEl) {
         <div class="ec-head">
           ${C.scope === "dm" ? `<button type="button" class="ec-hbtn" data-ca="backInbox">‹</button>` : ""}
           <div class="ec-head-info"><b id="ec-title">Chat</b><small id="ec-sub">Live</small></div>
+          <button type="button" class="ec-hbtn" data-vc="callVoice" title="Voice call">📞</button>
+          <button type="button" class="ec-hbtn" data-vc="callVideo" title="Video call">🎥</button>
           <button type="button" class="ec-hbtn" data-ca="tray" data-v="themes" title="Theme">🎨</button>
           <button type="button" class="ec-hbtn" data-ca="toggleVanish" title="Vanish mode (5 min)">👻</button>
           <button type="button" class="ec-hbtn" data-ca="toggleMute" title="Mute/Unmute SFX">${C.muted ? "🔇" : "🔊"}</button>
@@ -502,6 +511,7 @@ function renderChatShell(mountEl) {
         </div>
         <form class="ec-form" id="ec-form">
           <input type="text" id="ec-inp" maxlength="1000" placeholder="Message, /confetti, /roll, ||secret||…" autocomplete="off" value="${esc(C.draft)}">
+          <button type="button" class="ec-mic" data-vc="rec" title="Voice message" aria-label="Record voice message">🎤</button>
           <button type="submit" class="ec-send">Send</button>
         </form>
       </div>
@@ -966,7 +976,11 @@ async function shareDiaryCard(target, cardData) {
   }).catch(() => {});
 }
 
-window.ErbiumChat = { openPrivateWith, shareDiaryCard };
+window.ErbiumChat = {
+  openPrivateWith, shareDiaryCard, pushMessage,
+  ctx: () => ({ scope: C.scope, id: C.activeId, meta: C.activeMeta }),
+  getMessage: id => C.messages.find(m => m.id === id)
+};
 
 window.addEventListener("erbium:rendered", e => {
   const d = e.detail || {};
