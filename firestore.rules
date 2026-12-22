@@ -185,7 +185,7 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
     match /proRequests/{reqId}
-    function isProAdmin() {
+    function isProAdmin(a26irVRIqOax4hsxVEISgi7uAJw2) {
       return signedIn() && request.auth.uid in ['PASTE_YOUR_FIREBASE_UID_HERE'];
     }
 
