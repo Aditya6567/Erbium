@@ -1160,3 +1160,93 @@ body { padding-bottom: 124px !important; }
   gap: 8px;
 }
 .ex-confirm-receipt span { color: var(--muted); }
+
+/* ===== PATCH v6: HOLOGRAPHIC PRO BADGE, BLACK-TEXT FIX & CLUTTER CLEANUP ===== */
+
+/* 1. Luxury Holographic Metallic PRO Badge (No Boring Yellow & No Double Star) */
+.ex-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(110deg, #111116 0%, #262010 38%, #facc15 50%, #262010 62%, #111116 100%) !important;
+  background-size: 240% 100% !important;
+  animation: erbProBadgeSweep 3.2s linear infinite !important;
+  color: #fef08a !important;
+  border: 1px solid rgba(250, 204, 21, 0.72) !important;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.32), 0 1px 0 rgba(255, 255, 255, 0.22) inset !important;
+  font-family: var(--font-display, sans-serif) !important;
+  font-size: 0.66rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  line-height: 1.25 !important;
+  vertical-align: middle !important;
+}
+
+.ex-badge::before,
+.ex-badge::after {
+  content: none !important;
+  display: none !important;
+}
+
+@keyframes erbProBadgeSweep {
+  0% { background-position: 100% 50%; }
+  100% { background-position: -140% 50%; }
+}
+
+/* 2. Remove duplicate Themes button from mascot strip & duplicate Pro icon from top dock */
+#erb-ms-btn,
+#ex-pro-btn {
+  display: none !important;
+}
+
+/* 3. Fix BLACK unreadable text on "My Diary", sub-tabs, buttons & pills across ALL dark themes */
+:is(
+  [data-theme="crimson-chrome"], [data-theme="cherry"], [data-theme="midnight-ice"], [data-theme="noir-gold"],
+  [data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]
+) #app :is(button, a, label, span, p, li, td, th):not(.primary):not(.ex-primary):not(.ex-badge):not(.erb-world-pill):not(.pos):not(.positive):not(.neg):not(.negative):not(.muted) {
+  color: var(--ink) !important;
+}
+
+/* Keep main navigation active pill (e.g. Home / Diary) crisp dark text on bright accent */
+:is(
+  [data-theme="crimson-chrome"], [data-theme="cherry"], [data-theme="midnight-ice"], [data-theme="noir-gold"],
+  [data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]
+) #app :is(.tabs, .nav-tabs, #tabs, .main-tabs) > button.active {
+  background: var(--gold) !important;
+  color: var(--btn-text) !important;
+}
+
+/* Make Diary & inner sub-tabs (My Diary / Group Diary) clearly highlighted with bright text */
+:is(
+  [data-theme="crimson-chrome"], [data-theme="cherry"], [data-theme="midnight-ice"], [data-theme="noir-gold"],
+  [data-theme="obsidian"], [data-theme="volt"], [data-theme="raghav"], [data-theme="victor"], [data-theme="multiverse"]
+) #app :is(.subtabs, .sub-tabs, .diary-tabs, .seg, .segmented, [class*="diary"]) button.active {
+  background: var(--card-elev) !important;
+  color: var(--ink) !important;
+  border: 1.5px solid var(--gold) !important;
+  box-shadow: 0 0 14px var(--world-glow) !important;
+}
+
+/* 4. Ensure Pro feature toasts/errors are ALWAYS visible above modals */
+.ex-toast {
+  position: fixed !important;
+  top: 18px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 100200 !important;
+  padding: 10px 16px !important;
+  border-radius: 999px !important;
+  background: var(--toast-bg, #111) !important;
+  color: var(--toast-text, #fff) !important;
+  border: 1.5px solid var(--erb-frame-border, rgba(255, 255, 255, 0.25)) !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+}
+.ex-toast.ex-error {
+  border-color: #fb7185 !important;
+  color: #ffe4e6 !important;
+}
