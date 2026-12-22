@@ -938,3 +938,225 @@ body { padding-bottom: 124px !important; }
   font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted);
   padding: 8px 10px; border-radius: 10px; background: var(--card-elev); margin-bottom: 12px;
 }
+
+/* ===== PATCH v5: SYNC ERBIUM EXCLUSIVE MODALS (.ex-modal) WITH ALL 12 THEMES ===== */
+.ex-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 100050 !important;
+  background: rgba(4, 4, 8, 0.78) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+}
+
+.ex-modal {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 450px !important;
+  max-height: 90vh !important;
+  overflow-y: auto !important;
+  padding: 22px 20px !important;
+  border-radius: 24px !important;
+  background: var(--card) !important;
+  color: var(--ink) !important;
+  border: 1.5px solid var(--erb-frame-border) !important;
+  box-shadow: 0 26px 68px rgba(0, 0, 0, 0.62), 0 0 36px var(--world-glow) !important;
+}
+
+.ex-modal h2,
+.ex-modal h3,
+.ex-modal b,
+.ex-modal strong,
+.ex-modal li {
+  color: var(--ink) !important;
+}
+
+.ex-modal h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.12rem !important;
+  margin: 0 34px 8px 0 !important;
+}
+
+.ex-modal .ex-muted {
+  color: var(--muted) !important;
+  font-size: 0.82rem !important;
+  line-height: 1.45 !important;
+}
+
+.ex-modal .ex-close {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid var(--erb-card-border) !important;
+  background: var(--card-elev) !important;
+  color: var(--ink) !important;
+  font-size: 1.2rem !important;
+  cursor: pointer !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+.ex-modal .ex-btn {
+  padding: 11px 13px !important;
+  border-radius: 14px !important;
+  border: 1.5px solid var(--erb-card-border) !important;
+  background: var(--card-elev) !important;
+  color: var(--ink) !important;
+  font-weight: 700 !important;
+  font-size: 0.84rem !important;
+  cursor: pointer !important;
+  transition: transform 0.14s ease, border-color 0.16s ease !important;
+}
+
+.ex-modal .ex-btn:hover {
+  border-color: var(--gold) !important;
+}
+
+.ex-modal .ex-btn.ex-primary {
+  background: var(--gold) !important;
+  color: var(--btn-text) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 4px 0 var(--btn-shadow), 0 10px 22px var(--world-glow) !important;
+}
+
+.ex-modal .ex-card {
+  padding: 12px 13px !important;
+  border-radius: 14px !important;
+  background: var(--card-elev) !important;
+  border: 1.5px solid var(--erb-card-border) !important;
+  color: var(--ink) !important;
+  margin-bottom: 8px !important;
+}
+
+.ex-modal .ex-input {
+  width: 100% !important;
+  padding: 11px 12px !important;
+  border-radius: 12px !important;
+  border: 1.5px solid var(--erb-card-border) !important;
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  font-size: 0.88rem !important;
+}
+
+.ex-modal .ex-perks {
+  margin: 0 0 14px !important;
+  padding-left: 18px !important;
+  display: grid !important;
+  gap: 6px !important;
+  font-size: 0.82rem !important;
+}
+
+.ex-plans.ex-plans-3 {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+  margin-top: 10px !important;
+}
+
+@media (max-width: 440px) {
+  .ex-plans.ex-plans-3 { grid-template-columns: 1fr !important; }
+}
+
+.ex-modal .ex-plan {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 14px 8px !important;
+  border-radius: 16px !important;
+  background: var(--card-elev) !important;
+  color: var(--ink) !important;
+  border: 1.5px solid var(--erb-card-border) !important;
+  cursor: pointer !important;
+  text-align: center !important;
+}
+
+.ex-modal .ex-plan:hover,
+.ex-modal .ex-plan.ex-plan-highlight {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 20px var(--world-glow) !important;
+}
+
+.ex-modal .ex-plan b { font-size: 0.78rem !important; }
+.ex-modal .ex-plan span { font-size: 1.28rem !important; font-weight: 900 !important; color: var(--gold) !important; }
+.ex-modal .ex-plan small { font-size: 0.68rem !important; color: var(--muted) !important; }
+.ex-strike { font-size: 0.78rem; color: var(--muted); opacity: 0.75; margin-right: 2px; }
+
+.ex-plan-tag {
+  font-style: normal;
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--btn-text);
+  margin-bottom: 2px;
+}
+
+.ex-qr {
+  display: flex !important;
+  justify-content: center !important;
+  padding: 12px !important;
+  margin: 10px 0 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+}
+
+.ex-upi-actions { display: grid; gap: 8px; margin-top: 8px; }
+
+.ex-pending-banner {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  font-size: 0.76rem;
+  color: var(--ink);
+}
+
+.ex-confirm-wrap { text-align: center; }
+.ex-confirm-icon {
+  width: 58px;
+  height: 58px;
+  margin: 4px auto 8px;
+  border-radius: 999px;
+  background: var(--pos-bg);
+  border: 2px solid var(--pos);
+  color: var(--pos);
+  font-size: 1.8rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+.ex-confirm-lead {
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.48;
+  margin: 0 0 14px;
+}
+.ex-confirm-receipt {
+  display: grid;
+  gap: 7px;
+  text-align: left;
+  font-size: 0.8rem;
+}
+.ex-confirm-receipt > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ex-confirm-receipt span { color: var(--muted); }
