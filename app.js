@@ -1986,6 +1986,12 @@ async function doAddExpense(form, fail) {
     } else {
       payload.createdBy = me.uid; payload.createdAt = Date.now();
       await addDoc(collection(db, "groups", currentGroupId, "expenses"), payload);
+      
+      trackEvent("expense_created", {
+  expense_type: "group",
+  category,
+  split_type: splitType
+});
       closeModal(); toast("Expense added.");
     }
     netSummary.ts = 0;
