@@ -1786,8 +1786,13 @@ async function doAuth(form, fail) {
   if (!/^[a-z0-9_]{3,20}$/.test(username)) return fail("Username: 3 to 20 letters, numbers or underscores.");
   if (pass.length < 6) return fail("Password must be at least 6 characters.");
   try {
-    if (authMode === "signup") await createUserWithEmailAndPassword(auth, toEmail(username), pass);
-    else await signInWithEmailAndPassword(auth, toEmail(username), pass);
+  if (authMode === "signup") {
+    await createUserWithEmailAndPassword(auth, toEmail(username), pass);
+    trackEvent("sign_up", { method: "username" });
+  } else {
+    await signInWithEmailAndPassword(auth, toEmail(username), pass);
+    trackEvent("login", { method: "username" });
+  }
   } catch (err) { console.error(err); fail(authError(err.code)); }
 }
 
@@ -1837,9 +1842,9 @@ async function doAddPersonal(form, fail) {
   if (!(paise > 0)) return fail("Enter an amount above ₹0.");
   if (paise > 1e9) return fail("That amount is too large.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Pick a date.");
-  trackEvent("expense_created", { expense_type: "personal", category });
   try {
     await addDoc(collection(db, "users", me.uid, "personal"), { desc, paise, category, date, createdAt: Date.now() });
+    trackEvent("expense_created", { expense_type: "personal", category });
     month = date.slice(0, 7); closeModal(); toast("Expense saved."); scheduleRender(true);
   } catch (err) { console.error(err); fail("Could not save. Check your connection."); }
 }
@@ -1935,11 +1940,6 @@ async function doAddExpense(form, fail) {
   const payer = form.elements.payer.value, category = form.elements.category ? form.elements.category.value : "other";
   const splitType = form.elements.splitType.value || "equal";
   if (!desc) return fail("Write what the expense was for.");
-   trackEvent("expense_created", {
-  expense_type: "group",
-  category,
-  split_type: splitType
-});
   let participants = [], shares = null;
   if (splitType === "itemized") {
     const res = computeItemizedShares(form);
