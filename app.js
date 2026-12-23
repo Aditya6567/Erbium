@@ -1,8 +1,3 @@
-function trackEvent(eventName, parameters = {}) {
-  if (typeof window.gtag === "function") {
-    window.gtag("event", eventName, parameters);
-  }
-}
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
@@ -14,7 +9,12 @@ import {
   getDocs, onSnapshot, arrayUnion, arrayRemove, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-
+/* ================= GOOGLE ANALYTICS ================= */
+function trackEvent(eventName, parameters = {}) {
+  if (typeof window.gtag === "function") {
+    window.gtag("event", eventName, parameters);
+  }
+}
 const configMissing = !firebaseConfig || Object.values(firebaseConfig).some(v => !v || String(v).includes("PASTE"));
 let app = null, auth = null, db = null;
 if (!configMissing) {
@@ -1771,6 +1771,7 @@ async function doGoogleAuth() {
   if (!auth) return;
   try {
     await signInWithPopup(auth, new GoogleAuthProvider());
+    trackEvent("login", { method: "google" });
     toast("Signed in with Google! ✨");
   } catch (err) {
     if (err?.code === "auth/popup-closed-by-user") return;
@@ -1799,6 +1800,7 @@ async function doCreate(form, fail) {
       name, members: [me.uid], memberNames: { [me.uid]: myName() }, memberAvatars: { [me.uid]: myEmoji() },
       createdBy: me.uid, admins: [me.uid], createdAt: Date.now()
     });
+    trackEvent("group_created");
     closeModal(); openGroup(code); tab = "members"; scheduleRender(true);
     toast("Group created. Share the code or add friends.");
   } catch (err) { console.error(err); fail("Could not create the group."); }
@@ -1835,6 +1837,7 @@ async function doAddPersonal(form, fail) {
   if (!(paise > 0)) return fail("Enter an amount above ₹0.");
   if (paise > 1e9) return fail("That amount is too large.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Pick a date.");
+  trackEvent("expense_created", { expense_type: "personal", category });
   try {
     await addDoc(collection(db, "users", me.uid, "personal"), { desc, paise, category, date, createdAt: Date.now() });
     month = date.slice(0, 7); closeModal(); toast("Expense saved."); scheduleRender(true);
@@ -1932,7 +1935,11 @@ async function doAddExpense(form, fail) {
   const payer = form.elements.payer.value, category = form.elements.category ? form.elements.category.value : "other";
   const splitType = form.elements.splitType.value || "equal";
   if (!desc) return fail("Write what the expense was for.");
-
+   trackEvent("expense_created", {
+  expense_type: "group",
+  category,
+  split_type: splitType
+});
   let participants = [], shares = null;
   if (splitType === "itemized") {
     const res = computeItemizedShares(form);
