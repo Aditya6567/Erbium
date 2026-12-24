@@ -881,7 +881,7 @@ const ADMIN_UIDS = [
 
     modal.querySelector('#ex-copy-upi-id').onclick = async () => {
       try { await navigator.clipboard.writeText(FAMPAY_UPI_ID); toast('UPI ID copied!'); }
-      catch { prompt('Copy UPI ID:', FAMPAY_UPI_ID); }
+      catch { prompt('Copy UPI ID:'); }
     };
 
     const submitBtn = modal.querySelector('#ex-utr-submit');
