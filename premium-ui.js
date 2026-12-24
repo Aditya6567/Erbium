@@ -205,7 +205,19 @@ const ADMIN_UIDS = [
   }
 
   /* ===== PRO STATUS & LOCAL/FIRESTORE DATA SYNC ===== */
+  const boosts = new Map(); // groupId -> boostedUntil
+  const boostCheckedAt = new Map();
+
+  function isBoosted() {
+    return (window.ErbiumStore?.groups || []).some((g) => Number(boosts.get(g.id) || 0) > Date.now());
+  }
+
+  // Can use Pro features: paid Pro, or member of a boosted group
   function isProActive() {
+    return hasOwnPro() || (Boolean(state.me) && isBoosted());
+  }
+
+  function hasOwnPro() {
   if (!state.me) return false;
   if (state.me.isAdmin) return true;
   if (!state.me.premium) return false;
@@ -253,7 +265,7 @@ const ADMIN_UIDS = [
 
   function isEarlyBirdEligible() {
     const uid = getUser()?.uid || 'guest';
-    if (isProActive() || state.me?.usedEarlyBird || state.me?.premiumUntil) return false;
+    if (hasOwnPro() || state.me?.usedEarlyBird || state.me?.premiumUntil) return false;
     try { if (localStorage.getItem(`erbium_eb_used_${uid}`) === '1') return false; } catch (_) {}
     return true;
   }
@@ -264,7 +276,7 @@ const ADMIN_UIDS = [
       const raw = localStorage.getItem(`erbium_pending_pro_${uid}`);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (isProActive() || Date.now() - parsed.ts > 24 * 60 * 60 * 1000) {
+      if (hasOwnPro() || Date.now() - parsed.ts > 24 * 60 * 60 * 1000) {
         localStorage.removeItem(`erbium_pending_pro_${uid}`);
         return null;
       }
@@ -273,7 +285,7 @@ const ADMIN_UIDS = [
   }
 
   function getBoostsLeft() {
-    if (!isProActive()) return 0;
+    if (!hasOwnPro()) return 0;
     const mk = currentMonthKey();
     const used = state.data.boostsUsedMonth === mk ? Number(state.data.boostsUsed || 0) : 0;
     return Math.max(0, 3 - used);
@@ -407,8 +419,41 @@ const ADMIN_UIDS = [
     }
   }
 
+  async function loadBoosts() {
+    const now = Date.now();
+    const need = (window.ErbiumStore?.groups || []).map((g) => g.id)
+      .filter((id) => now - (boostCheckedAt.get(id) || 0) > 5 * 60 * 1000);
+    if (!need.length) return;
+    need.forEach((id) => boostCheckedAt.set(id, now));
+
+    try {
+      const { token, projectId } = await getAuthInfo();
+      const root = `projects/${projectId}/databases/(default)/documents`;
+
+      for (let i = 0; i < need.length; i += 100) {
+        const res = await fetch(`https://firestore.googleapis.com/v1/${root}:batchGet`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ documents: need.slice(i, i + 100).map((id) => `${root}/proBoosts/${id}`) })
+        });
+        if (!res.ok) throw new Error(`batchGet failed (${res.status})`);
+
+        (await res.json()).forEach(({ found }) => {
+          if (!found) return;
+          const b = fromFsFields(found.fields || {});
+          boosts.set(found.name.split('/').pop(), Number(b.boostedUntil || 0));
+        });
+      }
+    } catch (_) {
+      need.forEach((id) => boostCheckedAt.delete(id));
+    }
+  }
+
   // Restore Pro badges for ALL group members (from Worker + Firestore)
   async function syncAllProBadges() {
+    await loadBoosts();
+    if (state.me) syncGlobalProFlags();
+
     const store = window.ErbiumStore || {};
     const uids = new Set();
     if (store.me?.uid) uids.add(String(store.me.uid));
@@ -420,7 +465,7 @@ const ADMIN_UIDS = [
     if (Array.isArray(workerRes?.premium)) {
       workerRes.premium.forEach((u) => proUids.add(String(u)));
     }
-    if (isProActive() && getUser()?.uid) proUids.add(String(getUser().uid));
+    if (hasOwnPro() && getUser()?.uid) proUids.add(String(getUser().uid));
 
     // Also check new Firestore proProfiles for group members
     await loadProProfiles([...uids]);
@@ -432,7 +477,8 @@ const ADMIN_UIDS = [
   /* ===== 2. PRO HUB ===== */
   function openProHub() {
     const pro = isProActive();
-    const pending = !pro ? getPendingRequest() : null;
+    const own = hasOwnPro();
+    const pending = !own ? getPendingRequest() : null;
     const until = state.me?.premiumUntil
       ? new Date(state.me.premiumUntil).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
       : (state.me?.isAdmin ? 'Admin Lifetime' : 'Active');
@@ -442,7 +488,9 @@ const ADMIN_UIDS = [
     const modal = showModal(`
       <h2>Erbium Exclusive <span class="ex-badge">✦ PRO</span></h2>
       <p class="ex-muted" style="margin-bottom:12px;">
-        ${pro
+        ${pro && !own
+          ? 'Pro unlocked by a Squad Boost in your group'
+          : pro
           ? `Pro Active (${esc(until)}) · Squad Boosts left: <b>${getBoostsLeft()}</b>`
           : 'Unlock Pro for 6 Animated Worlds, mascots & smart finance tools.'}
       </p>
@@ -461,7 +509,7 @@ const ADMIN_UIDS = [
         <button class="ex-btn" data-hub="wrapped">📊 Wrapped</button>
       </div>
       ${state.me?.isAdmin ? `<button id="ex-hub-admin" class="ex-btn" style="width:100%;margin-bottom:8px;">🛡️ Open Admin Panel</button>` : ''}
-      ${!pro ? `<button id="ex-hub-upgrade" class="ex-btn ex-primary" style="width:100%;">Upgrade to PRO (${priceHint})</button>` : ''}
+      ${!own ? `<button id="ex-hub-upgrade" class="ex-btn ex-primary" style="width:100%;">Upgrade to PRO (${priceHint})</button>` : ''}
       ${uid ? `<button id="ex-copy-uid" class="ex-btn" style="width:100%;margin-top:8px;font-size:0.74rem;opacity:0.85;">Copy My UID (${esc(uid.slice(0, 10))}…)</button>` : ''}
     `);
 
@@ -706,7 +754,7 @@ const ADMIN_UIDS = [
 
   /* ===== 2D. SQUAD BOOST (FIRESTORE) ===== */
   async function openSquadBoost() {
-    if (!requirePro('Squad Boost')) return;
+    if (!hasOwnPro()) return openUpgradeModal('Only paid Pro members can boost a group.');
     const groups = window.ErbiumStore?.groups || [];
     const boostsLeft = getBoostsLeft();
 
@@ -758,6 +806,7 @@ const ADMIN_UIDS = [
             boostedUntil: until,
             updatedAt: Date.now()
           });
+          boosts.set(gid, until);
           state.data.boostsUsed = state.data.boostsUsedMonth === mk ? Number(state.data.boostsUsed || 0) + 1 : 1;
           state.data.boostsUsedMonth = mk;
           await saveUserProData();
@@ -1102,7 +1151,7 @@ const ADMIN_UIDS = [
 
   function paintProBadges() {
     const app = document.getElementById('app');
-    if (!app || !isProActive()) return;
+    if (!app || !hasOwnPro()) return;
     const who = app.querySelector('.who b');
     if (who && !who.querySelector('.ex-badge')) {
       who.insertAdjacentHTML('beforeend', ' <span class="ex-badge">✦ PRO</span>');
