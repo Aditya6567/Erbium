@@ -53,3 +53,77 @@
 .dy-confetti i{position:absolute;top:-30px;left:var(--x);font-style:normal;font-size:1.5rem;animation:dyFall 1.6s var(--d) ease-in forwards;transform:rotate(var(--r))}
 @keyframes dyFall{to{top:105%;transform:rotate(calc(var(--r) + 360deg))}}
 @media(prefers-reduced-motion:reduce){.dy-note,.dy-note.alt{transform:none}.dy-confetti{display:none}}
+/* ===== STEP 2 FIX: DIARY Z-INDEX, CHECKBOXES & DARK/WORLD THEMES ===== */
+.dy-ov {
+  z-index: 2147483000 !important;
+}
+.dy-confetti {
+  z-index: 2147483004 !important;
+}
+.dy-toast {
+  z-index: 2147483005 !important;
+}
+.dy-panel {
+  padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Blur lock / Time capsule checkbox stacking fix (all themes) */
+.dy-panel label:has(input[type="checkbox"]) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+}
+.dy-panel input[type="checkbox"] {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-block !important;
+  vertical-align: middle;
+  accent-color: #ef4444;
+}
+
+/* Dark / Doomsday / Premium World themes contrast & input fix */
+:is([data-theme="dark"], [data-theme*="doom"], [data-theme*="dark"], [data-theme*="ramayana"], [data-theme*="erbium"], [data-theme*="obsidian"], [data-theme*="violet"], [data-world], [data-erbium-world], .dark, [class*="world-"]) .dy-panel {
+  color: #f8fafc !important;
+  color-scheme: dark;
+}
+
+:is([data-theme="dark"], [data-theme*="doom"], [data-theme*="dark"], [data-theme*="ramayana"], [data-theme*="erbium"], [data-theme*="obsidian"], [data-theme*="violet"], [data-world], [data-erbium-world], .dark, [class*="world-"]) .dy-panel :is(.dy-top, .dy-top b, .dy-top h2, .dy-top h3, .dy-prompt, .dy-tabs button, .dy-seal) {
+  color: #f8fafc !important;
+}
+
+:is([data-theme="dark"], [data-theme*="doom"], [data-theme*="dark"], [data-theme*="ramayana"], [data-theme*="erbium"], [data-theme*="obsidian"], [data-theme*="violet"], [data-world], [data-erbium-world], .dark, [class*="world-"]) .dy-panel .dy-tabs button.on {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+:is([data-theme="dark"], [data-theme*="doom"], [data-theme*="dark"], [data-theme*="ramayana"], [data-theme*="erbium"], [data-theme*="obsidian"], [data-theme*="violet"], [data-world], [data-erbium-world], .dark, [class*="world-"]) .dy-panel :is(input[type="text"], input[type="search"], input[type="date"], textarea, select) {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+
+:is([data-theme="dark"], [data-theme*="doom"], [data-theme*="dark"], [data-theme*="ramayana"], [data-theme*="erbium"], [data-theme*="obsidian"], [data-theme*="violet"], [data-world], [data-erbium-world], .dark, [class*="world-"]) .dy-panel :is(input, textarea)::placeholder {
+  color: rgba(248, 250, 252, 0.55) !important;
+}
+
+:is([data-theme="dark"], [data-theme*="doom"], [data-theme*="dark"], [data-theme*="ramayana"], [data-theme*="erbium"], [data-theme*="obsidian"], [data-theme*="violet"], [data-world], [data-erbium-world], .dark, [class*="world-"]) .dy-panel :is(label:has(input[type="checkbox"]), label:has(input[type="file"]), button:not(.dy-save):not(.dy-x):not(.dy-mood):not(.dy-dot):not(.dy-del):not(.dy-tabs button):not(.dy-prompt button):not(.dy-rx button)) {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+:is([data-theme="dark"], [data-theme*="doom"], [data-theme*="dark"], [data-theme*="ramayana"], [data-theme*="erbium"], [data-theme*="obsidian"], [data-theme*="violet"], [data-world], [data-erbium-world], .dark, [class*="world-"]) .dy-panel .dy-x {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
+:is([data-theme="dark"], [data-theme*="doom"], [data-theme*="dark"], [data-theme*="ramayana"], [data-theme*="erbium"], [data-theme*="obsidian"], [data-theme*="violet"], [data-world], [data-erbium-world], .dark, [class*="world-"]) .dy-panel .dy-save {
+  background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+  color: #ffffff !important;
+}
