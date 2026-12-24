@@ -1,7 +1,7 @@
 // premium-ui.js — 100% Firebase Firestore Edition (Zero Cloudflare Worker)
 (() => {
   // 👇 1. APNI FAMPAY UPI ID YAHAN DAALO (e.g. "yourname@fam")
-  const FAMPAY_UPI_ID = "8778035119@fam";
+  const FAMPAY_UPI_ID = "9241355773@fam";
   const FAMPAY_MERCHANT_NAME = "Erbium Pro";
 
   // 👇 2. APNA (AUR DOST KA) FIREBASE UID YAHAN DAALO (Admin Panel + Lifetime Pro ke liye)
