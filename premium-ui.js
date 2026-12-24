@@ -863,7 +863,7 @@ const ADMIN_UIDS = [
       <div class="ex-qr" id="ex-qr-box"></div>
       <div class="ex-upi-actions">
         ${mobile ? `<a class="ex-btn ex-primary" href="${esc(upiLink)}" style="width:100%;text-align:center;text-decoration:none;display:block;">Open FamPay / UPI App</a>` : ''}
-        <button type="button" id="ex-copy-upi-id" class="ex-btn" style="width:100%;">Copy UPI ID (${esc(FAMPAY_UPI_ID)})</button>
+        <button type="button" id="ex-copy-upi-id" class="ex-btn" style="width:100%;">Copy UPI ID</button>
       </div>
       <h3 style="margin:14px 0 6px;font-size:0.9rem;">Enter 12-Digit UTR Number</h3>
       <input id="ex-utr" class="ex-input" maxlength="12" inputmode="numeric" placeholder="e.g. 435612345678" style="margin-bottom:10px;">
