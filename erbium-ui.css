@@ -1290,3 +1290,18 @@ body { padding-bottom: 124px !important; }
   display: none !important;
   animation: none !important;
 }
+/* Login/Signup screen par floating bottom dock hide karo */
+body:has(#authForm) .erb-dock,
+body:has(#authForm) .bottom-nav,
+body:has(#authForm) nav[class*="dock"],
+body:has(#authForm) nav[class*="bottom"] {
+  display: none !important;
+}
+
+/* Modal / Theme Picker open hone par dock uske neeche rahe */
+#themeModal,
+.theme-picker-overlay,
+.modal-backdrop,
+#modal {
+  z-index: 2147483000 !important;
+}
