@@ -320,14 +320,14 @@ const ADMIN_UIDS = [
     );
     const activeByDate = premiumUntil > Date.now();
 
+    const noExpiry = (d) => Boolean((d?.premium || d?.isPro) && !d?.premiumUntil);
+
     const premiumFlag = Boolean(
       isAdmin ||
       workerMe?.premium ||
-      profile?.premium ||
-      profile?.isPro ||
       activeByDate ||
-      legacyUser?.premium ||
-      legacyUser?.isPro
+      noExpiry(profile) ||
+      noExpiry(legacyUser)
     );
 
     state.me = {
@@ -357,38 +357,6 @@ const ADMIN_UIDS = [
     }
 
     syncGlobalProFlags();
-    const checkedAt = new Map(); // uid -> last check time
-
-async function loadProProfiles(uids) {
-  const now = Date.now();
-  const need = uids.filter((u) => !proUids.has(u) && now - (checkedAt.get(u) || 0) > 5 * 60 * 1000);
-  if (!need.length) return;
-  need.forEach((u) => checkedAt.set(u, now));
-
-  try {
-    const { token, projectId } = await getAuthInfo();
-    const root = `projects/${projectId}/databases/(default)/documents`;
-
-    for (let i = 0; i < need.length; i += 100) {
-      const res = await fetch(`https://firestore.googleapis.com/v1/${root}:batchGet`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ documents: need.slice(i, i + 100).map((u) => `${root}/proProfiles/${u}`) })
-      });
-      if (!res.ok) throw new Error(`batchGet failed (${res.status})`);
-
-      (await res.json()).forEach(({ found }) => {
-        if (!found) return;
-        const p = fromFsFields(found.fields || {});
-        if ((p.premium || p.isPro) && (!p.premiumUntil || Number(p.premiumUntil) > Date.now())) {
-          proUids.add(found.name.split('/').pop());
-        }
-      });
-    }
-  } catch (_) {
-    need.forEach((u) => checkedAt.delete(u)); // retry next time
-  }
-}
     syncAllProBadges();
 
     const dock = document.getElementById('switcher-dock');
@@ -404,6 +372,39 @@ async function loadProProfiles(uids) {
 
     const dueCount = state.data.reminders.filter((r) => !r.done && Number(r.due_at) <= Date.now()).length;
     if (dueCount > 0) toast(`⏰ You have ${dueCount} due reminder${dueCount > 1 ? 's' : ''}!`);
+  }
+
+  const checkedAt = new Map(); // uid -> last check time
+
+  async function loadProProfiles(uids) {
+    const now = Date.now();
+    const need = uids.filter((u) => !proUids.has(u) && now - (checkedAt.get(u) || 0) > 5 * 60 * 1000);
+    if (!need.length) return;
+    need.forEach((u) => checkedAt.set(u, now));
+
+    try {
+      const { token, projectId } = await getAuthInfo();
+      const root = `projects/${projectId}/databases/(default)/documents`;
+
+      for (let i = 0; i < need.length; i += 100) {
+        const res = await fetch(`https://firestore.googleapis.com/v1/${root}:batchGet`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ documents: need.slice(i, i + 100).map((u) => `${root}/proProfiles/${u}`) })
+        });
+        if (!res.ok) throw new Error(`batchGet failed (${res.status})`);
+
+        (await res.json()).forEach(({ found }) => {
+          if (!found) return;
+          const p = fromFsFields(found.fields || {});
+          if ((p.premium || p.isPro) && (!p.premiumUntil || Number(p.premiumUntil) > Date.now())) {
+            proUids.add(found.name.split('/').pop());
+          }
+        });
+      }
+    } catch (_) {
+      need.forEach((u) => checkedAt.delete(u)); // retry next time
+    }
   }
 
   // Restore Pro badges for ALL group members (from Worker + Firestore)
@@ -422,15 +423,7 @@ async function loadProProfiles(uids) {
     if (isProActive() && getUser()?.uid) proUids.add(String(getUser().uid));
 
     // Also check new Firestore proProfiles for group members
-    await Promise.all([...uids].map(async (uid) => {
-      if (proUids.has(uid)) return;
-      try {
-        const p = await fsGet(`proProfiles/${uid}`);
-        if (p && (p.premium || p.isPro) && (!p.premiumUntil || Number(p.premiumUntil) > Date.now())) {
-          proUids.add(uid);
-        }
-      } catch (_) {}
-    }));
+    await loadProProfiles([...uids]);
 
     paintProBadges();
   }
@@ -913,7 +906,7 @@ async function loadProProfiles(uids) {
 
     modal.querySelector('#ex-copy-upi-id').onclick = async () => {
       try { await navigator.clipboard.writeText(FAMPAY_UPI_ID); toast('UPI ID copied!'); }
-      catch { prompt('Copy UPI ID:'); }
+      catch { prompt('Copy UPI ID:', FAMPAY_UPI_ID); }
     };
 
     const submitBtn = modal.querySelector('#ex-utr-submit');
@@ -953,6 +946,10 @@ async function loadProProfiles(uids) {
 
 } catch (e) {
   console.warn('proRequests Firestore save:', e.message);
+  toast('Could not submit. Please try again, and do not pay twice.', 'error');
+  submitBtn.disabled = false;
+  submitBtn.textContent = 'Submit UTR & Confirm Payment';
+  return;
 }
 
       try {
