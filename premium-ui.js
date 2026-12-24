@@ -7,6 +7,7 @@
   // 👇 2. APNA (AUR DOST KA) FIREBASE UID YAHAN DAALO (Admin Panel + Lifetime Pro ke liye)
 const ADMIN_UIDS = [
     "a26irVRIqOax4hsxVEISgi7uAJw2"
+    "a2PAeib0GaTiEWTxitcmFhJPc8A3"
   ];
 
   const PLANS = { 
