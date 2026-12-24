@@ -17,21 +17,7 @@
   gtag('js', new Date());
   gtag('config', 'G-QF0H41K3HZ');
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K84GQBX4"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
 
-  gtag('config', 'G-XXXXXXXXXX');
-</script>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K84GQBX4"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-</script>
   <link rel="stylesheet" href="/diary.css">
   <script type="module" src="./chat.js"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2721363180622977" crossorigin="anonymous"></script>
@@ -310,7 +296,7 @@
     .erb-overlay.is-open { display: flex; animation: erbFadeBg 0.2s ease both; }
     #act-modal { z-index: 100010; align-items: flex-end; padding: 0; }
     #gset-modal { z-index: 100012; align-items: flex-end; }
-    #welcome-theme-modal { z-index: 100015; }
+    #welcome-theme-modal { z-index: 2147483000 !important; }
     #erb-ob-modal { z-index: 100018; }
     #calc-modal { z-index: 100020; align-items: flex-end; }
     #rcpt-modal { z-index: 100022; align-items: flex-end; }
@@ -699,6 +685,10 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
+    body:has(#authForm) [class*="bottom"],
+body:has(#authForm) [class*="dock"]:not(#switcher-dock) {
+  display: none !important;
+}
   </style>
   <link rel="stylesheet" href="erbium-ui.css?v=6" />
 </head>
@@ -1324,7 +1314,9 @@
         const key = THEMES[name] ? name : "matcha";
         const { label, vars } = THEMES[key];
         const root = document.documentElement;
-        root.setAttribute("data-theme", key);
+        root.removeAttribute("data-world");
+document.body.removeAttribute("data-world");
+try { localStorage.removeItem("erbium_world"); localStorage.removeItem("erbium-world"); } catch {}
         Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
         root.style.backgroundColor = vars["--paper"];
         document.body.style.color = vars["--ink"];
