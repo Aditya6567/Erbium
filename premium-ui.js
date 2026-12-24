@@ -357,6 +357,38 @@ const ADMIN_UIDS = [
     }
 
     syncGlobalProFlags();
+    const checkedAt = new Map(); // uid -> last check time
+
+async function loadProProfiles(uids) {
+  const now = Date.now();
+  const need = uids.filter((u) => !proUids.has(u) && now - (checkedAt.get(u) || 0) > 5 * 60 * 1000);
+  if (!need.length) return;
+  need.forEach((u) => checkedAt.set(u, now));
+
+  try {
+    const { token, projectId } = await getAuthInfo();
+    const root = `projects/${projectId}/databases/(default)/documents`;
+
+    for (let i = 0; i < need.length; i += 100) {
+      const res = await fetch(`https://firestore.googleapis.com/v1/${root}:batchGet`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ documents: need.slice(i, i + 100).map((u) => `${root}/proProfiles/${u}`) })
+      });
+      if (!res.ok) throw new Error(`batchGet failed (${res.status})`);
+
+      (await res.json()).forEach(({ found }) => {
+        if (!found) return;
+        const p = fromFsFields(found.fields || {});
+        if ((p.premium || p.isPro) && (!p.premiumUntil || Number(p.premiumUntil) > Date.now())) {
+          proUids.add(found.name.split('/').pop());
+        }
+      });
+    }
+  } catch (_) {
+    need.forEach((u) => checkedAt.delete(u)); // retry next time
+  }
+}
     syncAllProBadges();
 
     const dock = document.getElementById('switcher-dock');
