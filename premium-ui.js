@@ -206,13 +206,27 @@ const ADMIN_UIDS = [
 
   /* ===== PRO STATUS & LOCAL/FIRESTORE DATA SYNC ===== */
   function isProActive() {
-    if (!state.me) return false;
-    if (state.me.isAdmin) return true;
-    if (!state.me.premium) return false;
-    if (state.me.premiumUntil && Date.now() > Number(state.me.premiumUntil)) return false;
-    return true;
+  if (!state.me) return false;
+  if (state.me.isAdmin) return true;
+  if (!state.me.premium) return false;
+
+  if (state.me.premiumUntil && Date.now() > Number(state.me.premiumUntil)) {
+    const uid = state.me.uid;
+    const expiry = Number(state.me.premiumUntil);
+    const key = `erbium_expiry_${uid}_${expiry}`;
+
+    if (uid && !localStorage.getItem(key)) {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "premium_expired");
+      }
+      localStorage.setItem(key, "1");
+    }
+
+    return false;
   }
 
+  return true;
+}
   function syncGlobalProFlags() {
     const pro = isProActive();
     window.isPremiumUser = pro;
@@ -979,18 +993,28 @@ const ADMIN_UIDS = [
       <div id="ex-adm-list">${pendingReqs.length ? '' : '<p class="ex-muted">No pending payments right now.</p>'}</div>
     `);
 
-    const setPro = async (uid, enable, days, usedEarlyBird = false) => {
-      if (!uid) return toast('Enter a User UID first', 'error');
-      const until = enable ? Date.now() + Number(days || 30) * 24 * 60 * 60 * 1000 : 0;
-      await fsSet(`proProfiles/${uid}`, {
-        premium: !!enable,
-        isPro: !!enable,
-        premiumUntil: until,
-        usedEarlyBird: usedEarlyBird || !!enable,
-        updatedAt: Date.now()
-      });
-      toast(enable ? `Pro enabled for ${days} days!` : 'Pro disabled');
-    };
+    const setPro = async (uid, enable, days, usedEarlyBird = false, activationMethod = "manual") => {
+  if (!uid) return toast('Enter a User UID first', 'error');
+
+  const until = enable ? Date.now() + Number(days || 30) * 24 * 60 * 60 * 1000 : 0;
+
+  await fsSet(`proProfiles/${uid}`, {
+    premium: !!enable,
+    isPro: !!enable,
+    premiumUntil: until,
+    usedEarlyBird: usedEarlyBird || !!enable,
+    updatedAt: Date.now()
+  });
+
+  if (enable && typeof window.gtag === "function") {
+    window.gtag("event", "premium_activated", {
+      duration_days: Number(days || 30),
+      activation_method: activationMethod
+    });
+  }
+
+  toast(enable ? `Pro enabled for ${days} days!` : 'Pro disabled');
+};
 
     modal.querySelector('#ex-adm-on').onclick = async () => {
       try { await setPro(modal.querySelector('#ex-adm-uid').value.trim(), true, modal.querySelector('#ex-adm-days').value); }
@@ -1015,7 +1039,7 @@ const ADMIN_UIDS = [
       `;
       card.querySelector('[data-act="approve"]').onclick = async () => {
         try {
-          await setPro(r.uid, true, r.days || 30, r.planKey === 'early_bird');
+          await setPro(r.uid, true, r.days || 30, r.planKey === 'early_bird', "approval");
           await fsSet(`proRequests/${r.id}`, { ...r, status: 'approved', reviewedAt: Date.now() });
           card.remove();
           toast('Payment approved & Pro activated!');
