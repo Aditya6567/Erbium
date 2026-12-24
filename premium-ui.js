@@ -6,7 +6,7 @@
 
   // 👇 2. APNA (AUR DOST KA) FIREBASE UID YAHAN DAALO (Admin Panel + Lifetime Pro ke liye)
 const ADMIN_UIDS = [
-    "a26irVRIqOax4hsxVEISgi7uAJw2"
+    "a26irVRIqOax4hsxVEISgi7uAJw2",
     "a2PAeib0GaTiEWTxitcmFhJPc8A3"
   ];
 
@@ -163,6 +163,7 @@ const ADMIN_UIDS = [
     if (!res.ok) throw new Error(`Firestore create failed (${res.status})`);
     return await res.json();
   }
+  
 
   async function fsList(collectionPath) {
     const { token, projectId } = await getAuthInfo();
@@ -881,22 +882,32 @@ const ADMIN_UIDS = [
       submitBtn.disabled = true;
       submitBtn.textContent = 'Submitting…';
 
-      try {
-        await fsAdd('proRequests', {
-          uid,
-          email: user?.email || '',
-          planKey: plan.key,
-          planName: plan.name,
-          amount: plan.price,
-          days: plan.days,
-          utr,
-          upiId: FAMPAY_UPI_ID,
-          status: 'pending',
-          createdAt: Date.now()
-        });
-      } catch (e) {
-        console.warn('proRequests Firestore save:', e.message);
-      }
+     try {
+  await fsAdd('proRequests', {
+    uid,
+    email: user?.email || '',
+    planKey: plan.key,
+    planName: plan.name,
+    amount: plan.price,
+    days: plan.days,
+    utr,
+    upiId: FAMPAY_UPI_ID,
+    status: 'pending',
+    createdAt: Date.now()
+  });
+
+  // GA4: Premium payment submitted
+  if (typeof window.gtag === "function") {
+    window.gtag("event", "premium_payment_submitted", {
+      plan_name: plan.name,
+      amount: plan.price,
+      duration_days: plan.days
+    });
+  }
+
+} catch (e) {
+  console.warn('proRequests Firestore save:', e.message);
+}
 
       try {
         usedUtrs.unshift(utr);
