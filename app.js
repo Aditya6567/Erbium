@@ -631,9 +631,8 @@ function friendsView() {
             </span>
           </span>
           <div class="friend-acts">
-            <button type="button" class="mini neutral" data-act="openDM" data-uid="${esc(f.uid)}">💬 Chat</button>
-          <button type="button" class="mini neutral" data-act="viewUserProfile" data-uid="${esc(f.uid)}">Profile</button>
-          <button type="button" class="mini" data-act="removeFriend" data-uid="${esc(f.uid)}">Remove</button>
+            ${isFriend ? `<button type="button" class="mini neutral" data-act="openDM" data-uid="${esc(u.uid)}">💬 Chat</button>` : ""}
+            <button type="button" class="mini neutral" data-act="viewUserProfile" data-uid="${esc(u.uid)}">Profile</button>
             ${actionBtn}
           </div>
         </div>
@@ -665,6 +664,7 @@ function friendsView() {
           <span class="txt"><b>${esc(fName)}</b><small>@${esc(f.username || "user")} · ${esc(f.publicUid || "")}</small></span>
         </span>
         <div class="friend-acts">
+          <button type="button" class="mini neutral" data-act="openDM" data-uid="${esc(f.uid)}">💬 Chat</button>
           <button type="button" class="mini neutral" data-act="viewUserProfile" data-uid="${esc(f.uid)}">Profile</button>
           <button type="button" class="mini" data-act="removeFriend" data-uid="${esc(f.uid)}">Remove</button>
         </div>
@@ -1010,7 +1010,8 @@ function expenseItemsHtml(g) {
 
 function expensesTab(g) {
   const realTotal = expenses.filter(e => !e.isSettlement && e.category !== "settlement").reduce((s, e) => s + e.paise, 0);
-  const pills = [["all", "All"], ...CATS.map(c => [c[0], `${c[1]} ${c[2]}`]), ["settlement", "💸 Settled"]];
+  const settleCount = expenses.filter(e => !!e.isSettlement || e.category === "settlement").length;
+  const pills = [["all", "All"], ...CATS.map(c => [c[0], `${c[1]} ${c[2]}`]), ["settlement", `💸 Settled${settleCount ? ` (${settleCount})` : ""}`]];
 
   return `
     ${expenses.length ? `
@@ -1135,7 +1136,7 @@ function renderGroup(g) {
       <div class="dash">${realCount} ${realCount === 1 ? "expense" : "expenses"} in this group</div>
     </section>
     <nav class="tabs">
-      ${tabs.map(([k, label]) => `<button class="${tab === k ? "on" : ""}" data-act="tab" data-tab="${k}">${label}${k === "expenses" && expenses.length ? `<i>${expenses.length}</i>` : ""}</button>`).join("")}
+      ${tabs.map(([k, label]) => `<button class="${tab === k ? "on" : ""}" data-act="tab" data-tab="${k}">${label}${k === "expenses" && realCount ? `<i>${realCount}</i>` : ""}</button>`).join("")}
     </nav>
     ${body}
     ${tab === "chat" || tab === "members" ? "" : `<button class="fab" data-act="openAdd">+ Add expense</button>`}`;
@@ -1988,10 +1989,10 @@ async function doAddExpense(form, fail) {
       await addDoc(collection(db, "groups", currentGroupId, "expenses"), payload);
       
       trackEvent("expense_created", {
-  expense_type: "group",
-  category,
-  split_type: splitType
-});
+        expense_type: "group",
+        category,
+        split_type: splitType
+      });
       closeModal(); toast("Expense added.");
     }
     netSummary.ts = 0;
@@ -2069,343 +2070,4 @@ document.addEventListener("submit", async e => {
   try {
     if (form.id === "authForm") await doAuth(form, fail);
     else if (form.id === "createForm") await doCreate(form, fail);
-    else if (form.id === "joinForm") await doJoin(form, fail);
-    else if (form.id === "renameForm") await doRenameGroup(form, fail);
-    else if (form.id === "expForm") await doAddExpense(form, fail);
-    else if (form.id === "messageForm") await doSendMessage(form);
-    else if (form.id === "personalForm") await doAddPersonal(form, fail);
-    else if (form.id === "budgetForm") await doSaveBudget(form, fail);
-    else if (form.id === "incomeForm") await doSaveIncome(form, fail);
-    else if (form.id === "profileForm") await doSaveProfile(form, fail);
-    else if (form.id === "passwordForm") await doChangePassword(form, fail);
-    else if (form.id === "uidSearchForm") await doSearchUid(form);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-});
-
-document.addEventListener("change", async e => {
-  if (e.target.closest && e.target.closest("#expForm")) updatePreview();
-  if (e.target.id === "receiptFileInput") {
-    const file = e.target.files && e.target.files[0]; if (!file) return;
-    try {
-      pendingReceiptData = await compressImageFile(file, 720, 0.62, 180000);
-      const wrap = $("receiptPreviewWrap");
-      if (wrap) wrap.innerHTML = `<img src="${pendingReceiptData}" class="receipt-thumb" alt="Receipt">`;
-      toast("Receipt attached.");
-    } catch (err) { toast(err.message || "Could not load image.", "bad"); }
-    e.target.value = "";
-  } else if (e.target.id === "qrFileInput") {
-    const file = e.target.files && e.target.files[0]; if (!file) return;
-    try {
-      pendingQrData = await compressImageFile(file, 480, 0.7, 120000);
-      const wrap = $("qrPreviewWrap");
-      if (wrap) wrap.innerHTML = `<img src="${pendingQrData}" class="qr-thumb" alt="Payment QR">`;
-      toast("QR ready — click Save profile.");
-    } catch (err) { toast(err.message || "Could not load QR.", "bad"); }
-    e.target.value = "";
-  }
-});
-
-document.addEventListener("input", e => {
-  if (e.target.closest && e.target.closest("#expForm")) updatePreview();
-  if (e.target.matches && e.target.matches('#messageForm input[name="text"]')) chatDraft = e.target.value;
-  if (e.target.id === "uidSearchInput") friendSearchQuery = e.target.value;
-  if (e.target.id === "expSearchInput") {
-    expSearch = e.target.value; expLimit = 40;
-    const g = currentGroup(), wrap = $("expListWrap");
-    if (g && wrap) wrap.innerHTML = expenseItemsHtml(g);
-  }
-  if (e.target.id === "dn") {
-    const f = $("profileForm");
-    if (f) {
-      const nm = e.target.value.trim() || me.username, em = f.elements.avatarEmoji.value || "";
-      const avWrap = $("profPreviewAvatar"), nmEl = $("profPreviewName");
-      if (avWrap) avWrap.innerHTML = avatar(nm, "", em);
-      if (nmEl) nmEl.textContent = nm;
-    }
-  }
-});
-
-document.addEventListener("click", async e => {
-  if (e.target.id === "modal") return closeModal();
-  const el = e.target.closest("[data-act]");
-  if (!el) return;
-  const g = currentGroup();
-  switch (el.dataset.act) {
-    case "googleAuth": await doGoogleAuth(); break;
-    case "authMode": authMode = el.dataset.mode; scheduleRender(true); break;
-    case "logout": await signOut(auth); break;
-    case "openCreate": openCreate(); break;
-    case "openJoin": openJoin(); break;
-    case "openRename": openRename(); break;
-    case "openBudget": openBudget(); break;
-    case "openIncome": openIncome(); break;
-    case "openProfile": openProfile("profile"); break;
-    case "openUpgrade": window.ErbiumPremium?.openUpgradeModal(); break;
-    case "openThemes": window.ErbiumPremium?.openThemePicker(); break;
-    case "openAdmin": closeModal(); window.ErbiumPremium?.openAdminPayments(); break;
-    case "pickReceipt": $("receiptFileInput")?.click(); break;
-    case "removeReceipt": pendingReceiptData = ""; if ($("receiptPreviewWrap")) $("receiptPreviewWrap").innerHTML = `<small class="note" style="margin:0;">Attach a bill or receipt photo.</small>`; break;
-    case "pickQr": $("qrFileInput")?.click(); break;
-    case "removeQr": pendingQrData = ""; if ($("qrPreviewWrap")) $("qrPreviewWrap").innerHTML = `<small class="note" style="margin:0;">No QR uploaded yet.</small>`; break;
-    case "viewReceipt": openReceiptModal(el.dataset.id); break;
-    case "editExp": { const target = expenses.find(x => x.id === el.dataset.id); if (target) openAdd(target); break; }
-    case "repeatExp": { const orig = expenses.find(x => x.id === el.dataset.id); if (orig) openAdd({ ...orig, id: "", receiptUrl: "" }); break; }
-    case "addBillItem": {
-      const box = $("itemized-rows");
-      if (g && box) { box.insertAdjacentHTML("beforeend", makeItemRowHtml(g)); updatePreview(); }
-      break;
-    }
-    case "delBillItem": {
-      const row = el.closest(".itm-row");
-      const box = $("itemized-rows");
-      if (row && box && box.children.length > 1) { row.remove(); updatePreview(); }
-      else toast("At least 1 item row is required.", "bad");
-      break;
-    }
-    case "loadMoreExp": expLimit += 40; if (g && $("expListWrap")) $("expListWrap").innerHTML = expenseItemsHtml(g); break;
-    case "exportPersonalCsv": {
-      const list = personal.filter(p => p.date && p.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date));
-      if (!list.length) return toast("No expenses to export.", "bad");
-      downloadCSV(`erbium-personal-${month}.csv`, ["Date", "Description", "Category", "Amount (INR)"], list.map(p => [p.date, p.desc, catOf(p.category)[2], (p.paise / 100).toFixed(2)]));
-      break;
-    }
-    case "printPersonalReceipt": {
-      const list = personal.filter(p => p.date && p.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date));
-      if (!list.length) return toast("No expenses to print.", "bad");
-      if (window.ErbiumPremium && !(await window.ErbiumPremium.checkReceiptAllowed())) break;
-      openPrintableReceipt({ title: "Personal Expenses", subtitle: `${myName()} · ${monthLabel(month)}`, totalPaise: list.reduce((s, p) => s + p.paise, 0), rows: list.map(p => ({ date: p.date, desc: p.desc, cat: catOf(p.category)[2], payer: myName(), paise: p.paise })) });
-      break;
-    }
-    case "exportGroupCsv": {
-      if (!g || !expenses.length) return toast("No expenses to export.", "bad");
-      const rows = expenses.map(ex => [new Date(ex.createdAt || Date.now()).toISOString().slice(0, 10), ex.desc, (ex.isSettlement || ex.category === "settlement") ? "Settlement" : catOf(ex.category)[2], nameOf(g, ex.payer), (ex.paise / 100).toFixed(2)]);
-      const slug = g.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || g.id;
-      downloadCSV(`erbium-${slug}.csv`, ["Date", "Description", "Category", "Paid By", "Amount (INR)"], rows);
-      break;
-    }
-    case "printGroupReceipt": {
-      if (!g || !expenses.length) return toast("No expenses to print.", "bad");
-      if (window.ErbiumPremium && !(await window.ErbiumPremium.checkReceiptAllowed())) break;
-      const real = expenses.filter(ex => !ex.isSettlement && ex.category !== "settlement");
-      const sets = calcSettlements(calcBalances(g));
-      openPrintableReceipt({
-        title: g.name, subtitle: `Group code: ${g.id} · ${g.members.length} members`, totalPaise: real.reduce((s, ex) => s + ex.paise, 0),
-        rows: expenses.map(ex => ({ date: new Date(ex.createdAt || Date.now()).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }), desc: ex.desc, cat: (ex.isSettlement || ex.category === "settlement") ? "Settlement" : catOf(ex.category)[2], payer: nameOf(g, ex.payer), paise: ex.paise })),
-        summaryRows: sets.map(s => `${nameOf(g, s.from)} pays ${nameOf(g, s.to)} ${money(s.paise)}`)
-      });
-      break;
-    }
-    case "openPayHub": if (g) await openPaymentHub(g, el.dataset.to || null, Number(el.dataset.paise || 0)); break;
-    case "payUpi": if (el.dataset.upi) payViaUpi(el.dataset.upi, el.dataset.name || "Friend", Number(el.dataset.paise || 0)); break;
-    case "payOtherUpi": copyUpiId(el.dataset.upi); watchUpiOpen(el.dataset.upi, Number(el.dataset.paise || 0), el.dataset.link || el.getAttribute("href")); break;
-    case "showUpiQr": showUpiQr(el.dataset.upi, Number(el.dataset.paise || 0), el.dataset.link); break;
-    case "copyUpi": if (el.dataset.upi) { try { await navigator.clipboard.writeText(el.dataset.upi); toast("UPI ID copied!"); } catch { toast(el.dataset.upi); } } break;
-    case "addFriendToGroup": if (g) await doAddFriendToGroup(g, el.dataset.uid); break;
-    case "profileTab": {
-      const isProf = el.dataset.tab !== "password";
-      document.querySelectorAll('[data-act="profileTab"]').forEach(b => b.classList.toggle("on", b.dataset.tab === el.dataset.tab));
-      $("prof-pane-profile")?.classList.toggle("hidden", !isProf);
-      $("prof-pane-password")?.classList.toggle("hidden", isProf);
-      break;
-    }
-    case "pickEmoji": {
-      const f = $("profileForm"); if (!f) break;
-      const em = el.dataset.emoji || ""; f.elements.avatarEmoji.value = em;
-      f.querySelectorAll(".emoji-opt").forEach(b => b.classList.toggle("on", (b.dataset.emoji || "") === em));
-      const avWrap = $("profPreviewAvatar"); if (avWrap) avWrap.innerHTML = avatar(f.elements.displayName.value.trim() || me.username, "", em);
-      break;
-    }
-    case "closeModal": closeModal(); break;
-    case "openDM": {
-      const dmUid = el.dataset.uid;
-      if (!dmUid) break;
-      closeModal();
-      if (currentGroupId) closeGroup();
-      homeTab = "chats";
-      scheduleRender(true);
-      setTimeout(() => window.ErbiumChat?.openPrivateWith(dmUid), 50);
-      break;
-    }
-    case "openGroup": openGroup(el.dataset.id); break;
-    case "back": closeGroup(); break;
-    case "tab": tab = el.dataset.tab; if (tab === "chat") chatShown = -1; scheduleRender(true); break;
-    case "openAdd": openAdd(null); break;
-    case "homeTab": homeTab = el.dataset.tab; if (homeTab === "dashboard") refreshCrossGroupNet(false); scheduleRender(true); break;
-    case "monthPrev": month = shiftMonth(month, -1); scheduleRender(true); break;
-    case "monthNext": if (month < thisMonth()) { month = shiftMonth(month, 1); scheduleRender(true); } break;
-    case "openAddPersonal": openAddPersonal(); break;
-    case "copyMyUid": if (profile.publicUid) { try { await navigator.clipboard.writeText(profile.publicUid); toast("UID copied!"); } catch { toast("Your UID is " + profile.publicUid); } } break;
-    case "shareUidWA": if (profile.publicUid) window.open("https://wa.me/?text=" + encodeURIComponent(`Add me as a friend on Erbium!\nMy UID: ${profile.publicUid}\n${location.origin}${location.pathname}`), "_blank"); break;
-    case "viewUserProfile": await openUserProfile(el.dataset.uid); break;
-    case "sendFriendReq": await doSendFriendRequest(el.dataset.uid); break;
-    case "sendFriendReqModal": await doSendFriendRequest(el.dataset.uid); closeModal(); break;
-    case "acceptFriend": await doAcceptFriend(el.dataset.uid); break;
-    case "acceptFriendModal": await doAcceptFriend(el.dataset.uid); closeModal(); break;
-    case "declineFriend": await doDeclineFriend(el.dataset.uid); break;
-    case "declineFriendModal": await doDeclineFriend(el.dataset.uid); closeModal(); break;
-    case "removeFriend": await doRemoveFriend(el.dataset.uid); break;
-    case "removeFriendModal": await doRemoveFriend(el.dataset.uid); closeModal(); break;
-    case "expCat": expCat = el.dataset.cat; expLimit = 40; scheduleRender(true); break;
-    case "clearSearch": expSearch = ""; expLimit = 40; scheduleRender(true); break;
-    case "settleUp": if (g) await doSettleUp(g, el.dataset.from, el.dataset.to, Number(el.dataset.paise)); break;
-    case "removeMember": if (g) await doRemoveMember(g, el.dataset.uid); break;
-    case "leaveGroup": if (g) await doLeaveGroup(g); break;
-    case "deleteGroup": if (g) await doDeleteGroup(g); break;
-    case "delPersonal": if (confirm("Delete this expense?")) { try { await deleteDoc(doc(db, "users", me.uid, "personal", el.dataset.id)); toast("Expense deleted."); } catch { toast("Could not delete.", "bad"); } } break;
-    case "splitMode": {
-      const f = $("expForm"); if (!f) break;
-      const mode = el.dataset.mode; f.elements.splitType.value = mode;
-      f.querySelectorAll('[data-act="splitMode"]').forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
-      ["equal", "exact", "percent", "itemized"].forEach(m => $("split-" + m)?.classList.toggle("hidden", m !== mode));
-      const errEl = f.querySelector(".err"); if (errEl) errEl.textContent = "";
-      updatePreview(); break;
-    }
-    case "fillSplit": {
-      const f = $("expForm"); if (!f) break;
-      const mode = f.elements.splitType.value, inputs = [...f.querySelectorAll(`#split-${mode} input[data-uid]`)];
-      if (!inputs.length) break;
-      if (mode === "exact") {
-        const paise = Math.round(parseFloat(f.elements.amount.value || 0) * 100);
-        if (!(paise > 0)) { toast("Enter total amount first.", "bad"); break; }
-        const share = Math.floor(paise / inputs.length); let rem = paise - share * inputs.length;
-        inputs.forEach(inp => { inp.value = ((share + (rem-- > 0 ? 1 : 0)) / 100).toFixed(2); });
-      } else if (mode === "percent") {
-        const base = Math.floor(10000 / inputs.length); let rem = 10000 - base * inputs.length;
-        inputs.forEach(inp => { inp.value = Number(((base + (rem-- > 0 ? 1 : 0)) / 100).toFixed(2)); });
-      }
-      updatePreview(); break;
-    }
-    case "toggleAll": {
-      const boxes = [...document.querySelectorAll("#split-equal input[type=checkbox]")], all = boxes.every(b => b.checked);
-      boxes.forEach(b => { b.checked = !all; }); el.textContent = all ? "Select all" : "Clear all"; updatePreview(); break;
-    }
-    case "delExp": if (confirm("Delete this entry?")) { try { await deleteDoc(doc(db, "groups", currentGroupId, "expenses", el.dataset.id)); toast("Entry deleted."); netSummary.ts = 0; } catch { toast("Could not delete.", "bad"); } } break;
-    case "delMsg": if (confirm("Delete this message?")) { try { await deleteDoc(doc(db, "groups", currentGroupId, "messages", el.dataset.id)); toast("Message deleted."); } catch { toast("Could not delete.", "bad"); } } break;
-    case "toggleAdmin": {
-      const uid = el.dataset.uid; if (!g || !isAdmin(g) || uid === g.createdBy) break;
-      const wasAdmin = isAdmin(g, uid), next = wasAdmin ? adminsOf(g).filter(x => x !== uid) : [...new Set([...adminsOf(g), uid])];
-      try { await updateDoc(doc(db, "groups", g.id), { admins: next }); toast(wasAdmin ? "Admin removed." : "New admin added."); } catch { toast("Could not change admin.", "bad"); }
-      break;
-    }
-    case "copyCode": try { await navigator.clipboard.writeText(g.id); toast("Code copied."); } catch { toast("Your code is " + g.id); } break;
-    case "remindWA": {
-      if (!g) break;
-      const fromNm = nameOf(g, el.dataset.from);
-      const toUid = el.dataset.to;
-      const toNm = nameOf(g, toUid);
-      const amt = money(Number(el.dataset.paise || 0));
-      const rec = await fetchUserCached(toUid);
-      const upiLine = rec && rec.upiId ? `\nUPI ID: ${rec.upiId}` : "";
-      const txt = `Hey ${fromNm}! Friendly reminder from Erbium 😊\n${amt} is pending for "${g.name}" (to ${toNm}).${upiLine}\nOpen Erbium: ${location.origin}${location.pathname}`;
-      window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
-      break;
-    }
-    case "shareWA": {
-      const joinLink = `${location.origin}${location.pathname}?join=${encodeURIComponent(g.id)}`;
-      window.open("https://wa.me/?text=" + encodeURIComponent(`Join my group "${g.name}" on Erbium!\nTap to join: ${joinLink}\nOr enter code: ${g.id}`), "_blank");
-      break;
-    }
-  }
-});
-
-/* ================= start ================= */
-if (configMissing || !auth || !db) {
-  $app.innerHTML = `<div class="brand"><div class="logo">Er</div><h1>One step left</h1></div><div class="panel"><p>Configure <b>firebase-config.js</b> and reload.</p></div>`;
-} else {
-  onAuthStateChanged(auth, user => {
-    [unsubProfile, unsubGroups, unsubExp, unsubMessages, unsubPersonal, unsubFriends, unsubFriendReqs].forEach(fn => { if (fn) fn(); });
-    unsubProfile = unsubGroups = unsubExp = unsubMessages = unsubPersonal = unsubFriends = unsubFriendReqs = null;
-
-    profile = { displayName: "", avatarEmoji: "", monthlyBudget: 0, monthlyIncome: 0, incomes: {}, publicUid: "", bio: "", upiId: "", paymentQr: "" };
-    messages = []; chatDraft = ""; personal = []; friends = []; friendRequests = [];
-    friendSearchQuery = ""; friendSearchResult = null; friendSearchError = ""; ensuringUid = false;
-    homeTab = "dashboard"; month = thisMonth(); groups = []; expenses = []; currentGroupId = null; expSearch = ""; expCat = "all"; expLimit = 40;
-    netSummary = { gets: 0, owes: 0, breakdown: [], loading: false, ts: 0 };
-    hydrateUntil = Date.now() + 1800;
-    userCache.clear();
-    closeModal();
-
-    if (user) {
-      const rawPrefix = (user.email || "user").split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "_").replace(/^_+|_+$/g, "").slice(0, 20);
-      me = {
-        uid: user.uid,
-        username: rawPrefix || "user",
-        isGoogle: !!(user.providerData && user.providerData.some(p => p.providerId === "google.com"))
-      };
-    } else {
-      me = null;
-    }
-    ready = true;
-    publishStore("auth");
-    if (me) window.ErbiumPremium?.init();
-
-    if (me) {
-      unsubProfile = onSnapshot(doc(db, "users", me.uid), async snap => {
-        const d = snap.exists() ? snap.data() : {};
-        profile = {
-          displayName: d.displayName || "", avatarEmoji: d.avatarEmoji || "", monthlyBudget: d.monthlyBudget || 0,
-          monthlyIncome: d.monthlyIncome || 0, incomes: d.incomes || {},
-          publicUid: d.publicUid || "", bio: d.bio || "", upiId: d.upiId || "", paymentQr: d.paymentQr || "",
-          onboardingDone: !!d.onboardingDone
-        };
-        if ((!d.publicUid || !d.username || !d.usernameLower) && !ensuringUid) {
-          ensuringUid = true;
-          try {
-            await setDoc(doc(db, "users", me.uid), {
-              publicUid: d.publicUid || makePublicUid(),
-              username: me.username,
-              usernameLower: me.username.toLowerCase(),
-              displayName: d.displayName || user.displayName || me.username
-            }, { merge: true });
-          } catch (err) { console.error("Profile sync error:", err); }
-        }
-        publishStore("profile");
-        scheduleRender();
-      }, err => console.error("Profile listener error:", err));
-
-      unsubGroups = onSnapshot(query(collection(db, "groups"), where("members", "array-contains", me.uid)), snap => {
-        groups = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        netSummary.ts = 0;
-        refreshCrossGroupNet(true);
-        if (pendingJoinCode && pendingJoinCode.length === 6) {
-          const codeToJoin = pendingJoinCode;
-          pendingJoinCode = "";
-          try { history.replaceState({}, "", location.pathname); } catch {}
-          if (groups.some(g => g.id === codeToJoin)) openGroup(codeToJoin);
-          else openJoin(codeToJoin);
-        }
-        if (currentGroupId && !groups.some(g => g.id === currentGroupId)) closeGroup();
-        else { publishStore("groups"); scheduleRender(); }
-      }, err => { console.error(err); toast("Could not load groups.", "bad"); });
-
-      unsubPersonal = onSnapshot(collection(db, "users", me.uid, "personal"), snap => {
-        personal = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        publishStore("personal");
-        scheduleRender();
-      }, err => { console.error(err); toast("Could not load personal expenses.", "bad"); });
-
-      unsubFriendReqs = onSnapshot(collection(db, "users", me.uid, "friendRequests"), snap => {
-        friendRequests = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.sentAt || 0) - (a.sentAt || 0));
-        publishStore("requests");
-        scheduleRender();
-      }, err => console.error("Friend requests listener error:", err));
-
-      unsubFriends = onSnapshot(collection(db, "users", me.uid, "friends"), async snap => {
-        const list = await Promise.all(snap.docs.map(fDoc => fetchUserCached(fDoc.id)));
-        friends = list.sort((a, b) => (a.displayName || a.username || "").localeCompare(b.displayName || b.username || ""));
-        publishStore("friends");
-        scheduleRender();
-      }, err => console.error("Friends listener error:", err));
-    }
-    scheduleRender(true);
-  });
-}
-if (window.Capacitor && window.Capacitor.isNativePlatform()) {
-  const { PushNotifications } = window.Capacitor.Plugins;
-  PushNotifications.requestPermissions().then(r => {
-    if (r.receive === 'granted') PushNotifications.register();
-  });
-  PushNotifications.addListener('registration', t => console.log('token', t.value));
-}
+    else if (form.
