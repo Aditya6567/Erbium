@@ -10,39 +10,110 @@ const ADMIN_UIDS = [
     "a2PAeib0GaTiEWTxitcmFhJPc8A3"
   ];
 
-  const PLANS = { 
-    early_bird: {
-      key: 'early_bird',
-      name: 'First-Time Early Bird',
-      price: 19,
-      regularPrice: 29,
-      days: 30,
-      sub: '30 days • 1st time only',
-      tag: 'FIRST-TIME OFFER'
-    },
-    monthly: {
-      key: 'monthly',
-      name: 'Monthly',
-      price: 29,
-      days: 30,
-      sub: '30 days • Flexible'
-    },
-    quarterly: {
-      key: 'quarterly',
-      name: '3 Months',
-      price: 69,
-      days: 90,
-      sub: '90 days • ₹23/mo',
-      tag: 'POPULAR'
-    },
-    yearly: {
-      key: 'yearly',
-      name: 'Yearly',
-      price: 149,
-      days: 365,
-      sub: '365 days • Best value',
-      tag: 'SAVE 57%'
+  // 👇 3. INTERNATIONAL PAYMENT LINK (PayPal.me / LemonSqueezy / Gumroad / Razorpay Intl)
+const INTL_PAYMENT_LINK = ""; // e.g. "https://paypal.me/yourusername"
+const INTL_PAYMENT_LABEL = "PayPal / International Card";
+
+const REGIONAL_PLANS = {
+  IN: {
+    label: '🇮🇳 India (INR)', sym: '₹', code: 'INR', isIndia: true,
+    plans: {
+      early_bird: { key: 'early_bird', name: 'First-Time Early Bird', price: 19, regularPrice: 29, days: 30, sub: '30 days • 1st time only', tag: 'FIRST-TIME OFFER' },
+      monthly:    { key: 'monthly',    name: 'Monthly',               price: 29, days: 30,  sub: '30 days • Flexible' },
+      quarterly:  { key: 'quarterly',  name: '3 Months',              price: 69, days: 90,  sub: '90 days • ₹23/mo', tag: 'POPULAR' },
+      yearly:     { key: 'yearly',     name: 'Yearly',                price: 149, days: 365, sub: '365 days • Best value', tag: 'SAVE 57%' }
     }
+  },
+  US: {
+    label: '🇺🇸 United States (USD)', sym: '$', code: 'USD', isIndia: false,
+    plans: {
+      early_bird: { key: 'early_bird', name: 'First-Time Early Bird', price: 0.99, regularPrice: 1.99, days: 30, sub: '30 days • 1st time only', tag: 'LAUNCH OFFER' },
+      monthly:    { key: 'monthly',    name: 'Monthly',               price: 1.99, days: 30,  sub: '30 days • Flexible' },
+      quarterly:  { key: 'quarterly',  name: '3 Months',              price: 4.99, days: 90,  sub: '90 days • $1.66/mo', tag: 'POPULAR' },
+      yearly:     { key: 'yearly',     name: 'Yearly',                price: 14.99, days: 365, sub: '365 days • Best value', tag: 'SAVE 37%' }
+    }
+  },
+  GB: {
+    label: '🇬🇧 United Kingdom (GBP)', sym: '£', code: 'GBP', isIndia: false,
+    plans: {
+      early_bird: { key: 'early_bird', name: 'First-Time Early Bird', price: 0.79, regularPrice: 1.49, days: 30, sub: '30 days • 1st time only', tag: 'LAUNCH OFFER' },
+      monthly:    { key: 'monthly',    name: 'Monthly',               price: 1.49, days: 30,  sub: '30 days • Flexible' },
+      quarterly:  { key: 'quarterly',  name: '3 Months',              price: 3.99, days: 90,  sub: '90 days • £1.33/mo', tag: 'POPULAR' },
+      yearly:     { key: 'yearly',     name: 'Yearly',                price: 11.99, days: 365, sub: '365 days • Best value', tag: 'SAVE 33%' }
+    }
+  },
+  EU: {
+    label: '🇪🇺 Europe (EUR)', sym: '€', code: 'EUR', isIndia: false,
+    plans: {
+      early_bird: { key: 'early_bird', name: 'First-Time Early Bird', price: 0.99, regularPrice: 1.99, days: 30, sub: '30 days • 1st time only', tag: 'LAUNCH OFFER' },
+      monthly:    { key: 'monthly',    name: 'Monthly',               price: 1.99, days: 30,  sub: '30 days • Flexible' },
+      quarterly:  { key: 'quarterly',  name: '3 Months',              price: 4.99, days: 90,  sub: '90 days • €1.66/mo', tag: 'POPULAR' },
+      yearly:     { key: 'yearly',     name: 'Yearly',                price: 14.99, days: 365, sub: '365 days • Best value', tag: 'SAVE 37%' }
+    }
+  },
+  AE: {
+    label: '🇦🇪 UAE (AED)', sym: 'AED ', code: 'AED', isIndia: false,
+    plans: {
+      early_bird: { key: 'early_bird', name: 'First-Time Early Bird', price: 3.99, regularPrice: 7.99, days: 30, sub: '30 days • 1st time only', tag: 'LAUNCH OFFER' },
+      monthly:    { key: 'monthly',    name: 'Monthly',               price: 7.99, days: 30,  sub: '30 days • Flexible' },
+      quarterly:  { key: 'quarterly',  name: '3 Months',              price: 19,   days: 90,  sub: '90 days • AED 6.3/mo', tag: 'POPULAR' },
+      yearly:     { key: 'yearly',     name: 'Yearly',                price: 59,   days: 365, sub: '365 days • Best value', tag: 'SAVE 38%' }
+    }
+  },
+  CA: {
+    label: '🇨🇦 Canada (CAD)', sym: 'CA$', code: 'CAD', isIndia: false,
+    plans: {
+      early_bird: { key: 'early_bird', name: 'First-Time Early Bird', price: 1.29, regularPrice: 2.49, days: 30, sub: '30 days • 1st time only', tag: 'LAUNCH OFFER' },
+      monthly:    { key: 'monthly',    name: 'Monthly',               price: 2.49, days: 30,  sub: '30 days • Flexible' },
+      quarterly:  { key: 'quarterly',  name: '3 Months',              price: 6.49, days: 90,  sub: '90 days • CA$2.16/mo', tag: 'POPULAR' },
+      yearly:     { key: 'yearly',     name: 'Yearly',                price: 19.99, days: 365, sub: '365 days • Best value', tag: 'SAVE 33%' }
+    }
+  },
+  AU: {
+    label: '🇦🇺 Australia (AUD)', sym: 'A$', code: 'AUD', isIndia: false,
+    plans: {
+      early_bird: { key: 'early_bird', name: 'First-Time Early Bird', price: 1.49, regularPrice: 2.99, days: 30, sub: '30 days • 1st time only', tag: 'LAUNCH OFFER' },
+      monthly:    { key: 'monthly',    name: 'Monthly',               price: 2.99, days: 30,  sub: '30 days • Flexible' },
+      quarterly:  { key: 'quarterly',  name: '3 Months',              price: 7.49, days: 90,  sub: '90 days • A$2.50/mo', tag: 'POPULAR' },
+      yearly:     { key: 'yearly',     name: 'Yearly',                price: 22.99, days: 365, sub: '365 days • Best value', tag: 'SAVE 36%' }
+    }
+  },
+  SG: {
+    label: '🇸🇬 Singapore (SGD)', sym: 'S$', code: 'SGD', isIndia: false,
+    plans: {
+      early_bird: { key: 'early_bird', name: 'First-Time Early Bird', price: 1.29, regularPrice: 2.49, days: 30, sub: '30 days • 1st time only', tag: 'LAUNCH OFFER' },
+      monthly:    { key: 'monthly',    name: 'Monthly',               price: 2.49, days: 30,  sub: '30 days • Flexible' },
+      quarterly:  { key: 'quarterly',  name: '3 Months',              price: 6.49, days: 90,  sub: '90 days • S$2.16/mo', tag: 'POPULAR' },
+      yearly:     { key: 'yearly',     name: 'Yearly',                price: 19.99, days: 365, sub: '365 days • Best value', tag: 'SAVE 33%' }
+    }
+  }
+};
+REGIONAL_PLANS.GLOBAL = { ...REGIONAL_PLANS.US, label: '🌍 Global (USD)' };
+
+function getRegionBilling() {
+  let origin = window.ErbiumStore?.origin || '';
+  if (!origin) {
+    try { origin = localStorage.getItem('erb_origin') || ''; } catch (_) {}
+  }
+  if (!origin) {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (/Asia\/(Kolkata|Calcutta)/i.test(tz)) origin = 'IN';
+      else if (/Europe\/London/i.test(tz)) origin = 'GB';
+      else if (/^Europe\//i.test(tz)) origin = 'EU';
+      else if (/Asia\/Dubai/i.test(tz)) origin = 'AE';
+      else if (/Asia\/Singapore/i.test(tz)) origin = 'SG';
+      else if (/^Australia\//i.test(tz)) origin = 'AU';
+      else if (/America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal)/i.test(tz)) origin = 'CA';
+      else if (/^America\//i.test(tz)) origin = 'US';
+      else origin = 'GLOBAL';
+    } catch (_) { origin = 'IN'; }
+  }
+  const cfg = REGIONAL_PLANS[origin] || REGIONAL_PLANS.GLOBAL;
+  return { origin: REGIONAL_PLANS[origin] ? origin : 'GLOBAL', ...cfg };
+}
+const fmtPrice = (amt, sym) => `${sym}${Number.isInteger(amt) ? amt : Number(amt).toFixed(2)}`;
+const PLANS = REGIONAL_PLANS.IN.plans;
   };
 
   const state = {
@@ -482,7 +553,10 @@ const ADMIN_UIDS = [
     const until = state.me?.premiumUntil
       ? new Date(state.me.premiumUntil).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
       : (state.me?.isAdmin ? 'Admin Lifetime' : 'Active');
-    const priceHint = isEarlyBirdEligible() ? '₹19 first month' : '₹29/mo';
+    const rb = getRegionBilling();
+  const priceHint = isEarlyBirdEligible()
+    ? `${fmtPrice(rb.plans.early_bird.price, rb.sym)} first month`
+    : `${fmtPrice(rb.plans.monthly.price, rb.sym)}/mo`; ? '₹19 first month' : '₹29/mo';
     const uid = getUser()?.uid || '';
 
     const modal = showModal(`
@@ -497,7 +571,7 @@ const ADMIN_UIDS = [
       ${pending ? `
         <div class="ex-pending-banner">
           <b>⏳ Verification in Progress</b>
-          <span>Plan: ${esc(pending.planName)} (₹${pending.amount}) · UTR: ${esc(pending.utr)}<br/>Your Premium will be credited within 24 hours.</span>
+          <span>Plan: ${esc(pending.planName)} (${esc(pending.currencySym || rb.sym)}${pending.amount}) · ${esc(pending.refLabel || 'UTR')}: ${esc(pending.utr)}<br/>Your Premium will be credited within 24 hours.</span>
         </div>
       ` : ''}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
@@ -870,174 +944,260 @@ const ADMIN_UIDS = [
   }
 
   /* ===== 3. UPGRADE + FAMPAY UPI QR + 12-DIGIT UTR + 24-HOUR CONFIRMATION ===== */
-  function openUpgradeModal(reason = '') {
-    const eligibleEB = isEarlyBirdEligible();
-    const pending = getPendingRequest();
-    const visiblePlans = eligibleEB
-      ? [PLANS.early_bird, PLANS.quarterly, PLANS.yearly]
-      : [PLANS.monthly, PLANS.quarterly, PLANS.yearly];
+ function openUpgradeModal(reason = '') {
+  const rb = getRegionBilling();
+  const eligibleEB = isEarlyBirdEligible();
+  const pending = getPendingRequest();
+  const visiblePlans = eligibleEB
+    ? [rb.plans.early_bird, rb.plans.quarterly, rb.plans.yearly]
+    : [rb.plans.monthly, rb.plans.quarterly, rb.plans.yearly];
 
-    const modal = showModal(`
-      <h2>Erbium Exclusive <span class="ex-badge">✦ PRO</span></h2>
-      ${reason ? `<p class="ex-muted" style="color:var(--warn)!important;margin-bottom:8px;">${esc(reason)}</p>` : ''}
-      ${pending ? `
-        <div class="ex-pending-banner">
-          <b>⏳ Previous UTR Submitted</b>
-          <span>UTR ${esc(pending.utr)} (₹${pending.amount}) is being verified. Premium credits within 24 hours.</span>
-        </div>
-      ` : ''}
-      <ul class="ex-perks">
-        <li><b>6 Animated Worlds &amp; Mascots:</b> Obsidian, Volt, Frost, Raghav, Victor &amp; Multiverse</li>
-        <li>Unlimited receipt exports &amp; metallic ✦ PRO badge</li>
-        <li>AI Bill Scanner &amp; 7-day Squad Boost</li>
-        <li>Spending Guard, Reminders &amp; Live Wrapped</li>
-      </ul>
-      <div class="ex-plans ex-plans-3">
-        ${visiblePlans.map((p) => `
-          <button class="ex-plan ${p.key === 'early_bird' ? 'ex-plan-highlight' : ''}" data-plan="${p.key}">
-            ${p.tag ? `<em class="ex-plan-tag">${p.tag}</em>` : ''}
-            <b>${p.name}</b>
-            <span>${p.regularPrice ? `<s class="ex-strike">₹${p.regularPrice}</s> ` : ''}₹${p.price}</span>
-            <small>${p.sub}</small>
-          </button>
-        `).join('')}
+  const modal = showModal(`
+    <h2>Erbium Exclusive <span class="ex-badge">✦ PRO</span></h2>
+    <p class="ex-muted" style="font-size:0.74rem;margin:0 0 8px;">Region: <b>${esc(rb.label)}</b></p>
+    ${reason ? `<p class="ex-muted" style="color:var(--warn)!important;margin-bottom:8px;">${esc(reason)}</p>` : ''}
+    ${pending ? `
+      <div class="ex-pending-banner">
+        <b>⏳ Previous Payment Submitted</b>
+        <span>${esc(pending.refLabel || 'Ref')} ${esc(pending.utr)} (${esc(pending.currencySym || rb.sym)}${pending.amount}) is being verified. Premium credits within 24 hours.</span>
       </div>
-      <p class="ex-muted" style="font-size:0.72rem;text-align:center;margin:8px 0 0;">
-        ${eligibleEB
-          ? 'Early Bird (₹19) is valid once for first-time Pro members. Standard renewal is ₹29/month.'
-          : 'Pay securely via FamPay or any UPI app. Activated within 24 hours after UTR submission.'}
-      </p>
-    `);
+    ` : ''}
+    <ul class="ex-perks">
+      <li><b>6 Animated Worlds &amp; Mascots:</b> Obsidian, Volt, Frost, Raghav, Victor &amp; Multiverse</li>
+      <li>Unlimited receipt exports &amp; metallic ✦ PRO badge</li>
+      <li>AI Bill Scanner &amp; 7-day Squad Boost</li>
+      <li>Spending Guard, Reminders &amp; Live Wrapped</li>
+    </ul>
+    <div class="ex-plans ex-plans-3">
+      ${visiblePlans.map((p) => `
+        <button class="ex-plan ${p.key === 'early_bird' ? 'ex-plan-highlight' : ''}" data-plan="${p.key}">
+          ${p.tag ? `<em class="ex-plan-tag">${p.tag}</em>` : ''}
+          <b>${p.name}</b>
+          <span>${p.regularPrice ? `<s class="ex-strike">${fmtPrice(p.regularPrice, rb.sym)}</s> ` : ''}${fmtPrice(p.price, rb.sym)}</span>
+          <small>${p.sub}</small>
+        </button>
+      `).join('')}
+    </div>
+    <p class="ex-muted" style="font-size:0.72rem;text-align:center;margin:8px 0 0;">
+      ${rb.isIndia
+        ? (eligibleEB ? 'Early Bird (₹19) is valid once for first-time Pro members. Standard renewal is ₹29/month.' : 'Pay securely via FamPay or any UPI app. Activated within 24 hours after UTR submission.')
+        : (eligibleEB ? `Launch Offer (${fmtPrice(rb.plans.early_bird.price, rb.sym)}) is valid once for first-time Pro members. Standard renewal is ${fmtPrice(rb.plans.monthly.price, rb.sym)}/month.` : `Pay via ${INTL_PAYMENT_LABEL}. Activated within 24 hours after verification.`)}
+    </p>
+  `);
 
-    modal.querySelectorAll('.ex-plan').forEach((btn) => {
-      btn.onclick = () => startUpiPayment(btn.dataset.plan);
-    });
+  modal.querySelectorAll('.ex-plan').forEach((btn) => {
+    btn.onclick = () => rb.isIndia ? startUpiPayment(btn.dataset.plan) : startIntlPayment(btn.dataset.plan);
+  });
+}
+
+function startUpiPayment(planKey) {
+  const rb = REGIONAL_PLANS.IN;
+  const plan = rb.plans[planKey] || rb.plans.monthly;
+  const user = getUser();
+  const uid = user?.uid || 'guest';
+
+  if (!FAMPAY_UPI_ID || FAMPAY_UPI_ID === 'YOUR_FAMPAY_ID@fam') {
+    toast('Set your FamPay UPI ID in premium-ui.js line 4 first!', 'error');
+    return;
   }
 
-  function startUpiPayment(planKey) {
-    const plan = PLANS[planKey] || PLANS.monthly;
-    const user = getUser();
-    const uid = user?.uid || 'guest';
+  const note = `ErbiumPro-${plan.key}-${uid.slice(0, 6)}`;
+  const upiLink = `upi://pay?pa=${encodeURIComponent(FAMPAY_UPI_ID)}&pn=${encodeURIComponent(FAMPAY_MERCHANT_NAME)}&am=${plan.price}&cu=INR&tn=${encodeURIComponent(note)}`;
+  const mobile = isMobile();
 
-    if (!FAMPAY_UPI_ID || FAMPAY_UPI_ID === 'YOUR_FAMPAY_ID@fam') {
-      toast('Set your FamPay UPI ID in premium-ui.js line 4 first!', 'error');
+  const modal = showModal(`
+    <h2>Pay via FamPay / UPI</h2>
+    <p class="ex-muted">
+      Selected: <b>${esc(plan.name)}</b> (${plan.days} days)<br/>
+      Pay exact <b>₹${plan.price}.00</b> so we can verify your UTR quickly.
+    </p>
+    <div class="ex-qr" id="ex-qr-box"></div>
+    <div class="ex-upi-actions">
+      ${mobile ? `<a class="ex-btn ex-primary" href="${esc(upiLink)}" style="width:100%;text-align:center;text-decoration:none;display:block;">Open FamPay / UPI App</a>` : ''}
+      <button type="button" id="ex-copy-upi-id" class="ex-btn" style="width:100%;">Copy UPI ID</button>
+    </div>
+    <h3 style="margin:14px 0 6px;font-size:0.9rem;">Enter 12-Digit UTR Number</h3>
+    <input id="ex-utr" class="ex-input" maxlength="12" inputmode="numeric" placeholder="e.g. 435612345678" style="margin-bottom:10px;">
+    <button id="ex-utr-submit" class="ex-btn ex-primary" style="width:100%;">Submit UTR &amp; Confirm Payment</button>
+  `);
+
+  const qrBox = modal.querySelector('#ex-qr-box');
+  if (qrBox) {
+    if (window.QRCode) {
+      new QRCode(qrBox, { text: upiLink, width: 176, height: 176 });
+    } else {
+      qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiLink)}" alt="FamPay UPI QR" width="176" height="176" style="border-radius:10px;display:block;margin:0 auto;" />`;
+    }
+  }
+
+  modal.querySelector('#ex-copy-upi-id').onclick = async () => {
+    try { await navigator.clipboard.writeText(FAMPAY_UPI_ID); toast('UPI ID copied!'); }
+    catch { prompt('Copy UPI ID:', FAMPAY_UPI_ID); }
+  };
+
+  const submitBtn = modal.querySelector('#ex-utr-submit');
+  submitBtn.onclick = async () => {
+    const utr = modal.querySelector('#ex-utr').value.trim();
+    if (!/^\d{12}$/.test(utr)) return toast('Please enter a valid 12-digit UTR number', 'error');
+
+    let usedUtrs = [];
+    try { usedUtrs = JSON.parse(localStorage.getItem('erbium_used_utrs') || '[]'); } catch (_) {}
+    if (usedUtrs.includes(utr)) return toast('This UTR number has already been submitted.', 'error');
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+    try {
+      await fsAdd('proRequests', {
+        uid, email: user?.email || '', planKey: plan.key, planName: plan.name,
+        amount: plan.price, days: plan.days, utr, upiId: FAMPAY_UPI_ID,
+        origin: 'IN', currency: 'INR', currencySym: '₹', paymentMethod: 'upi', refLabel: 'UTR',
+        status: 'pending', createdAt: Date.now()
+      });
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "premium_payment_submitted", {
+          plan_name: plan.name, amount: plan.price, currency: 'INR', origin: 'IN', duration_days: plan.days
+        });
+      }
+    } catch (e) {
+      console.warn('proRequests Firestore save:', e.message);
+      toast('Could not submit. Please try again, and do not pay twice.', 'error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit UTR & Confirm Payment';
       return;
     }
 
-    const note = `ErbiumPro-${plan.key}-${uid.slice(0, 6)}`;
-    const upiLink = `upi://pay?pa=${encodeURIComponent(FAMPAY_UPI_ID)}&pn=${encodeURIComponent(FAMPAY_MERCHANT_NAME)}&am=${plan.price}&cu=INR&tn=${encodeURIComponent(note)}`;
-    const mobile = isMobile();
+    try {
+      usedUtrs.unshift(utr);
+      localStorage.setItem('erbium_used_utrs', JSON.stringify(usedUtrs.slice(0, 30)));
+      if (plan.key === 'early_bird') localStorage.setItem(`erbium_eb_used_${uid}`, '1');
+      localStorage.setItem(`erbium_pending_pro_${uid}`, JSON.stringify({
+        planKey: plan.key, planName: plan.name, amount: plan.price, days: plan.days,
+        utr, currencySym: '₹', refLabel: 'UTR', ts: Date.now()
+      }));
+    } catch (_) {}
 
-    const modal = showModal(`
-      <h2>Pay via FamPay / UPI</h2>
-      <p class="ex-muted">
-        Selected: <b>${esc(plan.name)}</b> (${plan.days} days)<br/>
-        Pay exact <b>₹${plan.price}.00</b> so we can verify your UTR quickly.
-      </p>
-      <div class="ex-qr" id="ex-qr-box"></div>
-      <div class="ex-upi-actions">
-        ${mobile ? `<a class="ex-btn ex-primary" href="${esc(upiLink)}" style="width:100%;text-align:center;text-decoration:none;display:block;">Open FamPay / UPI App</a>` : ''}
-        <button type="button" id="ex-copy-upi-id" class="ex-btn" style="width:100%;">Copy UPI ID</button>
-      </div>
-      <h3 style="margin:14px 0 6px;font-size:0.9rem;">Enter 12-Digit UTR Number</h3>
-      <input id="ex-utr" class="ex-input" maxlength="12" inputmode="numeric" placeholder="e.g. 435612345678" style="margin-bottom:10px;">
-      <button id="ex-utr-submit" class="ex-btn ex-primary" style="width:100%;">Submit UTR &amp; Confirm Payment</button>
-    `);
-
-    const qrBox = modal.querySelector('#ex-qr-box');
-    if (qrBox) {
-      if (window.QRCode) {
-        new QRCode(qrBox, { text: upiLink, width: 176, height: 176 });
-      } else {
-        qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiLink)}" alt="FamPay UPI QR" width="176" height="176" style="border-radius:10px;display:block;margin:0 auto;" />`;
-      }
-    }
-
-    modal.querySelector('#ex-copy-upi-id').onclick = async () => {
-      try { await navigator.clipboard.writeText(FAMPAY_UPI_ID); toast('UPI ID copied!'); }
-      catch { prompt('Copy UPI ID:', FAMPAY_UPI_ID); }
-    };
-
-    const submitBtn = modal.querySelector('#ex-utr-submit');
-    submitBtn.onclick = async () => {
-      const utr = modal.querySelector('#ex-utr').value.trim();
-      if (!/^\d{12}$/.test(utr)) return toast('Please enter a valid 12-digit UTR number', 'error');
-
-      let usedUtrs = [];
-      try { usedUtrs = JSON.parse(localStorage.getItem('erbium_used_utrs') || '[]'); } catch (_) {}
-      if (usedUtrs.includes(utr)) return toast('This UTR number has already been submitted.', 'error');
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Submitting…';
-
-     try {
-  await fsAdd('proRequests', {
-    uid,
-    email: user?.email || '',
-    planKey: plan.key,
-    planName: plan.name,
-    amount: plan.price,
-    days: plan.days,
-    utr,
-    upiId: FAMPAY_UPI_ID,
-    status: 'pending',
-    createdAt: Date.now()
-  });
-
-  // GA4: Premium payment submitted
-  if (typeof window.gtag === "function") {
-    window.gtag("event", "premium_payment_submitted", {
-      plan_name: plan.name,
-      amount: plan.price,
-      duration_days: plan.days
-    });
-  }
-
-} catch (e) {
-  console.warn('proRequests Firestore save:', e.message);
-  toast('Could not submit. Please try again, and do not pay twice.', 'error');
-  submitBtn.disabled = false;
-  submitBtn.textContent = 'Submit UTR & Confirm Payment';
-  return;
+    openUtrConfirmationModal(plan, utr, rb);
+  };
 }
 
-      try {
-        usedUtrs.unshift(utr);
-        localStorage.setItem('erbium_used_utrs', JSON.stringify(usedUtrs.slice(0, 30)));
-        if (plan.key === 'early_bird') localStorage.setItem(`erbium_eb_used_${uid}`, '1');
-        localStorage.setItem(`erbium_pending_pro_${uid}`, JSON.stringify({
-          planKey: plan.key, planName: plan.name, amount: plan.price, days: plan.days, utr, ts: Date.now()
-        }));
-      } catch (_) {}
+function startIntlPayment(planKey) {
+  const rb = getRegionBilling();
+  const plan = rb.plans[planKey] || rb.plans.monthly;
+  const user = getUser();
+  const uid = user?.uid || 'guest';
+  const priceStr = fmtPrice(plan.price, rb.sym);
 
-      openUtrConfirmationModal(plan, utr);
-    };
-  }
-
-  function openUtrConfirmationModal(plan, utr) {
+  if (!INTL_PAYMENT_LINK) {
     const modal = showModal(`
-      <div class="ex-confirm-wrap">
-        <div class="ex-confirm-icon">✓</div>
-        <h2 style="justify-content:center;margin:8px 0 6px;">Payment Submitted!</h2>
-        <p class="ex-confirm-lead">
-          Your <b>Erbium Premium</b> will be credited to your account within the <b>next 24 hours</b> once your UTR is verified.
-        </p>
-        <div class="ex-card ex-confirm-receipt">
-          <div><span>Plan</span><b>${esc(plan.name)} (${plan.days} days)</b></div>
-          <div><span>Amount</span><b>₹${plan.price}.00</b></div>
-          <div><span>UTR Number</span><b>${esc(utr)}</b></div>
-          <div><span>Status</span><b style="color:var(--warn,#fbbf24);">Pending Verification</b></div>
-        </div>
-        <button type="button" id="ex-conf-ok" class="ex-btn ex-primary" style="width:100%;margin-top:12px;">Got It</button>
-        <button type="button" id="ex-conf-help" class="ex-btn" style="width:100%;margin-top:8px;">Need Help?</button>
+      <h2>🌍 International Checkout</h2>
+      <p class="ex-muted">
+        Selected: <b>${esc(plan.name)}</b> (${plan.days} days) · <b>${esc(priceStr)} ${esc(rb.code)}</b>
+      </p>
+      <div class="ex-card" style="margin:12px 0;">
+        <b>Card &amp; PayPal checkout is being activated for ${esc(rb.label)}.</b>
+        <p class="ex-muted" style="margin:6px 0 0;">Enter your email below and we will send your direct payment link within 24 hours.</p>
       </div>
+      <input id="ex-intl-email" class="ex-input" type="email" value="${esc(user?.email || '')}" placeholder="you@example.com" style="margin-bottom:10px;">
+      <button id="ex-intl-req" class="ex-btn ex-primary" style="width:100%;">Request Payment Link</button>
     `);
-    modal.querySelector('#ex-conf-ok').onclick = () => closeModal();
-    modal.querySelector('#ex-conf-help').onclick = () => {
-      closeModal();
-      if (window.ErbiumWorlds?.openHelpModal) window.ErbiumWorlds.openHelpModal();
+    const btn = modal.querySelector('#ex-intl-req');
+    btn.onclick = async () => {
+      const email = modal.querySelector('#ex-intl-email').value.trim();
+      if (!email || !email.includes('@')) return toast('Enter a valid email address', 'error');
+      btn.disabled = true; btn.textContent = 'Sending request…';
+      try {
+        await fsAdd('proRequests', {
+          uid, email, planKey: plan.key, planName: plan.name, amount: plan.price, days: plan.days,
+          utr: `LINK-REQ-${email}`, origin: rb.origin, currency: rb.code, currencySym: rb.sym,
+          paymentMethod: 'intl_link_request', refLabel: 'Email', status: 'pending', createdAt: Date.now()
+        });
+        toast('Request sent! We will email your checkout link soon.');
+        closeModal();
+      } catch (e) {
+        toast('Could not submit request. Try again.', 'error');
+        btn.disabled = false; btn.textContent = 'Request Payment Link';
+      }
     };
+    return;
   }
+
+  const cleanBase = INTL_PAYMENT_LINK.replace(/\/+$/, '');
+  const payUrl = /paypal\.me/i.test(cleanBase) ? `${cleanBase}/${plan.price}${rb.code}` : cleanBase;
+
+  const modal = showModal(`
+    <h2>🌍 Pay via ${esc(INTL_PAYMENT_LABEL)}</h2>
+    <p class="ex-muted">
+      Selected: <b>${esc(plan.name)}</b> (${plan.days} days)<br/>
+      Amount: <b>${esc(priceStr)} ${esc(rb.code)}</b> · Region: ${esc(rb.label)}
+    </p>
+    <a class="ex-btn ex-primary" href="${esc(payUrl)}" target="_blank" rel="noopener" style="width:100%;text-align:center;text-decoration:none;display:block;margin:12px 0;">
+      Pay ${esc(priceStr)} via ${esc(INTL_PAYMENT_LABEL)} ↗
+    </a>
+    <h3 style="margin:14px 0 6px;font-size:0.9rem;">Enter Payment / Transaction ID</h3>
+    <input id="ex-intl-ref" class="ex-input" maxlength="40" placeholder="e.g. PayPal / Receipt ID" style="margin-bottom:10px;">
+    <button id="ex-intl-submit" class="ex-btn ex-primary" style="width:100%;">Submit Receipt ID &amp; Confirm</button>
+  `);
+
+  const submitBtn = modal.querySelector('#ex-intl-submit');
+  submitBtn.onclick = async () => {
+    const ref = modal.querySelector('#ex-intl-ref').value.trim();
+    if (!/^[A-Za-z0-9._-]{6,40}$/.test(ref)) return toast('Enter a valid Transaction / Receipt ID (min 6 chars)', 'error');
+
+    submitBtn.disabled = true; submitBtn.textContent = 'Submitting…';
+    try {
+      await fsAdd('proRequests', {
+        uid, email: user?.email || '', planKey: plan.key, planName: plan.name,
+        amount: plan.price, days: plan.days, utr: ref,
+        origin: rb.origin, currency: rb.code, currencySym: rb.sym,
+        paymentMethod: 'international', refLabel: 'Txn ID', status: 'pending', createdAt: Date.now()
+      });
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "premium_payment_submitted", {
+          plan_name: plan.name, amount: plan.price, currency: rb.code, origin: rb.origin, duration_days: plan.days
+        });
+      }
+    } catch (e) {
+      toast('Could not submit. Please try again, and do not pay twice.', 'error');
+      submitBtn.disabled = false; submitBtn.textContent = 'Submit Receipt ID & Confirm';
+      return;
+    }
+
+    try {
+      if (plan.key === 'early_bird') localStorage.setItem(`erbium_eb_used_${uid}`, '1');
+      localStorage.setItem(`erbium_pending_pro_${uid}`, JSON.stringify({
+        planKey: plan.key, planName: plan.name, amount: plan.price, days: plan.days,
+        utr: ref, currencySym: rb.sym, refLabel: 'Txn ID', ts: Date.now()
+      }));
+    } catch (_) {}
+
+    openUtrConfirmationModal(plan, ref, rb);
+  };
+}
+
+function openUtrConfirmationModal(plan, utr, rb = getRegionBilling()) {
+  const modal = showModal(`
+    <div class="ex-confirm-wrap">
+      <div class="ex-confirm-icon">✓</div>
+      <h2 style="justify-content:center;margin:8px 0 6px;">Payment Submitted!</h2>
+      <p class="ex-confirm-lead">
+        Your <b>Erbium Premium</b> will be credited to your account within the <b>next 24 hours</b> once verified.
+      </p>
+      <div class="ex-card ex-confirm-receipt">
+        <div><span>Plan</span><b>${esc(plan.name)} (${plan.days} days)</b></div>
+        <div><span>Amount</span><b>${esc(fmtPrice(plan.price, rb.sym))} ${esc(rb.code)}</b></div>
+        <div><span>${rb.isIndia ? 'UTR Number' : 'Transaction ID'}</span><b>${esc(utr)}</b></div>
+        <div><span>Status</span><b style="color:var(--warn,#fbbf24);">Pending Verification</b></div>
+      </div>
+      <button type="button" id="ex-conf-ok" class="ex-btn ex-primary" style="width:100%;margin-top:12px;">Got It</button>
+      <button type="button" id="ex-conf-help" class="ex-btn" style="width:100%;margin-top:8px;">Need Help?</button>
+    </div>
+  `);
+  modal.querySelector('#ex-conf-ok').onclick = () => closeModal();
+  modal.querySelector('#ex-conf-help').onclick = () => {
+    closeModal();
+    if (window.ErbiumWorlds?.openHelpModal) window.ErbiumWorlds.openHelpModal();
+  };
+}
 
   /* ===== 4. THEME PICKER REDIRECT ===== */
   function openThemePicker() {
@@ -1067,7 +1227,7 @@ const ADMIN_UIDS = [
           <button id="ex-adm-off" class="ex-btn" style="flex:1;">Pro OFF ❌</button>
         </div>
       </div>
-      <h3>Pending FamPay UTRs (${pendingReqs.length})</h3>
+      <h3>Pending Pro Payments (${pendingReqs.length})</h3>
       <div id="ex-adm-list">${pendingReqs.length ? '' : '<p class="ex-muted">No pending payments right now.</p>'}</div>
     `);
 
@@ -1108,8 +1268,8 @@ const ADMIN_UIDS = [
       const card = document.createElement('div');
       card.className = 'ex-card';
       card.innerHTML = `
-        <div><b>${esc(r.planName)}</b> (₹${r.amount} · ${r.days}d)</div>
-        <div class="ex-muted">UTR: <b>${esc(r.utr)}</b> | UID: ${esc(r.uid)}</div>
+        <div><b>${esc(r.planName)}</b> (${esc(r.currencySym || '₹')}${r.amount} ${esc(r.currency || 'INR')} · ${r.days}d · ${esc(r.origin || 'IN')})</div>
+      <div class="ex-muted">${esc(r.refLabel || 'UTR')}: <b>${esc(r.utr)}</b> | UID: ${esc(r.uid)}</div>
         <div style="display:flex;gap:8px;margin-top:8px;">
           <button class="ex-btn ex-primary" data-act="approve" style="flex:1;">Approve ✅</button>
           <button class="ex-btn" data-act="reject" style="flex:1;">Reject ❌</button>
