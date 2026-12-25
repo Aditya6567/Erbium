@@ -37,7 +37,44 @@ if (!configMissing) {
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const money = p => "₹" + (Math.abs(p) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const CURRENCIES = {
+  INR: { sym: "₹", locale: "en-IN", name: "INR (₹) · India" },
+  USD: { sym: "$", locale: "en-US", name: "USD ($) · US / Global" },
+  EUR: { sym: "€", locale: "en-IE", name: "EUR (€) · Europe" },
+  GBP: { sym: "£", locale: "en-GB", name: "GBP (£) · UK" },
+  AED: { sym: "AED ", locale: "en-AE", name: "AED · UAE" },
+  CAD: { sym: "CA$", locale: "en-CA", name: "CAD (CA$) · Canada" },
+  AUD: { sym: "A$", locale: "en-AU", name: "AUD (A$) · Australia" },
+  SGD: { sym: "S$", locale: "en-SG", name: "SGD (S$) · Singapore" }
+};
+function detectDefaultCurrency() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (/Asia\/(Kolkata|Calcutta)/i.test(tz)) return "INR";
+    if (/Europe\/London/i.test(tz)) return "GBP";
+    if (/^Europe\//i.test(tz)) return "EUR";
+    if (/Asia\/Dubai/i.test(tz)) return "AED";
+    if (/Asia\/Singapore/i.test(tz)) return "SGD";
+    if (/^Australia\//i.test(tz)) return "AUD";
+    if (/America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal)/i.test(tz)) return "CAD";
+  } catch {}
+  return "USD";
+}
+const savedCurrency = () => { try { return localStorage.getItem("erb_currency") || ""; } catch { return ""; } };
+const userCurrency = () => (profile && profile.currency && CURRENCIES[profile.currency]) ? profile.currency : (CURRENCIES[savedCurrency()] ? savedCurrency() : detectDefaultCurrency());
+const activeCurrency = code => {
+  if (code && CURRENCIES[code]) return code;
+  const g = currentGroupId && Array.isArray(groups) ? groups.find(x => x.id === currentGroupId) : null;
+  return (g && g.currency && CURRENCIES[g.currency]) ? g.currency : userCurrency();
+};
+const curInfo = code => CURRENCIES[activeCurrency(code)] || CURRENCIES.USD;
+const curSym = code => curInfo(code).sym;
+const curLocale = code => curInfo(code).locale;
+const currencyOptionsHtml = sel => Object.entries(CURRENCIES).map(([k, v]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${v.name}</option>`).join("");
+const money = (p, code) => {
+  const c = curInfo(code);
+  return c.sym + (Math.abs(p) / 100).toLocaleString(c.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
 const toEmail = username => username + "@billsplitter.app";
 const COLORS = ["#14213d", "#0b8a5f", "#cf3f2e", "#6a4c93", "#1982c4", "#b36b00", "#8a5a44", "#2a9d8f"];
 const colorFor = s => COLORS[[...String(s || "A")].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
@@ -1160,7 +1197,9 @@ function openCreate() {
     <h3>Create a group</h3><p class="help">You get a private code to share with friends.</p>
     <form id="createForm">
       <label for="gn">Group name</label>
-      <input id="gn" name="name" maxlength="40" placeholder="Goa trip, Flat 302, Office lunch" required>
+      <input id="gn" name="name" maxlength="40" placeholder="Weekend trip, Apartment 4B, Team lunch" required>
+<label for="gcur">Group currency</label>
+<select id="gcur" name="currency">${currencyOptionsHtml(userCurrency())}</select>
       <div class="err"></div>
       <div class="row-btns"><button type="button" class="btn ghost" data-act="closeModal">Cancel</button><button type="submit" class="btn primary">Create group</button></div>
     </form>`);
@@ -1245,7 +1284,8 @@ function openProfile(activeTab = "profile") {
         <label for="dn">Display name</label>
         <input id="dn" name="displayName" maxlength="24" value="${esc(curName)}" placeholder="Your name" required>
         <label for="ubio">Bio (optional)</label>
-        <input id="ubio" name="bio" maxlength="80" value="${esc(curBio)}" placeholder="Hey there! I'm on Erbium.">
+        <label for="ucur">Preferred currency</label>
+<select id="ucur" name="currency">${currencyOptionsHtml(userCurrency())}</select>
         <label for="uupi">UPI ID (for 1-tap payments)</label>
         <input id="uupi" name="upiId" maxlength="60" value="${esc(curUpi)}" placeholder="yourname@okaxis">
         <span class="lbl">Payment QR Code (shown in Group Payment Hub)</span>
@@ -1804,7 +1844,7 @@ async function doCreate(form, fail) {
   try {
     await setDoc(doc(db, "groups", code), {
       name, members: [me.uid], memberNames: { [me.uid]: myName() }, memberAvatars: { [me.uid]: myEmoji() },
-      createdBy: me.uid, admins: [me.uid], createdAt: Date.now()
+      currency: form.elements.currency ? form.elements.currency.value : userCurrency(), createdBy: me.uid, admins: [me.uid], createdAt: Date.now()
     });
     trackEvent("group_created");
     closeModal(); openGroup(code); tab = "members"; scheduleRender(true);
@@ -1886,14 +1926,15 @@ async function doSaveProfile(form, fail) {
   const displayName = form.elements.displayName.value.trim();
   const avatarEmoji = form.elements.avatarEmoji.value || "";
   const bio = form.elements.bio ? form.elements.bio.value.trim() : "";
-  const upiId = form.elements.upiId ? form.elements.upiId.value.trim() : "";
+  const currency = form.elements.currency ? form.elements.currency.value : userCurrency();
   if (displayName.length < 2) return fail("Display name needs at least 2 characters.");
   try {
     await setDoc(doc(db, "users", me.uid), {
       displayName, avatarEmoji, bio, upiId, paymentQr: pendingQrData || "",
       username: me.username, usernameLower: me.username.toLowerCase()
     }, { merge: true });
-    profile = { ...profile, displayName, avatarEmoji, bio, upiId, paymentQr: pendingQrData || "" };
+    profile = { ...profile, displayName, avatarEmoji, bio, upiId, currency, paymentQr: pendingQrData || "" };
+try { localStorage.setItem("erb_currency", currency); } catch {}
     userCache.delete(me.uid);
     await Promise.allSettled(
       groups.map(g => updateDoc(doc(db, "groups", g.id), { ["memberNames." + me.uid]: displayName, ["memberAvatars." + me.uid]: avatarEmoji }))
@@ -2349,7 +2390,7 @@ if (configMissing || !auth || !db) {
           displayName: d.displayName || "", avatarEmoji: d.avatarEmoji || "", monthlyBudget: d.monthlyBudget || 0,
           monthlyIncome: d.monthlyIncome || 0, incomes: d.incomes || {},
           publicUid: d.publicUid || "", bio: d.bio || "", upiId: d.upiId || "", paymentQr: d.paymentQr || "",
-          onboardingDone: !!d.onboardingDone
+          currency: d.currency || "", onboardingDone: !!d.onboardingDone
         };
         if ((!d.publicUid || !d.username || !d.usernameLower) && !ensuringUid) {
           ensuringUid = true;
