@@ -5,7 +5,6 @@
     websiteName: "Erbium",
     // Full AI replies ke liye apni Gemini API key yahan daalo (Google AI Studio se free mil jayegi)
     // Bina key ke bhi Erbi basic help aur voice ke saath kaam karega
-    geminiApiKey: "",
     welcomeMessage: "Hi! Main Erbi hoon, Erbium website ka AI assistant. Bataiye aaj main aapki kya madad kar sakta hoon?",
     systemPrompt:
       "You are Erbi, a friendly, helpful AI voice and chat assistant for the Erbium website. Reply concisely in the same language the user uses (English, Hindi, or Hinglish)."
