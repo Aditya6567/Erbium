@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Erbium — Meet Erbi, Your AI Voice & Chat Assistant</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            erbium: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Smooth scrollbar for chat area */
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Speaking / Listening audio wave animation */
+    @keyframes wave {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .wave-bar {
+      animation: wave 0.9s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.6s; }
+    .wave-bar:nth-child(6) { animation-delay: 0.25s; }
+    .wave-bar:nth-child(7) { animation-delay: 0.5s; }
+
+    /* Typing indicator dots */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot {
+      animation: bounceDot 1.4s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    /* Subtle float animation for launcher */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .launcher-pulse::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: #6366f1;
+      z-index: -1;
+      animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-erbium-200 selection:text-erbium-900 overflow-x-hidden">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col gap-2 w-full max-w-sm px-4"></div>
+
+  <!-- ==================== ERBIUM WEBSITE PREVIEW ==================== -->
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-erbium-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-erbium-500/20">
+          Er
+        </div>
+        <span class="text-xl font-bold tracking-tight text-slate-900">Erbium</span>
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-erbium-50 text-erbium-700 border border-erbium-200">
+          Live Demo
+        </span>
+      </div>
+
+      <!-- Nav Links (Desktop) -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+        <a href="#features" class="hover:text-erbium-600 transition-colors">Features</a>
+        <a href="#how-it-works" class="hover:text-erbium-600 transition-colors">Workflow</a>
+        <a href="#pricing" class="hover:text-erbium-600 transition-colors">Pricing</a>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2.5">
+        <button
+          id="open-config-btn"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95"
+        >
+          <svg class="w-4 h-4 text-erbium-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Configure Erbi</span>
+        </button>
+
+        <button
+          id="hero-open-chat-nav"
+          class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-erbium-600 hover:bg-erbium-700 shadow-sm shadow-erbium-500/20 transition-all active:scale-95"
+        >
+          <span>Chat with Erbi</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main>
+    <section class="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28">
+      <!-- Subtle background glow -->
+      <div class="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-gradient-to-tr from-erbium-200/50 via-violet-200/40 to-sky-200/40 blur-3xl"></div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs sm:text-sm font-medium text-slate-700 mb-6">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Erbium Platform • Powered by Erbi Voice & Chat AI</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 max-w-4xl mx-auto leading-[1.1]">
+          Build, automate, and scale faster with
+          <span class="bg-gradient-to-r from-erbium-600 via-violet-600 to-sky-500 bg-clip-text text-transparent">Erbium</span>
+        </h1>
+
+        <p class="mt-6 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          Erbium unifies your workflows, real-time analytics, and team collaboration in one lightning-fast workspace. Need help navigating? Click <strong>Erbi</strong> in the bottom-right corner to chat or talk live.
+        </p>
+
+        <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <button
+            id="hero-talk-btn"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-base font-semibold text-white bg-gradient-to-r from-erbium-600 to-violet-600 hover:from-erbium-700 hover:to-violet-700 shadow-lg shadow-erbium-500/25 transition-all active:scale-95"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+            </svg>
+            <span>Talk to Erbi</span>
+          </button>
+
+          <button
+            id="hero-config-btn"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-base font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-sm transition-all active:scale-95"
+          >
+            <span>Configure Erbi</span>
+          </button>
+        </div>
+
+        <!-- Dashboard Preview Card -->
+        <div class="mt-14 max-w-5xl mx-auto rounded-3xl bg-white/90 backdrop-blur border border-slate-200/90 shadow-xl shadow-slate-200/60 p-4 sm:p-6 text-left">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+              <span class="ml-2 text-xs font-medium text-slate-400">app.erbium.io/workspace</span>
+            </div>
+            <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">All Systems Operational</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+              <p class="text-xs font-medium text-slate-500">Active Automations</p>
+              <p class="text-2xl font-bold text-slate-900 mt-1">1,284</p>
+              <p class="text-xs text-emerald-600 font-medium mt-1">+18.4% this week</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+              <p class="text-xs font-medium text-slate-500">Avg. Response Speed</p>
+              <p class="text-2xl font-bold text-slate-900 mt-1">42 ms</p>
+              <p class="text-xs text-erbium-600 font-medium mt-1">Global Edge Network</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+              <p class="text-xs font-medium text-slate-500">AI Resolved Queries</p>
+              <p class="text-2xl font-bold text-slate-900 mt-1">96.2%</p>
+              <p class="text-xs text-violet-600 font-medium mt-1">Voice & Chat Enabled</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-16 sm:py-20 bg-white border-t border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto">
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Everything you need on Erbium</h2>
+          <p class="mt-3 text-slate-600 text-sm sm:text-base">
+            Ask our AI assistant about any of these features—or customize the knowledge base to match your own Erbium site.
+          </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-erbium-300 transition-colors">
+            <div class="w-11 h-11 rounded-xl bg-erbium-100 text-erbium-600 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Instant Workflows</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              Connect your tools in seconds with zero-code triggers, webhooks, and smart templates built for modern teams.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-erbium-300 transition-colors">
+            <div class="w-11 h-11 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Live Analytics</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              Monitor performance, user funnels, and custom metrics in real time with exportable reports and alerts.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-erbium-300 transition-colors">
+            <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Enterprise Security</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              End-to-end encryption, role-based access controls, and SOC2-ready compliance keep your workspace protected.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simple Footer -->
+    <footer class="py-10 bg-slate-50 border-t border-slate-200/80 text-center text-sm text-slate-500">
+      <p>© 2026 Erbium Technologies. Interactive AI Assistant Prototype.</p>
+    </footer>
+  </main>
+
+  <!-- ==================== CONFIGURE BOT SLIDE-OVER PANEL ==================== -->
+  <div id="config-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden transition-opacity"></div>
+  <aside
+    id="config-panel"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
+  >
+    <!-- Panel Header -->
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Configure Erbi</h2>
+        <p class="text-xs text-slate-500">Customize Erbi's knowledge, tone, and voice on the fly.</p>
+      </div>
+      <button
+        id="close-config-btn"
+        class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition-colors"
+        aria-label="Close settings"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Panel Body -->
+    <div class="flex-1 overflow-y-auto p-6 space-y-5 chat-scroll">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Bot Name</label>
+        <input
+          id="cfg-bot-name"
+          type="text"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-erbium-500 focus:border-erbium-500"
+        />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Personality</label>
+          <select
+            id="cfg-personality"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-erbium-500"
+          >
+            <option value="friendly">Friendly & Helpful</option>
+            <option value="professional">Professional & Concise</option>
+            <option value="enthusiastic">Enthusiastic & Upbeat</option>
+            <option value="technical">Technical Expert</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">AI Voice</label>
+          <select
+            id="cfg-voice"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-erbium-500"
+          >
+            <option value="Zephyr">Zephyr (Bright)</option>
+            <option value="Kore">Kore (Firm)</option>
+            <option value="Puck">Puck (Upbeat)</option>
+            <option value="Aoede">Aoede (Breezy)</option>
+            <option value="Charon">Charon (Informative)</option>
+            <option value="Fenrir">Fenrir (Excitable)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Welcome Message</label>
+        <textarea
+          id="cfg-welcome"
+          rows="2"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-erbium-500 resize-none"
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Erbium Website Info & Products</label>
+        <textarea
+          id="cfg-site-info"
+          rows="4"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-erbium-500"
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">FAQs & Support Details</label>
+        <textarea
+          id="cfg-faqs"
+          rows="4"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-erbium-500"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Panel Footer -->
+    <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+      <button
+        id="reset-config-btn"
+        class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 transition-colors"
+      >
+        Reset Defaults
+      </button>
+      <button
+        id="save-config-btn"
+        class="flex-1 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-erbium-600 hover:bg-erbium-700 shadow-sm transition-all active:scale-95"
+      >
+        Save & Apply Changes
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== FLOATING AI ASSISTANT WIDGET ==================== -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+
+    <!-- Chat Window -->
+    <div
+      id="chat-widget"
+      class="hidden mb-3 w-[calc(100vw-2.5rem)] sm:w-[400px] h-[min(620px,calc(100vh-6.5rem))] bg-white rounded-3xl shadow-2xl shadow-slate-900/20 border border-slate-200/90 flex flex-col overflow-hidden transition-all duration-200 origin-bottom-right"
+    >
+      <!-- Widget Header -->
+      <div class="px-4 py-3.5 bg-gradient-to-r from-erbium-600 to-violet-600 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative shrink-0">
+            <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-bold text-base border border-white/25">
+              Er
+            </div>
+            <span id="bot-status-dot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-erbium-600"></span>
+          </div>
+          <div class="min-w-0">
+            <h3 id="widget-bot-name" class="font-bold text-sm truncate">Erbi</h3>
+            <p id="bot-status-text" class="text-xs text-erbium-100 truncate">Online • Voice & Chat Ready</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <!-- Mute / Unmute Voice Toggle -->
+          <button
+            id="mute-toggle-btn"
+            title="Mute / Unmute Voice Responses"
+            class="p-2 rounded-xl hover:bg-white/15 transition-colors"
+            aria-label="Toggle voice output"
+          >
+            <!-- Volume On Icon -->
+            <svg id="icon-vol-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <!-- Volume Off Icon -->
+            <svg id="icon-vol-off" class="w-4 h-4 hidden text-rose-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+            </svg>
+          </button>
+
+          <!-- Clear Chat -->
+          <button
+            id="clear-chat-btn"
+            title="Restart Conversation"
+            class="p-2 rounded-xl hover:bg-white/15 transition-colors"
+            aria-label="Restart conversation"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+
+          <!-- Close Widget -->
+          <button
+            id="close-chat-btn"
+            title="Minimize"
+            class="p-2 rounded-xl hover:bg-white/15 transition-colors"
+            aria-label="Close chat"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Animated Voice Visualizer Bar (Visible when Speaking or Listening) -->
+      <div
+        id="voice-visualizer-bar"
+        class="hidden px-4 py-2.5 bg-erbium-50 border-b border-erbium-100 flex items-center justify-between shrink-0"
+      >
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1 h-6">
+            <span class="wave-bar w-1 rounded-full bg-erbium-500"></span>
+            <span class="wave-bar w-1 rounded-full bg-violet-500"></span>
+            <span class="wave-bar w-1 rounded-full bg-erbium-500"></span>
+            <span class="wave-bar w-1 rounded-full bg-violet-500"></span>
+            <span class="wave-bar w-1 rounded-full bg-erbium-500"></span>
+            <span class="wave-bar w-1 rounded-full bg-violet-500"></span>
+            <span class="wave-bar w-1 rounded-full bg-erbium-500"></span>
+          </div>
+          <span id="visualizer-label" class="text-xs font-semibold text-erbium-800">Speaking...</span>
+        </div>
+        <button
+          id="stop-audio-btn"
+          class="text-xs font-semibold text-erbium-700 hover:text-erbium-900 bg-white px-2.5 py-1 rounded-lg border border-erbium-200 shadow-sm transition-colors"
+        >
+          Stop
+        </button>
+      </div>
+
+      <!-- Messages Area -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-50/70 chat-scroll">
+        <!-- Messages injected via JS -->
+      </div>
+
+      <!-- Quick-Help Suggestion Chips -->
+      <div id="suggestion-chips" class="px-3.5 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto shrink-0 no-scrollbar">
+        <button class="chip-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-erbium-50 text-erbium-700 hover:bg-erbium-100 border border-erbium-200/70 transition-colors">
+          How do I get started?
+        </button>
+        <button class="chip-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-erbium-50 text-erbium-700 hover:bg-erbium-100 border border-erbium-200/70 transition-colors">
+          What features does Erbium offer?
+        </button>
+        <button class="chip-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-erbium-50 text-erbium-700 hover:bg-erbium-100 border border-erbium-200/70 transition-colors">
+          Contact support
+        </button>
+      </div>
+
+      <!-- Input Bar -->
+      <form id="chat-form" class="p-3 bg-white border-t border-slate-200/80 flex items-center gap-2 shrink-0">
+        <!-- Microphone Button -->
+        <button
+          type="button"
+          id="mic-btn"
+          title="Talk to Erbi"
+          class="p-2.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-erbium-50 hover:text-erbium-600 transition-all shrink-0 active:scale-95"
+          aria-label="Start voice input"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+          </svg>
+        </button>
+
+        <!-- Text Input -->
+        <input
+          id="chat-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Ask Erbi anything or tap the mic..."
+          class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-100 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-erbium-500 focus:bg-white transition-all"
+        />
+
+        <!-- Send Button -->
+        <button
+          type="submit"
+          id="send-btn"
+          class="p-2.5 rounded-xl bg-erbium-600 text-white hover:bg-erbium-700 shadow-sm shadow-erbium-500/20 transition-all shrink-0 active:scale-95 disabled:opacity-50"
+          aria-label="Send message"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Launcher Button -->
+    <button
+      id="chat-launcher"
+      class="launcher-pulse relative h-14 px-5 rounded-full bg-gradient-to-r from-erbium-600 to-violet-600 text-white shadow-xl shadow-erbium-600/35 flex items-center justify-center gap-2.5 hover:scale-105 active:scale-95 transition-transform"
+      aria-label="Open Erbi AI Assistant"
+    >
+      <svg id="launcher-icon-chat" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+      </svg>
+      <svg id="launcher-icon-close" class="w-5 h-5 hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+      <span id="launcher-label" class="font-semibold text-sm tracking-wide">Ask Erbi</span>
+      <!-- Unread Badge -->
+      <span id="launcher-badge" class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-white"></span>
+    </button>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    (() => {
+      // ------------------------------------------------------------------
+      // 1. CONFIGURATION & STATE
+      // ------------------------------------------------------------------
+      const apiKey = ""; // Provided automatically at runtime
+      const TEXT_MODEL = "gemini-3-flash-preview";
+      const TTS_MODEL = "gemini-2.5-flash-preview-tts";
+
+      const DEFAULT_CONFIG = {
+        botName: "Erbi",
+        personality: "friendly",
+        voice: "Zephyr",
+        welcomeMessage: "Hi! I'm Erbi, your AI assistant for Erbium. You can type or tap the mic to talk to me!",
+        siteInfo: `Erbium is a modern cloud workspace platform that unifies workflow automation, real-time analytics, and team collaboration.
+Key Features:
+- Instant Workflows: No-code triggers, webhooks, and templates.
+- Live Analytics: Real-time dashboards, user funnels, and exportable reports.
+- Enterprise Security: End-to-end encryption, RBAC, and SOC2 compliance.
+Pricing:
+- Starter Plan: Free forever for up to 3 team members and 500 automation runs/month.
+- Pro Plan: $19/month per user with unlimited workflows and live analytics.
+- Enterprise Plan: Custom pricing with dedicated support and SSO.`,
+        faqs: `Q: How do I get started?
+A: Sign up for a free Starter account at erbium.io, create your first workspace, and pick a workflow template in under 2 minutes.
+Q: How do I contact human support?
+A: Email support@erbium.io or use the live priority desk inside your Pro/Enterprise dashboard. Response time is under 2 hours.`
+      };
+
+      let botConfig = { ...DEFAULT_CONFIG };
+      let chatHistory = []; // { role: 'user'|'model', text: string }
+      let isWidgetOpen = false;
+      let isMuted = false;
+      let isListening = false;
+      let isProcessing = false;
+      let currentAudio = null;
+      let recognition = null;
+
+      // ------------------------------------------------------------------
+      // 2. DOM ELEMENTS
+      // ------------------------------------------------------------------
+      const chatWidget = document.getElementById("chat-widget");
+      const chatLauncher = document.getElementById("chat-launcher");
+      const launcherIconChat = document.getElementById("launcher-icon-chat");
+      const launcherIconClose = document.getElementById("launcher-icon-close");
+      const launcherLabel = document.getElementById("launcher-label");
+      const launcherBadge = document.getElementById("launcher-badge");
+      const closeChatBtn = document.getElementById("close-chat-btn");
+      const clearChatBtn = document.getElementById("clear-chat-btn");
+      const muteToggleBtn = document.getElementById("mute-toggle-btn");
+      const iconVolOn = document.getElementById("icon-vol-on");
+      const iconVolOff = document.getElementById("icon-vol-off");
+
+      const widgetBotName = document.getElementById("widget-bot-name");
+      const botStatusDot = document.getElementById("bot-status-dot");
+      const botStatusText = document.getElementById("bot-status-text");
+
+      const voiceVisualizerBar = document.getElementById("voice-visualizer-bar");
+      const visualizerLabel = document.getElementById("visualizer-label");
+      const stopAudioBtn = document.getElementById("stop-audio-btn");
+
+      const chatMessages = document.getElementById("chat-messages");
+      const chatForm = document.getElementById("chat-form");
+      const chatInput = document.getElementById("chat-input");
+      const micBtn = document.getElementById("mic-btn");
+      const sendBtn = document.getElementById("send-btn");
+
+      // Config Panel Elements
+      const configPanel = document.getElementById("config-panel");
+      const configBackdrop = document.getElementById("config-backdrop");
+      const openConfigBtn = document.getElementById("open-config-btn");
+      const heroConfigBtn = document.getElementById("hero-config-btn");
+      const closeConfigBtn = document.getElementById("close-config-btn");
+      const saveConfigBtn = document.getElementById("save-config-btn");
+      const resetConfigBtn = document.getElementById("reset-config-btn");
+
+      const cfgBotName = document.getElementById("cfg-bot-name");
+      const cfgPersonality = document.getElementById("cfg-personality");
+      const cfgVoice = document.getElementById("cfg-voice");
+      const cfgWelcome = document.getElementById("cfg-welcome");
+      const cfgSiteInfo = document.getElementById("cfg-site-info");
+      const cfgFaqs = document.getElementById("cfg-faqs");
+
+      // Hero CTA buttons
+      const heroTalkBtn = document.getElementById("hero-talk-btn");
+      const heroOpenChatNav = document.getElementById("hero-open-chat-nav");
+
+      // ------------------------------------------------------------------
+      // 3. UTILITIES (Toast, Exponential Backoff, PCM -> WAV)
+      // ------------------------------------------------------------------
+      function showToast(message, type = "info") {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        const colors = {
+          info: "bg-slate-900 text-white",
+          success: "bg-emerald-600 text-white",
+          error: "bg-rose-600 text-white",
+        };
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg flex items-center justify-center text-center transition-all duration-300 opacity-0 -translate-y-2 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove("opacity-0", "-translate-y-2");
+        });
+
+        setTimeout(() => {
+          toast.classList.add("opacity-0", "-translate-y-2");
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      async function fetchWithBackoff(url, options, maxRetries = 4) {
+        let delay = 1000;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          const response = await fetch(url, options);
+          if (response.ok) return response;
+          if (attempt === maxRetries || (response.status !== 429 && response.status < 500)) {
+            throw new Error(`API error: ${response.status}`);
+          }
+          await new Promise((res) => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+
+      function base64ToArrayBuffer(base64) {
+        const binaryString = atob(base64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+      }
+
+      function pcmToWav(pcm16, sampleRate = 24000) {
+        const numChannels = 1;
+        const byteRate = sampleRate * numChannels * 2;
+        const blockAlign = numChannels * 2;
+        const dataSize = pcm16.length * 2;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        const writeString = (offset, str) => {
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        };
+
+        writeString(0, "RIFF");
+        view.setUint32(4, 36 + dataSize, true);
+        writeString(8, "WAVE");
+        writeString(12, "fmt ");
+        view.setUint32(16, 16, true); // PCM chunk size
+        view.setUint16(20, 1, true);  // Audio format: PCM
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true); // Bits per sample
+        writeString(36, "data");
+        view.setUint32(40, dataSize, true);
+
+        let offset = 44;
+        for (let i = 0; i < pcm16.length; i++) {
+          view.setInt16(offset, pcm16[i], true);
+          offset += 2;
+        }
+        return new Blob([buffer], { type: "audio/wav" });
+      }
+
+      // Simple safe markdown-like formatting for bot responses
+      function formatMessageText(text) {
+        const escaped = text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+        return escaped
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\n/g, "<br>");
+      }
+
+      // ------------------------------------------------------------------
+      // 4. STATUS & VISUALIZER HELPERS
+      // ------------------------------------------------------------------
+      function setBotStatus(state) {
+        // state: 'online' | 'listening' | 'thinking' | 'speaking'
+        if (state === "listening") {
+          botStatusDot.className = "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-rose-400 border-2 border-erbium-600 animate-ping";
+          botStatusText.textContent = "Listening to your voice...";
+          visualizerLabel.textContent = "Listening...";
+          voiceVisualizerBar.classList.remove("hidden");
+        } else if (state === "thinking") {
+          botStatusDot.className = "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-300 border-2 border-erbium-600 animate-pulse";
+          botStatusText.textContent = "Thinking...";
+          voiceVisualizerBar.classList.add("hidden");
+        } else if (state === "speaking") {
+          botStatusDot.className = "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-sky-300 border-2 border-erbium-600 animate-pulse";
+          botStatusText.textContent = "Speaking...";
+          visualizerLabel.textContent = "Speaking...";
+          voiceVisualizerBar.classList.remove("hidden");
+        } else {
+          botStatusDot.className = "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-erbium-600";
+          botStatusText.textContent = isMuted ? "Online • Voice Muted" : "Online • Voice & Chat Ready";
+          voiceVisualizerBar.classList.add("hidden");
+        }
+      }
+
+      function stopCurrentAudio() {
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+          currentAudio = null;
+        }
+        if (window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+        }
+        if (!isListening && !isProcessing) {
+          setBotStatus("online");
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 5. CHAT UI RENDERING
+      // ------------------------------------------------------------------
+      function appendMessage(role, text) {
+        const wrapper = document.createElement("div");
+        wrapper.className = `flex flex-col ${role === "user" ? "items-end" : "items-start"}`;
+
+        const bubble = document.createElement("div");
+        if (role === "user") {
+          bubble.className = "max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-md bg-erbium-600 text-white text-sm leading-relaxed shadow-sm";
+          bubble.textContent = text;
+        } else {
+          bubble.className = "max-w-[86%] px-3.5 py-2.5 rounded-2xl rounded-bl-md bg-white text-slate-800 text-sm leading-relaxed border border-slate-200/80 shadow-sm";
+          bubble.innerHTML = formatMessageText(text);
+
+          // Add replay voice button on bot messages
+          const footer = document.createElement("div");
+          footer.className = "mt-1.5 flex items-center gap-2";
+          const playBtn = document.createElement("button");
+          playBtn.type = "button";
+          playBtn.className = "inline-flex items-center gap-1 text-[11px] font-medium text-erbium-600 hover:text-erbium-800 transition-colors";
+          playBtn.innerHTML = `
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <span>Listen</span>
+          `;
+          playBtn.addEventListener("click", () => speakText(text, true));
+          footer.appendChild(playBtn);
+          bubble.appendChild(footer);
+        }
+
+        wrapper.appendChild(bubble);
+        chatMessages.appendChild(wrapper);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function showTypingIndicator() {
+        const el = document.createElement("div");
+        el.id = "typing-indicator";
+        el.className = "flex items-start";
+        el.innerHTML = `
+          <div class="px-4 py-3 rounded-2xl rounded-bl-md bg-white border border-slate-200/80 shadow-sm flex items-center gap-1.5">
+            <span class="typing-dot w-2 h-2 rounded-full bg-erbium-400"></span>
+            <span class="typing-dot w-2 h-2 rounded-full bg-erbium-400"></span>
+            <span class="typing-dot w-2 h-2 rounded-full bg-erbium-400"></span>
+          </div>
+        `;
+        chatMessages.appendChild(el);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function removeTypingIndicator() {
+        const el = document.getElementById("typing-indicator");
+        if (el) el.remove();
+      }
+
+      function resetConversation() {
+        stopCurrentAudio();
+        chatHistory = [];
+        chatMessages.innerHTML = "";
+        appendMessage("model", botConfig.welcomeMessage);
+        setBotStatus("online");
+      }
+
+      // ------------------------------------------------------------------
+      // 6. GEMINI API: CHAT & TTS
+      // ------------------------------------------------------------------
+      function buildSystemInstruction() {
+        const toneMap = {
+          friendly: "Warm, friendly, approachable, and helpful.",
+          professional: "Polite, professional, clear, and concise.",
+          enthusiastic: "Upbeat, energetic, encouraging, and enthusiastic.",
+          technical: "Precise, knowledgeable, structured, and technical."
+        };
+        return `You are "${botConfig.botName}", the official AI voice and chat support assistant for the "Erbium" website.
+Personality & Tone: ${toneMap[botConfig.personality] || toneMap.friendly}
+Keep responses concise (2–4 sentences when possible) and natural for spoken audio, unless the user asks for detailed steps.
+Use the following website information and FAQs to answer accurately. If something isn't covered, politely offer to connect them with Erbium support.
+
+--- ERBIUM WEBSITE INFO ---
+${botConfig.siteInfo}
+
+--- ERBIUM FAQS ---
+${botConfig.faqs}`;
+      }
+
+      async function sendMessageToGemini(userText) {
+        if (!userText.trim() || isProcessing) return;
+
+        stopCurrentAudio();
+        isProcessing = true;
+        sendBtn.disabled = true;
+
+        appendMessage("user", userText);
+        chatHistory.push({ role: "user", parts: [{ text: userText }] });
+
+        setBotStatus("thinking");
+        showTypingIndicator();
+
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${apiKey}`;
+          const payload = {
+            contents: chatHistory,
+            systemInstruction: {
+              parts: [{ text: buildSystemInstruction() }]
+            }
+          };
+
+          const response = await fetchWithBackoff(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          const result = await response.json();
+          const replyText =
+            result?.candidates?.[0]?.content?.parts?.[0]?.text ||
+            "I'm sorry, I couldn't generate a response right now. Please try again!";
+
+          removeTypingIndicator();
+          appendMessage("model", replyText);
+          chatHistory.push({ role: "model", parts: [{ text: replyText }] });
+
+          if (!isMuted) {
+            await speakText(replyText, false);
+          } else {
+            setBotStatus("online");
+          }
+        } catch (err) {
+          removeTypingIndicator();
+          const fallbackMsg = "Oops! I had trouble connecting to the AI service. Please check your connection and try again.";
+          appendMessage("model", fallbackMsg);
+          setBotStatus("online");
+          showToast("Connection error. Please try again.", "error");
+        } finally {
+          isProcessing = false;
+          sendBtn.disabled = false;
+        }
+      }
+
+      async function speakText(text, forcePlay = false) {
+        if (isMuted && !forcePlay) return;
+        stopCurrentAudio();
+
+        // Strip markdown symbols for cleaner speech
+        const cleanText = text.replace(/\*\*/g, "").replace(/[#*_`]/g, "");
+        setBotStatus("speaking");
+
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${apiKey}`;
+          const payload = {
+            contents: [{ parts: [{ text: cleanText }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: botConfig.voice || "Zephyr" }
+                }
+              }
+            },
+            model: TTS_MODEL
+          };
+
+          const response = await fetchWithBackoff(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          const result = await response.json();
+          const part = result?.candidates?.[0]?.content?.parts?.[0];
+          const audioData = part?.inlineData?.data;
+          const mimeType = part?.inlineData?.mimeType;
+
+          if (audioData && mimeType && mimeType.startsWith("audio/")) {
+            const rateMatch = mimeType.match(/rate=(\d+)/);
+            const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+            const pcmBuffer = base64ToArrayBuffer(audioData);
+            const pcm16 = new Int16Array(pcmBuffer);
+            const wavBlob = pcmToWav(pcm16, sampleRate);
+            const audioUrl = URL.createObjectURL(wavBlob);
+
+            currentAudio = new Audio(audioUrl);
+            currentAudio.onended = () => {
+              URL.revokeObjectURL(audioUrl);
+              currentAudio = null;
+              setBotStatus("online");
+            };
+            currentAudio.onerror = () => {
+              URL.revokeObjectURL(audioUrl);
+              currentAudio = null;
+              setBotStatus("online");
+            };
+            await currentAudio.play();
+          } else {
+            throw new Error("No audio data returned");
+          }
+        } catch (err) {
+          // Graceful fallback to browser SpeechSynthesis if TTS API fails
+          if ("speechSynthesis" in window) {
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.onend = () => setBotStatus("online");
+            utterance.onerror = () => setBotStatus("online");
+            window.speechSynthesis.speak(utterance);
+          } else {
+            setBotStatus("online");
+          }
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 7. VOICE INPUT (SPEECH RECOGNITION)
+      // ------------------------------------------------------------------
+      function setupSpeechRecognition() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) return null;
+
+        const rec = new SpeechRecognition();
+        rec.lang = "en-US";
+        rec.interimResults = true;
+        rec.continuous = false;
+
+        rec.onstart = () => {
+          isListening = true;
+          stopCurrentAudio();
+          micBtn.classList.add("bg-rose-500", "text-white", "ring-4", "ring-rose-200");
+          micBtn.classList.remove("bg-slate-100", "text-slate-600");
+          setBotStatus("listening");
+        };
+
+        rec.onresult = (event) => {
+          let transcript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          chatInput.value = transcript;
+
+          if (event.results[event.results.length - 1].isFinal) {
+            const finalQuery = transcript.trim();
+            chatInput.value = "";
+            if (finalQuery) {
+              sendMessageToGemini(finalQuery);
+            }
+          }
+        };
+
+        rec.onerror = (event) => {
+          if (event.error === "not-allowed") {
+            showToast("Microphone permission denied. Please allow mic access.", "error");
+          } else if (event.error !== "no-speech") {
+            showToast("Voice input stopped. Try again or type your message.", "info");
+          }
+        };
+
+        rec.onend = () => {
+          isListening = false;
+          micBtn.classList.remove("bg-rose-500", "text-white", "ring-4", "ring-rose-200");
+          micBtn.classList.add("bg-slate-100", "text-slate-600");
+          if (!isProcessing && !currentAudio) {
+            setBotStatus("online");
+          }
+        };
+
+        return rec;
+      }
+
+      recognition = setupSpeechRecognition();
+
+      function toggleMicrophone() {
+        if (!recognition) {
+          showToast("Voice recognition is not supported in this browser. Try Chrome or Edge.", "error");
+          return;
+        }
+        if (isListening) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch (e) {
+            recognition.stop();
+          }
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 8. WIDGET & CONFIG PANEL CONTROLS
+      // ------------------------------------------------------------------
+      function openWidget(startMic = false) {
+        isWidgetOpen = true;
+        chatWidget.classList.remove("hidden");
+        launcherIconChat.classList.add("hidden");
+        launcherIconClose.classList.remove("hidden");
+        launcherLabel.textContent = "Close";
+        launcherBadge.classList.add("hidden");
+        chatInput.focus();
+        if (startMic && !isListening) {
+          setTimeout(() => toggleMicrophone(), 250);
+        }
+      }
+
+      function closeWidget() {
+        isWidgetOpen = false;
+        chatWidget.classList.add("hidden");
+        launcherIconChat.classList.remove("hidden");
+        launcherIconClose.classList.add("hidden");
+        launcherLabel.textContent = `Ask ${botConfig.botName}`;
+        stopCurrentAudio();
+        if (isListening && recognition) recognition.stop();
+      }
+
+      function openConfigPanel() {
+        cfgBotName.value = botConfig.botName;
+        cfgPersonality.value = botConfig.personality;
+        cfgVoice.value = botConfig.voice;
+        cfgWelcome.value = botConfig.welcomeMessage;
+        cfgSiteInfo.value = botConfig.siteInfo;
+        cfgFaqs.value = botConfig.faqs;
+
+        configBackdrop.classList.remove("hidden");
+        requestAnimationFrame(() => {
+          configPanel.classList.remove("translate-x-full");
+        });
+      }
+
+      function closeConfigPanel() {
+        configPanel.classList.add("translate-x-full");
+        setTimeout(() => {
+          configBackdrop.classList.add("hidden");
+        }, 300);
+      }
+
+      // ------------------------------------------------------------------
+      // 9. EVENT LISTENERS
+      // ------------------------------------------------------------------
+      chatLauncher.addEventListener("click", () => {
+        isWidgetOpen ? closeWidget() : openWidget(false);
+      });
+      closeChatBtn.addEventListener("click", closeWidget);
+      heroOpenChatNav.addEventListener("click", () => openWidget(false));
+      heroTalkBtn.addEventListener("click", () => openWidget(true));
+
+      clearChatBtn.addEventListener("click", () => {
+        resetConversation();
+        showToast("Conversation restarted.", "info");
+      });
+
+      muteToggleBtn.addEventListener("click", () => {
+        isMuted = !isMuted;
+        iconVolOn.classList.toggle("hidden", isMuted);
+        iconVolOff.classList.toggle("hidden", !isMuted);
+        if (isMuted) stopCurrentAudio();
+        setBotStatus(isListening ? "listening" : "online");
+        showToast(isMuted ? "Voice responses muted" : "Voice responses enabled", "info");
+      });
+
+      stopAudioBtn.addEventListener("click", () => {
+        if (isListening && recognition) recognition.stop();
+        stopCurrentAudio();
+      });
+
+      micBtn.addEventListener("click", toggleMicrophone);
+
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+        chatInput.value = "";
+        sendMessageToGemini(text);
+      });
+
+      // Quick-help suggestion chips
+      document.querySelectorAll(".chip-btn").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          sendMessageToGemini(chip.textContent.trim());
+        });
+      });
+
+      // Config panel listeners
+      openConfigBtn.addEventListener("click", openConfigPanel);
+      heroConfigBtn.addEventListener("click", openConfigPanel);
+      closeConfigBtn.addEventListener("click", closeConfigPanel);
+      configBackdrop.addEventListener("click", closeConfigPanel);
+
+      saveConfigBtn.addEventListener("click", () => {
+        botConfig = {
+          botName: cfgBotName.value.trim() || DEFAULT_CONFIG.botName,
+          personality: cfgPersonality.value,
+          voice: cfgVoice.value,
+          welcomeMessage: cfgWelcome.value.trim() || DEFAULT_CONFIG.welcomeMessage,
+          siteInfo: cfgSiteInfo.value.trim() || DEFAULT_CONFIG.siteInfo,
+          faqs: cfgFaqs.value.trim() || DEFAULT_CONFIG.faqs,
+        };
+        widgetBotName.textContent = botConfig.botName;
+        if (!isWidgetOpen) {
+          launcherLabel.textContent = `Ask ${botConfig.botName}`;
+        }
+        resetConversation();
+        closeConfigPanel();
+        showToast(`${botConfig.botName} configuration updated!`, "success");
+        if (!isWidgetOpen) openWidget(false);
+      });
+
+      resetConfigBtn.addEventListener("click", () => {
+        botConfig = { ...DEFAULT_CONFIG };
+        cfgBotName.value = botConfig.botName;
+        cfgPersonality.value = botConfig.personality;
+        cfgVoice.value = botConfig.voice;
+        cfgWelcome.value = botConfig.welcomeMessage;
+        cfgSiteInfo.value = botConfig.siteInfo;
+        cfgFaqs.value = botConfig.faqs;
+        showToast("Restored default settings.", "info");
+      });
+
+      // ------------------------------------------------------------------
+      // 10. INITIALIZE
+      // ------------------------------------------------------------------
+      widgetBotName.textContent = botConfig.botName;
+      launcherLabel.textContent = `Ask ${botConfig.botName}`;
+      resetConversation();
+    })();
+  </script>
+</body>
+</html>
