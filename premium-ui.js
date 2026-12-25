@@ -114,7 +114,7 @@ function getRegionBilling() {
 }
 const fmtPrice = (amt, sym) => `${sym}${Number.isInteger(amt) ? amt : Number(amt).toFixed(2)}`;
 const PLANS = REGIONAL_PLANS.IN.plans;
-  };
+  }
 
   const state = {
     me: null,
