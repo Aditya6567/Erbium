@@ -2423,9 +2423,13 @@ if (configMissing || !auth || !db) {
     if (me) window.ErbiumPremium?.init();
 
     if (me) {
-      unsubProfile = onSnapshot(doc(db, "users", me.uid), async snap => {
+       unsubProfile = onSnapshot(doc(db, "users", me.uid), async snap => {
         const d = snap.exists() ? snap.data() : {};
-        currency: d.currency || "", originCountry: d.originCountry || "", onboardingDone: !!d.onboardingDone
+        profile = {
+          displayName: d.displayName || "", avatarEmoji: d.avatarEmoji || "", monthlyBudget: d.monthlyBudget || 0,
+          monthlyIncome: d.monthlyIncome || 0, incomes: d.incomes || {},
+          publicUid: d.publicUid || "", bio: d.bio || "", upiId: d.upiId || "", paymentQr: d.paymentQr || "",
+          currency: d.currency || "", originCountry: d.originCountry || "", onboardingDone: !!d.onboardingDone
         };
         if ((!d.publicUid || !d.username || !d.usernameLower || !d.originCountry) && !ensuringUid) {
           ensuringUid = true;
@@ -2446,17 +2450,9 @@ if (configMissing || !auth || !db) {
             } catch {}
           } catch (err) { console.error("Profile sync error:", err); }
         }
-        };
-        if ((!d.publicUid || !d.username || !d.usernameLower) && !ensuringUid) {
-          ensuringUid = true;
-          try {
-            await setDoc(doc(db, "users", me.uid), {
-              publicUid: d.publicUid || makePublicUid(),
-              username: me.username,
-              usernameLower: me.username.toLowerCase(),
-              displayName: d.displayName || user.displayName || me.username
-            }, { merge: true });
-          } catch (err) { console.error("Profile sync error:", err); }
+        publishStore("profile");
+        scheduleRender();
+      }, err => console.error("Profile listener error:", err));
         }
         publishStore("profile");
         scheduleRender();
