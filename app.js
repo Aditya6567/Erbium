@@ -47,18 +47,39 @@ const CURRENCIES = {
   AUD: { sym: "A$", locale: "en-AU", name: "AUD (A$) · Australia" },
   SGD: { sym: "S$", locale: "en-SG", name: "SGD (S$) · Singapore" }
 };
-function detectDefaultCurrency() {
+const REGIONS = {
+  IN: { name: "India", flag: "🇮🇳", currency: "INR", isIndia: true, pricing: { early: "₹9", monthly: "₹29", yearly: "₹199", payMethod: "UPI / Razorpay" } },
+  US: { name: "United States", flag: "🇺🇸", currency: "USD", isIndia: false, pricing: { early: "$0.99", monthly: "$1.99", yearly: "$14.99", payMethod: "Card / PayPal" } },
+  GB: { name: "United Kingdom", flag: "🇬🇧", currency: "GBP", isIndia: false, pricing: { early: "£0.79", monthly: "£1.49", yearly: "£11.99", payMethod: "Card / PayPal" } },
+  EU: { name: "Europe", flag: "🇪🇺", currency: "EUR", isIndia: false, pricing: { early: "€0.99", monthly: "€1.99", yearly: "€14.99", payMethod: "Card / PayPal" } },
+  AE: { name: "UAE", flag: "🇦🇪", currency: "AED", isIndia: false, pricing: { early: "AED 3.99", monthly: "AED 7.99", yearly: "AED 59", payMethod: "Card / Apple Pay" } },
+  CA: { name: "Canada", flag: "🇨🇦", currency: "CAD", isIndia: false, pricing: { early: "CA$1.29", monthly: "CA$2.49", yearly: "CA$19.99", payMethod: "Card / PayPal" } },
+  AU: { name: "Australia", flag: "🇦🇺", currency: "AUD", isIndia: false, pricing: { early: "A$1.49", monthly: "A$2.99", yearly: "A$22.99", payMethod: "Card / PayPal" } },
+  SG: { name: "Singapore", flag: "🇸🇬", currency: "SGD", isIndia: false, pricing: { early: "S$1.29", monthly: "S$2.49", yearly: "S$19.99", payMethod: "Card / PayPal" } },
+  GLOBAL: { name: "Other / Global", flag: "🌍", currency: "USD", isIndia: false, pricing: { early: "$0.99", monthly: "$1.99", yearly: "$14.99", payMethod: "Card / PayPal" } }
+};
+function detectDefaultOrigin() {
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    if (/Asia\/(Kolkata|Calcutta)/i.test(tz)) return "INR";
-    if (/Europe\/London/i.test(tz)) return "GBP";
-    if (/^Europe\//i.test(tz)) return "EUR";
-    if (/Asia\/Dubai/i.test(tz)) return "AED";
-    if (/Asia\/Singapore/i.test(tz)) return "SGD";
-    if (/^Australia\//i.test(tz)) return "AUD";
-    if (/America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal)/i.test(tz)) return "CAD";
+    if (/Asia\/(Kolkata|Calcutta)/i.test(tz)) return "IN";
+    if (/Europe\/London/i.test(tz)) return "GB";
+    if (/^Europe\//i.test(tz)) return "EU";
+    if (/Asia\/Dubai/i.test(tz)) return "AE";
+    if (/Asia\/Singapore/i.test(tz)) return "SG";
+    if (/^Australia\//i.test(tz)) return "AU";
+    if (/America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal)/i.test(tz)) return "CAD" && "CA";
+    if (/^America\//i.test(tz)) return "US";
   } catch {}
-  return "USD";
+  return "GLOBAL";
+}
+const savedOrigin = () => { try { return localStorage.getItem("erb_origin") || ""; } catch { return ""; } };
+const currentOrigin = () => (profile && profile.originCountry && REGIONS[profile.originCountry])
+  ? profile.originCountry
+  : (REGIONS[savedOrigin()] ? savedOrigin() : detectDefaultOrigin());
+const currentRegion = () => REGIONS[currentOrigin()] || REGIONS.GLOBAL;
+const originOptionsHtml = sel => Object.entries(REGIONS).map(([k, v]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${v.flag} ${v.name} (${v.currency})</option>`).join("");
+function detectDefaultCurrency() {
+  return (REGIONS[detectDefaultOrigin()] || REGIONS.GLOBAL).currency;
 }
 const savedCurrency = () => { try { return localStorage.getItem("erb_currency") || ""; } catch { return ""; } };
 const userCurrency = () => (profile && profile.currency && CURRENCIES[profile.currency]) ? profile.currency : (CURRENCIES[savedCurrency()] ? savedCurrency() : detectDefaultCurrency());
@@ -252,13 +273,17 @@ let netSummary = { gets: 0, owes: 0, breakdown: [], loading: false, ts: 0 };
 
 /* Shared state bridge */
 function publishStore(reason = "sync") {
+  const reg = currentRegion();
   window.ErbiumStore = {
     auth, db, ready, me, profile, groups, personal, friends, friendRequests,
-    currentGroupId, fetchUserCached
+    currentGroupId, fetchUserCached,
+    origin: currentOrigin(),
+    region: reg,
+    pricing: reg.pricing,
+    isIndia: !!reg.isIndia
   };
   window.dispatchEvent(new CustomEvent("erbium:sync", { detail: { reason } }));
 }
-publishStore("init");
 
 /* ================= MONEY MATH ================= */
 function calcBalancesForList(g, expList) {
@@ -588,6 +613,10 @@ function renderAuth() {
     </div>
     <div class="panel">
       ${pendingJoinCode.length === 6 ? `<p class="note" style="margin:0 0 12px;font-weight:700;color:var(--gold,#5c8d6b);">Log in or sign up to join group <b>${esc(pendingJoinCode)}</b></p>` : ""}
+      <div style="margin-bottom:12px;">
+        <label for="authOriginSelect" style="margin-top:0;">Your Country / Region</label>
+        <select id="authOriginSelect" name="originCountry">${originOptionsHtml(currentOrigin())}</select>
+      </div>
       <button type="button" class="btn ghost" data-act="googleAuth" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.6 2.8C6.1 7.2 8.8 5 12 5z"/>
@@ -2128,6 +2157,15 @@ document.addEventListener("submit", async e => {
 });
 
 document.addEventListener("change", async e => {
+  if (e.target.id === "authOriginSelect") {
+    const code = e.target.value;
+    const reg = REGIONS[code] || REGIONS.GLOBAL;
+    try {
+      localStorage.setItem("erb_origin", code);
+      localStorage.setItem("erb_currency", reg.currency);
+    } catch {}
+    publishStore("origin");
+  }
   if (e.target.closest && e.target.closest("#expForm")) updatePreview();
   if (e.target.id === "receiptFileInput") {
     const file = e.target.files && e.target.files[0]; if (!file) return;
@@ -2387,11 +2425,27 @@ if (configMissing || !auth || !db) {
     if (me) {
       unsubProfile = onSnapshot(doc(db, "users", me.uid), async snap => {
         const d = snap.exists() ? snap.data() : {};
-        profile = {
-          displayName: d.displayName || "", avatarEmoji: d.avatarEmoji || "", monthlyBudget: d.monthlyBudget || 0,
-          monthlyIncome: d.monthlyIncome || 0, incomes: d.incomes || {},
-          publicUid: d.publicUid || "", bio: d.bio || "", upiId: d.upiId || "", paymentQr: d.paymentQr || "",
-          currency: d.currency || "", onboardingDone: !!d.onboardingDone
+        currency: d.currency || "", originCountry: d.originCountry || "", onboardingDone: !!d.onboardingDone
+        };
+        if ((!d.publicUid || !d.username || !d.usernameLower || !d.originCountry) && !ensuringUid) {
+          ensuringUid = true;
+          const initOrigin = d.originCountry || savedOrigin() || detectDefaultOrigin();
+          const initCur = d.currency || (REGIONS[initOrigin]?.currency || "USD");
+          try {
+            await setDoc(doc(db, "users", me.uid), {
+              publicUid: d.publicUid || makePublicUid(),
+              username: me.username,
+              usernameLower: me.username.toLowerCase(),
+              displayName: d.displayName || user.displayName || me.username,
+              originCountry: initOrigin,
+              currency: initCur
+            }, { merge: true });
+            try {
+              localStorage.setItem("erb_origin", initOrigin);
+              localStorage.setItem("erb_currency", initCur);
+            } catch {}
+          } catch (err) { console.error("Profile sync error:", err); }
+        }
         };
         if ((!d.publicUid || !d.username || !d.usernameLower) && !ensuringUid) {
           ensuringUid = true;
