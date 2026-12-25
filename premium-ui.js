@@ -115,6 +115,7 @@ function getRegionBilling() {
 const fmtPrice = (amt, sym) => `${sym}${Number.isInteger(amt) ? amt : Number(amt).toFixed(2)}`;
 const PLANS = REGIONAL_PLANS.IN.plans;
   }
+  
 
   const state = {
     me: null,
@@ -556,7 +557,7 @@ const PLANS = REGIONAL_PLANS.IN.plans;
     const rb = getRegionBilling();
   const priceHint = isEarlyBirdEligible()
     ? `${fmtPrice(rb.plans.early_bird.price, rb.sym)} first month`
-    : `${fmtPrice(rb.plans.monthly.price, rb.sym)}/mo`; ? '₹19 first month' : '₹29/mo';
+    : `${fmtPrice(rb.plans.monthly.price, rb.sym)}/mo`;
     const uid = getUser()?.uid || '';
 
     const modal = showModal(`
