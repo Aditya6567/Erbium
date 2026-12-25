@@ -2453,10 +2453,7 @@ if (configMissing || !auth || !db) {
         publishStore("profile");
         scheduleRender();
       }, err => console.error("Profile listener error:", err));
-        }
-        publishStore("profile");
-        scheduleRender();
-      }, err => console.error("Profile listener error:", err));
+       
 
       unsubGroups = onSnapshot(query(collection(db, "groups"), where("members", "array-contains", me.uid)), snap => {
         groups = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
