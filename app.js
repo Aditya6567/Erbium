@@ -1284,6 +1284,7 @@ function openProfile(activeTab = "profile") {
         <label for="dn">Display name</label>
         <input id="dn" name="displayName" maxlength="24" value="${esc(curName)}" placeholder="Your name" required>
         <label for="ubio">Bio (optional)</label>
+        <input id="ubio" name="bio" maxlength="80" value="${esc(curBio)}" placeholder="Hey there! I'm on Erbium.">
         <label for="ucur">Preferred currency</label>
 <select id="ucur" name="currency">${currencyOptionsHtml(userCurrency())}</select>
         <label for="uupi">UPI ID (for 1-tap payments)</label>
@@ -1921,20 +1922,20 @@ async function doSaveIncome(form, fail) {
     scheduleRender(true);
   } catch (err) { console.error(err); fail("Could not save income."); }
 }
-
 async function doSaveProfile(form, fail) {
   const displayName = form.elements.displayName.value.trim();
   const avatarEmoji = form.elements.avatarEmoji.value || "";
   const bio = form.elements.bio ? form.elements.bio.value.trim() : "";
+  const upiId = form.elements.upiId ? form.elements.upiId.value.trim() : "";
   const currency = form.elements.currency ? form.elements.currency.value : userCurrency();
   if (displayName.length < 2) return fail("Display name needs at least 2 characters.");
   try {
     await setDoc(doc(db, "users", me.uid), {
-      displayName, avatarEmoji, bio, upiId, paymentQr: pendingQrData || "",
+      displayName, avatarEmoji, bio, upiId, currency, paymentQr: pendingQrData || "",
       username: me.username, usernameLower: me.username.toLowerCase()
     }, { merge: true });
     profile = { ...profile, displayName, avatarEmoji, bio, upiId, currency, paymentQr: pendingQrData || "" };
-try { localStorage.setItem("erb_currency", currency); } catch {}
+    try { localStorage.setItem("erb_currency", currency); } catch {}
     userCache.delete(me.uid);
     await Promise.allSettled(
       groups.map(g => updateDoc(doc(db, "groups", g.id), { ["memberNames." + me.uid]: displayName, ["memberAvatars." + me.uid]: avatarEmoji }))
